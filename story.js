@@ -1,0 +1,971 @@
+const chapters = [
+  {
+    "place": "Hong Kong · Day 1|香港 · 第1天|香港 · 第1日",
+    "title": "Forty-three|四十三人|四十三個人",
+    "intro": "Pilot, catch that ambulance. My brother's on the ferry they say is empty.|飞行员，追上那辆救护车。他们说渡轮上没人，我弟弟就在船上。|機師，追住架救護車。佢哋話隻渡輪冇人，我細佬就喺船上。",
+    "speaker": 0,
+    "beats": [
+      [
+        0,
+        "Kit here, rescue dispatch. That ambulance is racing for the last pier. I can clear one lane.|我是救援调度员阿洁。救护车正赶去最远的码头，我只能清出一条路。|我係救援台阿潔。架救護車趕去最尾嗰個碼頭，我淨係清到一條路。",
+        "Clear its lane|给救护车开路|幫救護車開路",
+        "Track its detour|记录绕行路线|記低佢點兜路",
+        "Green lights all the way. The medics gain a minute.|一路绿灯。医护人员抢回一分钟。|盞盞綠燈，醫護快咗一分鐘。",
+        "The official route ends at a locked pier. Why?|官方路线的终点是个锁死的码头。为什么？|跟指示去到嘅碼頭鎖死咗。點解？",
+        "The ambulance follows its old route. I'll stay on the radio.|救护车沿原路走。我会守着电台。|救護車跟返原路。我會聽住部船台。"
+      ],
+      [
+        0,
+        "They're sending the ambulance home. Tideglass, the floodgate system, counts zero aboard.|他们要救护车撤回。防洪系统“潮镜”显示船上人数为零。|佢哋叫救護車返去。防洪系統「潮鏡」話船上面一個人都冇。",
+        "Keep medics here|留下医护人员|叫醫護留低",
+        "Record recall|录下撤离命令|錄低撤走指令",
+        "They'll wait by the steps with stretchers.|他们会带着担架在台阶边等。|佢哋拎住擔架喺梯級邊等。",
+        "An automated voice cancels a human distress call.|一段自动语音撤销了真人发出的求救信号。|真人開聲求救，電腦把聲話取消。",
+        "The driver slows down, waiting for another call.|司机减速等下一道指示。|司機收慢咗，等多個指示。",
+        "Hear that second voice on the ambulance radio? It's a machine.|听见救护车电台里第二个声音了吗？是机器。|聽唔聽到救護車部機有第二把聲？係電腦嚟嘅。"
+      ],
+      [
+        0,
+        "The mobile network's out. My brother Ming still has his old boat radio.|手机没信号。弟弟阿明还带着旧船用电台。|手機冇訊號，好彩阿明仲帶住部舊船台。",
+        "Relay first aid|转达急救指示|轉達急救指示",
+        "Log radio position|记录电台位置|記低電台位置",
+        "Ming's got the bleeding under control. He sounds twelve again.|阿明帮人止住了血。他的声音又像十二岁那年了。|阿明幫人止到血。把聲好似返咗去十二歲嗰年。",
+        "His signal puts the ferry outside the storm barrier.|信号显示渡轮还在防浪闸外。|收到佢個訊號，隻船仲喺防浪閘出面。",
+        "Ming's still on the line. I can hear the wind.|阿明还在线。我听得见风声。|阿明仲喺度。我聽到風聲。",
+        "I've called him six times. Straight to voicemail.|我打了六次。每次都进语音信箱。|我打咗六次畀佢。次次都飛留言。"
+      ],
+      [
+        0,
+        "Roof ahead. The ferry crew's families are waving torches at you.|前面楼顶，船员家属正拿手电筒向你挥手。|前面天台，班船員嘅屋企人揮緊電筒。",
+        "Guide them inside|引导家属避风|帶佢哋入屋",
+        "Film their signals|拍下灯号|影低燈號",
+        "The last woman reaches the stairwell as a sign comes loose.|最后一位女士刚进楼梯间，招牌就被吹落了。|最後嗰位太太啱啱入樓梯間，個招牌就吹甩咗。",
+        "Their lights spell a hull number. Ferry 26.|灯号打出了船号。26号渡轮。|燈號打出咗船號，二十六號。",
+        "The lights on the roof fade behind us.|身后楼顶的灯光渐渐淡去。|天台啲燈愈嚟愈遠。",
+        "That's our old block on the left. We grew up watching the boats.|左边是我们以前住的大楼。我们从小在那儿看船。|左手邊我哋以前住嗰棟樓。由細睇船睇到大。"
+      ],
+      [
+        0,
+        "The ferry's caught in the current. My scope sees a blank patch where she should be.|渡轮陷进急流。她该在的位置，屏幕上一片空白。|隻船捲咗入急流。睇個畫面，佢個位空白一片。",
+        "Drop a beacon|投下信标|掟個信標落去",
+        "Save the blank scan|保存空白扫描图|儲低幅空白圖",
+        "The coxswain has a light to steer for.|舵手有了可以跟随的灯光。|舵手見到燈，認到方向喇。",
+        "I have the raw scan. The system never asked for radar.|原始记录拿到了。系统根本没调用雷达。|睇返原始紀錄，個系統根本冇睇雷達。",
+        "There's the ferry. Look past the breakwater.|看，渡轮在防波堤外面。|見到隻船喇，喺防波堤出面。",
+        "Past the last tower we should have a clear view of the harbour.|飞过最后一栋楼，就能看清港口了。|過埋最後嗰棟樓，應該望到個海。"
+      ]
+    ]
+  },
+  {
+    "place": "Victoria Harbour · Day 1|维多利亚港 · 第1天|維港 · 第1日",
+    "title": "Outside the gates|闸门之外|閘外",
+    "intro": "Forty-three people on deck. And the floodgates are closing.|甲板上有四十三个人。防浪闸正往下落。|甲板有四十三個人。防浪閘已經閂緊。",
+    "speaker": 0,
+    "beats": [
+      [
+        0,
+        "The eastern gate still has a gap. The ferry needs another ninety seconds.|东闸还有道缝。渡轮还需要九十秒。|東閘仲有條罅。隻船仲差九十秒。",
+        "Call the gatehouse|呼叫闸房|叫閘房停一停",
+        "Read gate timer|读取闸门计时|睇閘門倒數",
+        "The keeper gets his hand on the brake. Thirty seconds gained.|值班员拉了刹车，多争取了三十秒。|看更拉咗掣，爭取到三十秒。",
+        "The screen says everyone is ashore. That starts the clock.|屏幕显示全员上岸，倒计时就是这样启动的。|畫面話全部人上晒岸，所以開始倒數。",
+        "The gap's too narrow. A tug is coming out to help.|开口太窄了。有艘拖船正出来帮忙。|條罅太窄。有隻拖船出嚟幫手。"
+      ],
+      [
+        0,
+        "A tug's coming out blind. There's room under your wing for one signal flare.|拖船顶着风雨出来了。你翼下还剩一颗信号弹。|拖船睇唔到路都出嚟。你翼底仲有一粒信號彈。",
+        "Mark the towline|照亮拖缆|照住條纜",
+        "Light the waterline|照亮水位线|照住水位線",
+        "The deckhands catch the line on the first throw.|船员一次就接住拖缆。|第一吓就接實條纜。",
+        "The painted gauge shows the surge beat the forecast by a metre.|水尺显示风暴潮比预报高出一米。|睇水尺，風暴潮高過預報成米。",
+        "The first line falls short. They're throwing another.|第一根拖缆没够着。他们在扔第二根。|第一條唔夠長，掟緊第二條。",
+        "Ming just said something I haven't heard since we were kids. He's scared.|阿明说了句我从小就没再听过的话。他说他怕。|阿明講咗句細個之後就冇再講過嘅說話。佢話佢驚。"
+      ],
+      [
+        0,
+        "A breaker hit the deck. Ming's counting life jackets in the dark.|大浪打上甲板。阿明在黑暗中清点救生衣。|一個浪冚上甲板。阿明摸黑數緊救生衣。",
+        "Drop your spares|投下备用救生衣|掟後備救生衣",
+        "Count heat traces|清点热源|數熱能影像",
+        "Two yellow life jackets, just the right size for the kids.|两件小黄背心。孩子们穿着正好。|兩件細碼黃背心，啱晒班細路。",
+        "Forty-three warm bodies. Even I can count them on this screen.|四十三个热源。连我都能在这屏幕上数清楚。|四十三個人，喺個螢幕度睇得一清二楚。",
+        "Someone passes a jacket forward. They're sharing what they have.|有人把救生衣往前递。大家在分着用。|有人傳件救生衣去前面。大家夾住用。",
+        "The captain's put everyone on the high side of the deck.|船长让所有人站到了甲板翘起的那一边。|船長叫晒啲人企去甲板高嗰邊。"
+      ],
+      [
+        0,
+        "The tug is pulling her into a typhoon shelter. The gate's still moving.|拖船正把渡轮拉进避风塘。闸门还在下落。|拖船拉緊隻船入避風塘。道閘仲落緊。",
+        "Light the entrance|照亮塘口|照住入口",
+        "Film the closure|拍下关闸过程|影低落閘過程",
+        "They clear the rocks with a metre to spare.|他们绕开礁石，最近只差一米。|爭一米就撞石，好彩避得開。",
+        "The gate shuts behind them. Its display still reads zero.|闸门在船后合拢。显示屏上的数字还是零。|道閘喺船尾閂埋，個數字仲係零。",
+        "The tug makes the turn. The gate shuts behind her.|拖船转过来了。闸门在后面关闭。|拖船轉到彎喇。道閘喺後面閂埋。",
+        "They've got a line between the boats. Now they have to turn.|两艘船终于连上了。现在得转向。|兩隻船終於扣實。依家要轉彎。"
+      ],
+      [
+        0,
+        "They're inside. Ming says the counter box on the ferry got ripped loose.|船进避风塘了。阿明说船上的计数器被浪打脱了。|入到避風塘喇。阿明話船上個計數器甩咗出嚟。",
+        "Lift the injured|接走伤员|接走傷者",
+        "Secure the box|封存计数器|封好計數器",
+        "First patient at the pier. Ming's staying with the crew.|第一名伤员已到码头。阿明留下来陪船员。|第一個傷者到咗碼頭。阿明留低陪班船員。",
+        "Seal intact. Meet the engineer at the airport hangar.|封条完好。去机场机库见工程师。|封條冇穿。去機場機庫見工程師。",
+        "Ming brings the loose box ashore. See you in the hangar.|阿明把脱落的盒子带上岸。机库见。|阿明拎埋個盒上岸。機庫見。",
+        "Tomorrow I want the person who designed these gates in front of me.|明天我要当面问问设计这些闸门的人。|聽日我要當面問吓整呢啲閘嗰個人。"
+      ]
+    ]
+  },
+  {
+    "place": "Kai Tak hangar · Day 2|启德机库 · 第2天|啟德機庫 · 第2日",
+    "title": "No signal|没有信号|收唔到",
+    "intro": "I'm Amal. I wrote the rule that should have kept that gate open.|我是阿玛尔。我写的那条规则本该让闸门保持开启。|我係阿瑪爾。照我寫嗰條規則，道閘應該唔會閂。",
+    "speaker": 1,
+    "beats": [
+      [
+        1,
+        "Tideglass estimates crowds by counting phones. Watch this handset lose signal.|潮镜靠手机估算人数。看这部手机断线后会怎样。|潮鏡靠數手機估人數。睇住呢部機斷線。",
+        "Warn ferry crews|提醒渡轮船员|提船員小心",
+        "Capture the display|截取屏幕|截低個畫面",
+        "Crews will call in headcounts by radio tonight.|今晚船员会用无线电报人数。|今晚船員會用船台報人數。",
+        "One passenger becomes zero. It used to say unknown.|一名乘客变成了零。以前这里会显示“未知”。|一個人變咗零。以前會寫「唔清楚」。",
+        "No signal, no people. That's the error.|没信号就算没人。问题出在这里。|冇訊號就當冇人。錯喺呢度。"
+      ],
+      [
+        0,
+        "Ming found that orange ring. The name on the strap is missing from the list.|阿明捡到了那个橙色救生圈。带子上有个名字，名单里找不到。|阿明執到個橙色水泡。條帶有個名，張名單搵唔到。",
+        "Call her family|联系家属|搵佢屋企人",
+        "Check ring number|核对救生圈编号|對水泡編號",
+        "She's safe. Her mum can finally go home.|她平安无事。她妈妈终于能回家了。|佢冇事。阿媽終於可以返屋企。",
+        "It's a spare from the crew locker. Crew weren't counted either.|是船员柜里的备用品。连船员也没被算进去。|係船員櫃入面嘅後備水泡。連船員都冇計。",
+        "Ming hangs the ring by the door in case she comes back.|阿明把救生圈挂在门边，等她回来认领。|阿明掛個水泡喺門口，等佢返嚟認領。",
+        "Ming slept on the hangar floor. Wouldn't go home until we counted twice.|阿明睡在机库地板上。我们不数两遍他就不肯回家。|阿明瞓喺機庫地下。唔數夠兩次佢唔肯走。"
+      ],
+      [
+        1,
+        "Paper manifest. Forty passengers, three crew. This was our backup until April.|纸质名单，四十名乘客，三名船员。四月以前我们用它做后备。|張紙寫住四十個客、三個船員。四月之前仲靠佢做後備。",
+        "Restore paper checks|恢复纸本核对|用返紙本點名",
+        "Copy the dates|抄下日期|抄低日期",
+        "The harbourmaster will make the last boarding count binding.|港务长同意以登船时的最终人数为准。|港務長肯用上船嗰刻嘅人數做準。",
+        "Last paper check was the day the new software arrived.|最后一次纸本核对就在软件更新那天。|最後一次用紙點人，啱啱係換軟件嗰日。",
+        "The list goes back in the captain's pocket.|船长把名单收回口袋。|船長收返張紙入袋。",
+        "There's another count we can trust. The captain had a pencil.|还有一份可靠的记录。船长带了铅笔。|仲有份數靠得住。船長有支鉛筆。"
+      ],
+      [
+        1,
+        "An Osaka switch inside this box replaced my safety check. Someone ordered that change.|盒子里的大阪开关取代了我的安全检查。有人下过改动指令。|盒入面粒大阪開關頂替咗我個安全程序。有人落過指令。",
+        "Wire manual hold|接上手动暂停键|駁返手動停掣",
+        "Trace the serial|追查序列号|查機身編號",
+        "Now the keeper can hold a gate until a crew calls in.|现在值班员能让闸门等到船员报数。|而家閘房可以等到船員報數先落閘。",
+        "A maintenance van in Macau has the matching spare.|一辆澳门维修车上有同批备件。|澳門有架維修車載住同一批零件。",
+        "The supply label points to a depot in Macau.|供货标签上写着澳门的一家仓库。|張貼紙寫住澳門有間貨倉。",
+        "Let's see what survived the salt water.|看看哪些东西经得起海水浸泡。|睇吓啲嘢浸完鹹水仲用唔用得。"
+      ],
+      [
+        3,
+        "Bia Rocha, press. I'm on the radio because the switch supplier is moving stock through Macau.|我是记者比娅。开关供应商正从澳门转移库存，所以我才来联络你们。|我係記者比婭。間開關廠經澳門搬緊貨，我先至搵你哋。",
+        "Alert port crews|通知港口人员|通知碼頭班人",
+        "Get van details|索取车牌资料|問攞車牌",
+        "They'll keep a lookout. I'll meet you across the water.|他们会留意。我在对岸等你们。|佢哋會幫眼。我喺對岸等你哋。",
+        "White van, cracked rear lamp. Catch it before the airport.|白色货车，尾灯破裂。赶在它到机场前追上。|白色客貨車，尾燈爛咗。趁佢未到機場就追上去。",
+        "Look for a white van on the Macau causeway.|找澳门堤道上的白色货车。|去澳門條堤路搵白色客貨車。",
+        "Kit gave me your frequency. Sorry to drop in like this.|阿洁把频率给了我。抱歉突然插进来。|阿潔畀咗個頻道我。唔好意思突然插把口。"
+      ]
+    ]
+  },
+  {
+    "place": "Macau · Day 3|澳门 · 第3天|澳門 · 第3日",
+    "title": "The white van|白色货车|白色客貨車",
+    "intro": "Follow the van. My father died in a flood just like this.|跟上那辆货车。我父亲就是死在这样的洪水里。|跟住架車。我爸爸就係咁樣畀洪水沖走。",
+    "speaker": 3,
+    "beats": [
+      [
+        3,
+        "Recife, two years ago. They called it an empty street. Our whole band was there.|两年前的累西腓。他们说街上没人。我们整个乐队都在。|兩年前喺累西腓。佢哋話條街冇人。我哋成隊樂隊都喺度。",
+        "Keep traffic clear|疏导车流|疏導車流",
+        "Read van plates|辨认车牌|睇清車牌",
+        "The ambulance lane's open. Dad drove one on weekdays.|急救车道通了。爸爸平日就是开救护车的。|救護車條路通返。爸爸平時都係揸救護車。",
+        "The plate matches a supplier on my father's inquest file.|车牌和父亲死因调查里一家供应商的记录吻合。|車牌對得上爸爸死因研訊份文件入面嗰間供應商。",
+        "Dad played trumpet. I was on drums.|爸爸吹小号。我打鼓。|爸爸吹小號。我打鼓。"
+      ],
+      [
+        0,
+        "A crate slid out of the van. A scooter's bearing down on it.|货车掉了一个箱子。后面的摩托车正冲过来。|架車跌咗個箱出嚟，後面架電單車就撞埋去。",
+        "Flash the rider|闪灯警示骑手|閃燈提個司機",
+        "Read cargo tag|读取货签|睇貨牌",
+        "He swerves onto the shoulder. He's waving back.|骑手转上路肩，正挥手回应。|佢扭咗去路肩，仲揮手話冇事。",
+        "Osaka factory returns. Rejected for failing a blackout test.|大阪工厂退货。断电测试不合格。|退返大阪廠，停電測試過唔到。",
+        "The rider skids to a stop. The van keeps going.|骑手滑行刹停。货车还在开。|電單車跣一跣停低咗。架貨車照行。",
+        "White van in sight. Something's wrong with the back door.|看见白货车了。后门有点不对劲。|見到架白色客貨車。尾門有啲唔妥。"
+      ],
+      [
+        1,
+        "The van's heading for a cargo flight. Airport barriers use the same switch.|货车正赶往货运航班。机场防洪闸用的也是这款开关。|架車去趕貨機。機場啲防洪閘都係用呢款掣。",
+        "Warn ground staff|警示地勤|提地勤小心",
+        "Check flight plan|调取飞行计划|查航班紀錄",
+        "Maintenance locks the barriers open until the last truck clears.|维修人员把闸锁在开启位，等最后一辆车通过。|維修員頂住道閘，等最後架車行過。",
+        "Every recalled switch is going back to Osaka on one plane.|所有召回开关正由同一架飞机运回大阪。|全部回收開關都上同一班機返大阪。",
+        "It's an Osaka flight. Loading starts in minutes.|飞往大阪。几分钟后开始装货。|飛大阪嘅。多幾分鐘就上貨。",
+        "I recognise those cases. They're meant to go back for repairs.|那些箱子我认识。那是返厂维修用的。|嗰啲箱我認得。用嚟裝返廠維修嘅貨。"
+      ],
+      [
+        3,
+        "The driver is calling me. He's scared his boss will hear him.|司机来电了。他怕老板听见。|司機打畀我，佢驚老細聽到。",
+        "Protect his identity|保护司机身份|幫佢保密",
+        "Ask for invoice|索取发票|問佢攞單",
+        "I'll leave his name off the story. He's agreed to talk.|报道会隐去姓名。他愿意开口了。|篇稿唔會出佢個名。佢肯講喇。",
+        "The buyer is a flood authority in Geneva. Twelve cities on one bill.|买方是日内瓦的防洪署。一张账单上有十二座城市。|日內瓦防洪署落單。一張單有十二個城市。",
+        "He'll call back once he's clear of the airport.|他说离开机场后再打来。|佢話離開機場再打返嚟。",
+        "I put my number on a notice at the depot. Someone's seen it.|我在仓库布告板上留了电话。有人看到了。|我喺貨倉貼低個電話號碼。有人見到喇。"
+      ],
+      [
+        3,
+        "The driver says the factory tests every return at dawn. We've got seats on the freighter.|司机说工厂在清晨测试退货。我们搭货机过去。|司機話工廠朝早驗退貨。我哋跟貨機過去。",
+        "Load rescue gear|装载救援器材|搬救援裝備上機",
+        "Seal the shipment|为货物加封|封好批貨",
+        "Your wing folds neatly. The lifeboats take more persuasion.|你的机翼折起来很利落。救生艇就难塞多了。|你對機翼一摺就得。啲救生艇就塞到我手軟。",
+        "Seal numbers sent to my editor. Next stop, Osaka.|封条号已发给编辑。下一站，大阪。|封條號碼交咗畀編輯。下一站，大阪。",
+        "They're folding your wings now. Osaka by dawn.|他们在折叠机翼。天亮前到大阪。|佢哋摺緊你對翼。天光前到大阪。",
+        "Ever folded the wings on your little plane? We're going to have to.|你这架小飞机的机翼折过吗？现在得折起来了。|你架小飛機有冇摺過翼？今次要摺喇。"
+      ]
+    ]
+  },
+  {
+    "place": "Osaka · Day 4|大阪 · 第4天|大阪 · 第4日",
+    "title": "Factory reset|恢复出厂设置|還原出廠設定",
+    "intro": "Osaka built the switches. One of them just woke up on its own.|开关是大阪生产的。有一台刚刚自行启动了。|啲掣喺大阪造。有一個啱啱自己着咗。",
+    "speaker": 1,
+    "beats": [
+      [
+        1,
+        "The test bench is still linked to a working canal gate. There's a barge underneath.|测试台还连着运河上正在使用的闸门。下面有艘驳船。|測試枱仲駁住運河道閘，下面有隻躉船。",
+        "Signal the barge|示警驳船|通知躉船",
+        "Read test signal|读取测试信号|查測試訊號",
+        "A deckhand flashes a lamp. The skipper throws her in reverse.|水手闪灯回应，船长挂了倒挡。|水手閃燈回應，船長開倒車。",
+        "A midnight test command has arrived six hours late.|午夜发出的测试指令迟到了六个小时。|凌晨十二點嗰個測試指令，遲咗六個鐘先到。",
+        "The skipper hears the gate motor and starts to back out.|船长听见闸门电机，开始倒船。|船長聽到摩打聲，開始倒船。"
+      ],
+      [
+        0,
+        "A school boat has turned into the wash. Her engine's coughing.|一艘接送学生的小船驶进尾流，引擎断断续续。|隻校船入咗拖尾浪，副偈一窒一窒。",
+        "Shield the boat|挡住尾流|幫校船擋浪",
+        "Track water speed|测算水速|量水速",
+        "Your wing takes the spray. The boat makes the landing.|机翼挡住水花，校船靠岸了。|你隻翼擋住啲水花，校船埋到岸。",
+        "The surge comes from a second gate upstream.|这股急流来自上游另一道闸。|啲水由上游第二道閘湧落嚟。",
+        "The teacher has every child sit on the deck.|老师让孩子们都坐到甲板上。|老師叫班細路坐低喺甲板。",
+        "Hold on. There's a second boat coming round the bend.|等等。转弯处又来了一艘船。|等等。個彎度又有隻船出嚟。"
+      ],
+      [
+        1,
+        "Two gates are closing in sequence. A canal worker's trying to reach the cut-off.|两道闸正依次关闭。工人正赶往断电开关。|兩道閘輪住閂。有個工人衝緊去拉總掣。",
+        "Light the ladder|照亮爬梯|照住條梯",
+        "Time both gates|记录关闸间隔|計兩閘時差",
+        "He's on the gantry. Give him a second.|他上到平台了。再给他一点时间。|佢上到平台喇。畀多陣佢。",
+        "Exactly eight seconds apart. One command moved both gates.|正好相差八秒。一条指令动了两道闸。|啱啱差八秒。一個指令郁兩道閘。",
+        "The worker is calling his supervisor for help.|工人正在向主管求助。|個工人叫緊主管幫手。",
+        "Someone in orange is waving from the lock wall.|闸墙上有个穿橙色衣服的人在挥手。|閘牆有個着橙衫嘅人揮緊手。"
+      ],
+      [
+        2,
+        "Keller on the factory channel. I've stopped the test. Check for anyone in the water.|我是凯勒，已接入工厂频道。测试停止了，看看水里有没有人。|我係凱勒，借工廠頻道講兩句。測試停咗，睇吓有冇人跌落水。",
+        "Sweep the canal|搜索运河|沿河搵人",
+        "Keep her call|保存通话|錄低通話",
+        "One very wet welder is climbing out on a chain.|一名浑身湿透的焊工正沿铁链往上爬。|有個濕到透嘅燒焊工人攀住條鏈上緊嚟。",
+        "The voice belongs to the woman who certified all twelve cities.|说话的人给十二座城市签发过安全证书。|十二個城市張安全證書，都係呢把聲嘅主人簽嘅。",
+        "The water settles. One helmet floats past us.|水面平静下来。一顶安全帽从身边漂过。|水面靜返。有頂安全帽漂過。",
+        "All stations, this is the safety office. Clear this channel.|各单位注意，这里是安全办。请让出频道。|各位，呢度係安全部。借一借條頻道。"
+      ],
+      [
+        3,
+        "Keller came here for the recall. She's waiting in the switch room with the signed order.|凯勒为召回事宜来厂。她带着签过字的命令，在控制室等我们。|凱勒嚟跟回收嘅事。佢拎住份簽好嘅命令喺控制室等。",
+        "Bring a worker|带上工人|帶個工人去",
+        "Bring the recorder|带上录音机|帶錄音機",
+        "The welder wants to ask why his gate moved. Fair question.|焊工想问闸门为什么会动。问得好。|個燒焊師傅想知點解道閘會郁。問得好。",
+        "Batteries full. My editor is listening in.|电池满格。我的编辑也在线。|電夠晒，我編輯都聽緊。",
+        "The shift supervisor lets us into the switch room.|值班主管让我们进了控制室。|當值主管放我哋入控制室。",
+        "I know that name. It's on every safety certificate I've read.|这名字我见过。我读过的每张安全证书都有。|呢個名我識。我睇過嘅安全證書張張都有。"
+      ]
+    ]
+  },
+  {
+    "place": "Osaka works · Day 4|大阪工厂 · 第4天|大阪工廠 · 第4日",
+    "title": "A signature in blue|蓝墨水签名|藍墨水個簽名",
+    "intro": "Ruth Keller, safety office. Yes, that's my signature.|安全办的露丝·凯勒。对，是我签的。|我係安全部嘅露絲凱勒。係，我簽嘅。",
+    "speaker": 2,
+    "beats": [
+      [
+        2,
+        "The amber board used to pause the gate if a count was missing. I waived that in April.|以前这块琥珀色电路板在人数不明时会暂停关闸。四月是我取消了这项要求。|以前呢塊琥珀色電路板一數唔到人就停閘。四月係我取消咗呢條規定。",
+        "Refit a spare|换回备用板|裝返後備板",
+        "Photograph waiver|拍下豁免书|影低豁免書",
+        "Local control only. Good. Nobody can test this gate from Geneva.|只剩本地控制了。日内瓦再也不能遥控测试这道闸。|淨返本地控制。日內瓦嗰邊試唔到呢道閘喇。",
+        "A six-month waiver. Renewal is due in five weeks.|豁免期六个月。五周后就要续签。|豁免半年。再過五個星期就要續簽。",
+        "The waiver runs out in five weeks.|这份豁免再过五周就到期了。|份豁免仲有五個星期到期。"
+      ],
+      [
+        3,
+        "Punch clock. Nobody was on duty when that midnight test was ordered.|打卡钟显示午夜下达测试指令时无人值班。|睇打卡鐘，午夜落測試指令嗰陣冇人當值。",
+        "Demand night cover|要求增设夜班|要求加夜更",
+        "Check clock drift|核对时钟误差|對鐘",
+        "A second operator signs on tonight.|今晚起加派一名操作员值夜班。|今晚加多個人睇住。",
+        "Off by nine seconds. Hardly enough to explain six hours.|只差九秒。解释不了六小时的延迟。|差九秒，點都解釋唔到六個鐘。",
+        "The factory clock ticks on. No one comes to sign in.|工厂的钟还在走。没人来签到。|工廠個鐘繼續行，冇人嚟打卡。",
+        "Six hours late, you said. Who ordered the test at midnight?|你说晚了六小时。谁会在午夜下令测试？|你話遲咗六個鐘。咁邊個半夜叫人試機？"
+      ],
+      [
+        1,
+        "Every switch on this wall stores orders when a line drops. They all replay on reconnect.|墙上每个开关都会在断网时储存命令，重连后逐一执行。|成牆嘅掣一斷線就儲起指令，駁返就全部做一次。",
+        "Clear old orders|清除旧指令|清走舊指令",
+        "List pending orders|列出待执行指令|列出未做嘅指令",
+        "The yard supervisor checks each board by hand.|工场主管逐块电路板人工核对。|主管逐塊板親手查。",
+        "Six scheduled closures. One is a drill in the mountains.|六次定时关闸。其中一次是山区演习。|六次預定落閘。有一次係山區演習。",
+        "There's a mountain drill on the schedule for today.|日程表上今天有场山区演习。|張時間表話今日山區有演習。",
+        "Wait. Watch the little amber lamps when I reconnect this cable.|等等。我接回电线时，注意看那些黄灯。|等等。我駁返條線嗰陣，望住啲黃燈。"
+      ],
+      [
+        2,
+        "The printout shows why I signed. A dead phone line once kept a gate open until a ward flooded.|打印记录里有我签字的原因。曾有一条电话线断了，闸门一直开着，淹了病房。|張紙寫咗我點解簽。試過斷咗條電話線，道閘冇閂，浸咗間病房。",
+        "Call hospital staff|联系医院|打畀醫院",
+        "Check flood report|核查水灾报告|查水浸報告",
+        "The nurses now keep a radio at every exit.|护士们现在每个出口都备了电台。|護士而家每個出口都有部對講機。",
+        "A radio check could have cleared the gate. They had no radio.|无线电确认本可让闸门关闭。那里没有电台。|有船台報數就閂到閘。嗰度偏偏冇。",
+        "People got hurt while we waited. I couldn't forget that.|当时我们还在等，有人已经受伤了。我忘不了。|我哋仲等緊嗰陣有人受傷。我忘記唔到。",
+        "Before you call me reckless, let me show you what happened in March.|先别急着说我冒失。让我给你看看三月份的事。|唔好咁快話我亂嚟。畀你睇吓三月出過咩事。"
+      ],
+      [
+        1,
+        "Red stop button. It's local. A drill above the falls starts today, beyond the phone network.|红色急停钮只管本地。今天瀑布上游要演习，那里没有手机信号。|紅色停掣淨係管到呢度。今日瀑布上面有演習，嗰度冇手機訊號。",
+        "Send patrol first|先派巡逻队|叫巡邏隊先去",
+        "Take a test board|带走测试板|帶塊板去試",
+        "Rangers are climbing. We can get there faster by air.|巡护员已经上山。我们飞过去更快。|巡山隊上緊山，我哋飛過去快啲。",
+        "We'll see what a dead line does up there.|我们去看看断网时它会怎么做。|帶上山試吓斷線會點。",
+        "A ranger has asked for a flyover. Let's go.|巡护员请求空中查看。走吧。|巡山員叫我哋飛去睇吓。行啦。",
+        "The next test is a live one. I don't like where it is.|下一场是实地演习。我担心那个地点。|下一場要真係放水。我驚嗰個地方出事。"
+      ]
+    ]
+  },
+  {
+    "place": "Japanese Alps · Day 4|日本阿尔卑斯山 · 第4天|日本阿爾卑斯山 · 第4日",
+    "title": "The bell village|钟声村落|敲鐘報平安",
+    "intro": "Above the falls there's a village without a single phone.|瀑布上面有个村子，一部电话都没有。|瀑布上面有條村，一部電話都冇。",
+    "speaker": 1,
+    "beats": [
+      [
+        1,
+        "The drill sends water down an old mill race. Someone's strung washing across it.|演习要向旧水磨渠放水。有人在水渠上方晾衣服。|演習會放水落舊水磨渠。上面仲有人晾衫。",
+        "Sound your horn|鸣笛警告|響號提人",
+        "Scan the houses|扫描民居|掃描村屋",
+        "A woman grabs a basket and runs uphill.|一个女人抓起篮子跑上山坡。|有個女人攞起個籃衝上斜。",
+        "Eleven occupied houses on a map marked empty.|标为无人的地图上有十一户人家。|張圖話冇人，實際住咗十一戶。",
+        "The wind pulls a white shirt into the channel.|风把一件白衬衣吹进水渠。|件白恤衫吹咗落水渠。"
+      ],
+      [
+        0,
+        "The village signals by bell. Listen. Two strikes.|村民靠敲铜钟报告水渠是否清空。听，两声。|條村靠敲銅鐘報平安。聽吓，兩響。",
+        "Answer the bell|回应钟声|回應鐘聲",
+        "Record its rhythm|记录钟声节奏|錄低鐘聲",
+        "A ranger calls back. Two means wait.|巡护员回应了。两声是“等等”。|巡山員覆咗，兩聲係叫人等。",
+        "Two strokes, long pause. The signal repeats every ten seconds.|两响，长停顿。每十秒重复一次。|兩響，停一陣。每十秒一次。",
+        "The bell rings twice again. Nobody moves.|钟又响了两声。没人动。|個鐘又響兩聲。冇人郁。",
+        "We've got an open microphone up here. Turn the engine down and listen.|山上有个开着的麦克风。压低引擎声，听。|山上有支咪開住。收細啲偈聲，聽吓。"
+      ],
+      [
+        1,
+        "Two means hold. The bell keeper is pointing under the footbridge.|两声是暂停。敲钟人正指着人行桥下。|兩聲即係停。敲鐘嗰位指住條橋底。",
+        "Look under bridge|查看桥底|望吓橋底",
+        "Check gate status|查看闸门状态|查閘門狀態",
+        "Two anglers scramble onto the bank with one boot between them.|两个钓鱼人爬上岸，加起来只剩一只靴子。|兩個釣魚佬爬上岸，加埋得返一隻水靴。",
+        "The gate is primed to release. No input for a bell.|闸门就要放水，系统没有输入钟声的选项。|道閘準備放水，個系統冇位畀人報鐘聲。",
+        "The bell keeper waves two anglers ashore.|敲钟人挥手让两名钓鱼人上岸。|敲鐘嗰位揮手叫兩個釣魚佬上岸。",
+        "The rangers are still climbing. Someone else has eyes on the water.|巡护员还在上山。现场另有人在看水位。|巡山員仲上緊山。有第二個人睇緊水。"
+      ],
+      [
+        2,
+        "I called off the drill by radio. The village has had this rule for a century.|我用电台取消了演习。这个村子一百年前就有这条规矩。|我用無線電叫停演習。條村用咗呢個辦法一百年。",
+        "Train a relay crew|训练联络员|教人轉達鐘聲",
+        "Film the protocol|拍下报信过程|影低點報信",
+        "The rangers agree to relay every bell until winter.|巡护员答应入冬前每次都转报钟声。|巡山員應承入冬前次次都幫手報。",
+        "A human check takes eleven seconds. I can argue for that.|人工确认只需十一秒。我能为此争取。|人手確認用十一秒。我有把握爭取得到。",
+        "Three strikes now. Finally, the all-clear.|现在敲了三声。终于清场了。|今次三響。終於清場。",
+        "My grandfather worked a gate like this. He knew every family downstream.|我祖父看过这样的闸。下游每一家他都认识。|我爺爺守過咁嘅閘。下游家家戶戶佢都識。"
+      ],
+      [
+        1,
+        "I built a two-person release in Morocco. It could work here. My old lab still has it.|我在摩洛哥做过双人放水开关。旧实验室里还有一套，这里能用。|我喺摩洛哥整過要兩個人確認先開閘嘅掣。舊實驗室仲有一套，呢度啱用。",
+        "Send rangers radios|送电台给巡护员|送對講機上山",
+        "Get lab access|申请进入实验室|申請入實驗室",
+        "I'll pay for batteries. You get us to Morocco.|电池钱我出。你带我们去摩洛哥。|電池我畀錢。你帶我哋去摩洛哥。",
+        "Lab keys in a bakery. Mum never did trust the post.|钥匙存在面包店。妈妈从来不放心邮局。|鎖匙擺咗喺麵包舖。阿媽一向信唔過郵局。",
+        "I'll ask the lab to get it ready for us.|我会让实验室提前备好。|我叫實驗室準備定。",
+        "Two people doing different jobs. Why did we ever give both to one switch?|两个人分工把关。当初怎么会把两份工作交给一个开关？|兩個人做兩樣嘢。當初點解交晒畀一個掣？"
+      ]
+    ]
+  },
+  {
+    "place": "Ouarzazate · Day 10|瓦尔扎扎特 · 第10天|瓦爾扎扎特 · 第10日",
+    "title": "Two sets of hands|两双手|兩對手",
+    "intro": "Welcome to Morocco. Those mirrors used to power my test gates.|欢迎来到摩洛哥。那些镜子曾为我的试验闸供电。|歡迎嚟摩洛哥。以前靠嗰啲鏡供電畀我啲試驗閘。",
+    "speaker": 1,
+    "beats": [
+      [
+        1,
+        "A dust front's coming. The old lab is behind the last row of mirrors.|沙尘就要到了。旧实验室在最后一排镜子后面。|沙塵就到，舊實驗室喺最後一排鏡後面。",
+        "Lead workers out|带工人撤离|帶工人走",
+        "Locate test gates|定位试验闸|搵試驗閘",
+        "Six blue overalls climb aboard the service bus.|六名蓝制服工人登上通勤车。|六個着藍衫嘅工人上咗廠巴。",
+        "Two dry gates, one narrow lane. My student project survived.|两道旱闸，一条窄路。我的学生作品还在。|兩道旱閘，一條窄路。讀書嗰陣整嘅嘢仲喺度。",
+        "Most of this place has been empty for years.|这里大部分地方空置好多年了。|呢度大部分地方吉咗好多年。"
+      ],
+      [
+        1,
+        "Sunlight's bouncing straight into the cockpit. The maintenance crew can turn one row.|阳光直射驾驶舱。维修工人能转动一排镜子。|啲陽光反晒入駕駛艙。維修隊可以轉一排鏡。",
+        "Shade the bus|替巴士遮光|幫廠巴擋光",
+        "Power the lab|给实验室供电|供電畀實驗室",
+        "The driver sees the bend just in time.|司机及时看清了弯道。|司機及時睇到個彎。",
+        "Both test lamps light. No grid connection needed.|两盏试验灯都亮了。无需接入电网。|兩盞試驗燈都着晒，唔使駁電網。",
+        "The crew tilts the mirrors away from the wind.|工人把镜子转到背风处。|工人將啲鏡擰去背風嗰邊。",
+        "When I was nine, I could find this place by the light on our kitchen wall.|九岁时，我看厨房墙上的反光就知道这里在哪儿。|我九歲嗰陣，睇廚房幅牆啲反光就知呢度喺邊。"
+      ],
+      [
+        1,
+        "My design needs a local lookout and a gate operator to agree. They have separate keys.|我的设计要求现场观察员和闸门操作员同时同意。每人一把钥匙。|我個設計要現場睇水嗰個同閘房嗰個都同意。一人一條鎖匙。",
+        "Recruit a lookout|招募观察员|搵人睇水",
+        "Test one key|测试单把钥匙|試用一條匙",
+        "Our bus driver volunteers. She used to run this site.|巴士司机主动请缨。她以前负责这个场地。|廠巴司機話佢嚟。以前成個場佢管嘅。",
+        "One key alone gets you a red light. Good.|只转一把钥匙，亮红灯。很好。|一條匙扭落去，紅燈。啱喇。",
+        "Both keys are here, still on the old brass hooks.|两把钥匙还在，就挂在旧铜钩上。|兩條匙都仲掛喺舊銅鈎度。",
+        "See those two sheds? One for the person watching, one for the person opening.|看那两间小屋。一间给观察员，一间给开闸员。|見到兩間小屋嗎？一間睇水，一間開閘。"
+      ],
+      [
+        2,
+        "The lookout has a hand radio. Can two people beat the old ninety-second limit?|观察员有对讲机。两个人能在原定的九十秒内完成吗？|睇水嗰個有對講機。兩個人趕唔趕得切九十秒？",
+        "Relay the all-clear|转达安全确认|轉達清場消息",
+        "Time both turns|计时两次转动|計兩次扭匙時間",
+        "Both lamps green. The dry gate climbs.|两灯变绿。旱闸升起来了。|兩盞轉綠，旱閘升起。",
+        "Thirty-four seconds in blowing sand. I want this on record.|风沙中只要三十四秒。我要把这个结果存档。|咁大風沙都係三十四秒。我想寫入紀錄。",
+        "The gate lifts with a squeal. I'll oil that later.|闸门吱呀一声升起。我等会儿上油。|道閘吱一聲升起。陣間加返啲油先。",
+        "The board said human checks were too slow. Let's time one.|理事会说人工检查太慢。我们来量一下到底多慢。|理事會話人手太慢。試吓究竟慢幾多。"
+      ],
+      [
+        3,
+        "The same design went to Recife before Dad died. The contract is in Marrakech.|爸爸去世前，累西腓也收到过这套设计。合同在马拉喀什。|爸爸未出事之前，累西腓都收過呢套設計。份合約喺馬拉喀什。",
+        "Pack spare keys|带上备用钥匙|帶後備鎖匙",
+        "Take test results|带上试验结果|帶埋測試結果",
+        "Two working sets for the next city. I'll carry one.|两套能用的钥匙带到下一城。我拿一套。|兩套都用得，我幫手拎一套。",
+        "I'll show the archivist what the old kit can do.|我要让档案员看看这套老设备的本事。|等我畀檔案員睇吓舊機有幾掂。",
+        "The lab director makes us an appointment in Marrakech.|实验室主任在马拉喀什替我们约好了时间。|實驗室主任幫我哋約好去馬拉喀什。",
+        "There's a name on the back of that key. I know the handwriting.|钥匙背面有个名字。我认得这笔迹。|鎖匙背面有個名。我認得啲字。"
+      ]
+    ]
+  },
+  {
+    "place": "Marrakech · Day 11|马拉喀什 · 第11天|馬拉喀什 · 第11日",
+    "title": "The unbound page|散落的一页|散咗嗰頁",
+    "intro": "Somebody paid to bury the first flood report. I want the receipt.|有人花钱掩盖第一份洪灾报告。我要找到收据。|有人畀錢收埋第一份水災報告。我要搵張收據。",
+    "speaker": 3,
+    "beats": [
+      [
+        3,
+        "The lab ledger lists a Recife trial. The fee for two local lookouts is crossed out.|实验室账本里有累西腓试点。两名观察员的费用被划掉了。|實驗室本數簿有累西腓試驗。請兩個人睇水嗰筆錢畀人劃走咗。",
+        "Find the lookouts|寻找观察员|搵兩個睇水員",
+        "Trace the refund|查退款流向|追查退款",
+        "One still runs a night watch for free. He wants radios.|一位至今还义务值夜班。他想要几部对讲机。|有個仲義務守夜。佢想要幾部對講機。",
+        "The money went to a firm the board chair owns.|钱转到了一家由理事长持有的公司。|筆錢去咗理事長自己間公司。",
+        "The margin says the trial went ahead without lookouts.|页边写着试点未配观察员。|頁邊寫住試驗冇搵人睇水。"
+      ],
+      [
+        1,
+        "A receipt is still in the typewriter. Our board paid to replace the report's last page.|打字机里还有张收据。理事会付钱换掉了报告的最后一页。|打字機仲夾住張收據。理事會畀錢換咗報告最尾嗰頁。",
+        "Shield the typist|保护打字员|保護打字員",
+        "Copy the receipt|复印收据|影印收據",
+        "We'll cover her address before anyone sees this.|公开前先遮掉她的地址。|畀人睇之前遮住佢個地址。",
+        "The chair billed the change as translation.|理事长把这笔开销记作翻译费。|理事長將條數寫做翻譯費。",
+        "The ink's still legible. I know that signature.|墨迹还清楚。我认得那个签名。|啲墨仲睇得清。我認得個簽名。",
+        "This machine belonged to the lab secretary. She kept every scrap of paper.|这是实验室秘书的机器。她连纸片都舍不得扔。|呢部機係實驗室秘書嘅。碎紙佢都留起。"
+      ],
+      [
+        3,
+        "Red cassette. Dad's trumpet, then his voice on the emergency line. He called before the flood.|红色磁带。先是爸爸的小号声，接着是他打来的求救电话。水还没到。|紅色錄音帶。先係爸爸支小號，跟住係佢打去求救把聲。嗰陣仲未浸。",
+        "Stop for Bia|暂停陪伴比娅|停一停陪比婭",
+        "Play through|继续播放|繼續播",
+        "Thanks. I forgot he always counted in too fast.|谢谢。我差点忘了，他起拍总是太快。|多謝你。我都唔記得咗佢次次起拍都快咗。",
+        "The operator says the street is empty. Dad reads out names.|接线员说街上没人。爸爸一个个报出名字。|接線生話條街冇人。爸爸逐個名讀出嚟。",
+        "I need a breath. Can you take the map?|让我缓一缓。你帮我拿地图好吗？|等我唞一唞。你幫我攞幅圖吖。",
+        "Dad taped every rehearsal. I thought the river had taken them all.|爸爸每次排练都录音。我以为全被洪水冲走了。|爸爸次次排練都錄音。我以為沖走晒。"
+      ],
+      [
+        2,
+        "The old map marks Recife as a trial site. The replacement page erased seven deaths.|旧地图把累西腓标为试点。替换页抹去了七名死者。|舊地圖標住累西腓係試點。換咗嗰頁，七個死者冇晒。",
+        "Inform the families|通知家属|通知屋企人",
+        "Match both maps|比对两幅地图|對照兩張圖",
+        "They finally have the date and place of the hearing.|家属终于拿到了听证会的日期和地点。|屋企人終於知幾時去邊度出席聆訊。",
+        "The trial used the very shortcut I signed this April.|试点用的就是今年四月我签字批准的简化流程。|試點用嗰招，正正係我四月簽名批准嗰招。",
+        "No one mentioned those seven when we renewed.|我们续签时没有人提到那七个人。|續期嗰陣冇人提過嗰七個人。",
+        "This is the file I should have read before I signed.|签字前，我本该看完这份档案。|簽名之前，我應該睇晒呢份檔案。"
+      ],
+      [
+        3,
+        "Passport copy. The trial inspector kept the original page. He's sailing from Tangier.|这是护照复印件。试点督察保留了原页，他要从丹吉尔出海。|護照副本。試點督察留住咗原本嗰頁。佢就嚟喺丹吉爾上船。",
+        "Arrange safe passage|安排安全通行|安排護送",
+        "Verify his stamp|核验入境章|核對入境印",
+        "His sister will meet him in Spain. We need to get to him first.|他妹妹会在西班牙接他。我们得先找到他。|佢阿妹會喺西班牙接佢。我哋要先搵到佢。",
+        "He landed in Recife the day before the flood. Let's go.|他在洪灾前一天抵达累西腓。走吧。|水浸前一日佢到咗累西腓。行啦。",
+        "Nadir's his name. He's expecting us in Tangier.|他叫纳迪尔。他在丹吉尔等我们。|佢叫納迪爾。喺丹吉爾等緊我哋。",
+        "Who's the inspector listed on both versions? Give me a second.|两个版本都署名的督察是谁？等我一下。|兩個版本都有名嗰個督察係邊個？等等我。"
+      ]
+    ]
+  },
+  {
+    "place": "Tangier · Day 12|丹吉尔 · 第12天|丹吉爾 · 第12日",
+    "title": "Between cranes|起重机之间|吊臂之間",
+    "intro": "Our witness is on a ship. The ship just lost its berth.|证人在船上。那艘船刚被取消了泊位。|證人喺船上。艘船啱啱冇咗個泊位。",
+    "speaker": 3,
+    "beats": [
+      [
+        3,
+        "Port control sent his ferry out early. Inspector Nadir's on the car deck.|港口调度让渡轮提前离港。纳迪尔督察在汽车甲板上。|碼頭叫隻船提早開。納迪爾督察喺車輛甲板。",
+        "Call deck crew|呼叫甲板人员|搵甲板水手",
+        "Trace port order|追查调度命令|追查離港指令",
+        "A steward is bringing him up to the bridge.|乘务员正带他上驾驶台。|船務員帶緊佢上駕駛台。",
+        "The chair booked the freed berth for a ship that doesn't exist.|理事长用一艘不存在的船订下了空出的泊位。|理事長用隻假船名訂咗騰出嚟嘅泊位。",
+        "His ship has cleared the pier. We've got to hurry.|他的船离开码头了。我们得快点。|佢隻船離咗碼頭，我哋要快。"
+      ],
+      [
+        0,
+        "A crane's swinging a container across our path. The driver hasn't seen us.|吊车正把集装箱转向我们的航线。司机没看到我们。|個吊機手睇唔到我哋，個貨櫃吊到正前面。",
+        "Break toward water|转向水面|轉去水面",
+        "Read shipping seal|读取货柜封条|睇貨櫃封條",
+        "We're clear. I felt that one in my teeth.|躲开了。刚才真是差一点。|避開咗。爭少少我哋都入埋櫃。",
+        "Osaka returns. This port is still taking the bad switches.|大阪退货。这个港口还在收有问题的开关。|大阪退貨。呢個碼頭仲收緊啲壞掣。",
+        "The crane stops short. The load keeps swinging.|起重机急停。货柜还在晃。|吊機停得切，個櫃仲喺度吊吊揈。",
+        "Watch the cranes. Operators can't see us below the booms.|留神起重机。我们在吊臂下面，司机看不见。|小心吊機。喺吊臂底，機手睇唔到我哋。"
+      ],
+      [
+        1,
+        "A stack of returned switches has split open. Dockhands are plugging one in.|一批退回的开关已经拆封。码头工人正给其中一台接电。|有批退貨開咗箱。碼頭工人駁緊電畀其中一個掣。",
+        "Stop the fitting|叫停安装|叫停安裝",
+        "Identify the buyer|查明买家|查買家",
+        "They put the old controls back in service.|他们换回旧控制器了。|佢哋用返舊嗰套掣。",
+        "These were sold twice, both times as new.|卖了两次，两次都按新品收费。|賣咗兩次，兩次都當新貨賣。",
+        "I'll tell the supervisor when we land.|降落后我会通知主管。|落地之後我會同主管講。",
+        "I thought we'd seen the last of those crates in Osaka.|我以为在大阪后就不会再见到那批箱子。|我以為大阪之後唔會再見到嗰批箱。"
+      ],
+      [
+        3,
+        "Nadir is on deck. He wants to know whether I'll print his name before he talks.|纳迪尔到甲板了。他想先知道我会不会登出他的名字。|納迪爾上咗甲板。佢想問清楚我會唔會登佢個名。",
+        "Offer anonymity|答应匿名|應承匿名",
+        "Request signed copy|索取签名副本|問攞簽名副本",
+        "No names in print. He's tied the page to a rescue line.|报道里不写名字。他把原页系到救生索上了。|唔登名。佢綁好咗張紙喺救生繩度。",
+        "He signs on a car bonnet. Every letter shakes.|他在车头盖上签字。每一笔都在发抖。|佢喺車頭冚簽名，隻手震到字都歪晒。",
+        "He'll send the page up and decide about his name later.|他先把原页送上来，署名的事以后再谈。|佢話先送張紙上嚟。登唔登名遲啲再講。",
+        "That's him. The man in the grey coat with his collar turned up.|就是他。灰外套，衣领竖着的那个人。|就係佢。灰色褸，豎起個領嗰個。"
+      ],
+      [
+        0,
+        "His waterproof pouch is on the line. The ferry's heading into the strait.|防水袋挂上救生索了。渡轮正驶向海峡。|防水袋掛咗上條繩。隻船出緊海峽。",
+        "Escort the ferry|护送渡轮|護送渡輪",
+        "Inspect the pouch|查验防水袋|檢查防水袋",
+        "Pouch aboard. We'll stay with them until Spanish waters.|袋子收到了。我们护送他们到西班牙水域。|袋收到喇。陪佢哋去到西班牙水域。",
+        "Original page and a blue carbon copy. Both still dry.|原页和一张蓝色复写副本。两张都没湿。|正本加一張藍色複寫紙副本，兩張都冇濕。",
+        "The winch hauls in the pouch as we reach the strait.|抵达海峡时，绞车收回了防水袋。|入海峽嗰陣，絞車收咗個袋返嚟。",
+        "A line is coming over the rail. Match the ship's speed.|有人从栏杆上放下绳索。跟渡轮保持同速。|有人喺船邊放繩。跟住隻船個速度。"
+      ]
+    ]
+  },
+  {
+    "place": "Gibraltar · Day 12|直布罗陀 · 第12天|直布羅陀 · 第12日",
+    "title": "A Sunday warning|周日的警告|星期日嘅警告",
+    "intro": "I signed to keep twelve cities dry. I need you to hear the rest.|我签字是想让十二座城市免遭水灾。请听我讲完。|我簽名係想保住十二個城市。聽埋我講落去。",
+    "speaker": 2,
+    "beats": [
+      [
+        2,
+        "Without renewal, the flood crews would have lost their funding on Monday.|要是没能续证，防洪队那周一就会断了经费。|唔續證，防洪隊嗰個禮拜一就冇糧出。",
+        "Check crew welfare|了解队员处境|問吓隊員情況",
+        "Request payroll|索取工资记录|查糧單",
+        "One crew was sharing a single set of boots across shifts.|有支队伍要轮班共用一套雨靴。|有隊人連水靴都要交更輪住着。",
+        "The board still paid itself in full. I took my salary too.|理事会照领全薪。我也领了。|理事會照出足糧。我都有攞。",
+        "I had until midnight to sign. I signed at eleven.|截止时间是午夜。我十一点就签了。|限期係半夜十二點。我十一點就簽咗。"
+      ],
+      [
+        2,
+        "Nadir sent me a warning on Sunday. I left it unopened until Tuesday.|纳迪尔周日给我发过警告。我拖到周二才打开。|納迪爾禮拜日寄咗警告畀我。我拖到禮拜二先開。",
+        "Connect him to Ruth|接通两人电话|駁通佢哋電話",
+        "Save the time stamp|保存时间戳|儲低時間",
+        "I said I was sorry. He asked me to say it in Geneva.|我向他道歉了。他要我去日内瓦当众再说一次。|我同佢講對唔住。佢叫我去日內瓦再講一次。",
+        "I knew the subject line. Seven missing from the official count.|我看过标题。官方统计少了七个人。|我有睇主旨。官方個數少咗七個人。",
+        "I knew about the warning. That's what matters.|我知道有那封警告。这一点最重要。|我知有嗰封警告。呢點先最重要。",
+        "I told myself I had no choice. There was one thing I could have done.|我一直告诉自己没得选。其实有件事我本可以做。|我一路話自己冇得揀。其實有樣嘢我做得到。"
+      ],
+      [
+        0,
+        "A board patrol is closing on the ferry. Two fast launches, tight to the cliff.|理事会的巡逻艇正逼近渡轮。两艘快艇，紧贴悬崖。|理事會兩隻快艇貼住山邊，追緊隻渡輪。",
+        "Draw them offshore|引向外海|引佢哋出海",
+        "Capture hull IDs|拍下艇号|影低艇號",
+        "Both take the bait. Nadir's safely below deck.|两艘都跟来了。纳迪尔已平安回舱。|兩隻都追咗過嚟。納迪爾安全返到船艙。",
+        "One belongs to that firm the chair owns.|一艘艇属于理事长名下那家公司。|其中一隻係理事長間公司嘅。",
+        "Nadir slips below deck as the launches close in.|快艇靠近时，纳迪尔转到甲板下。|快艇一埋嚟，納迪爾就落咗船艙。",
+        "Something's coming up fast on our port side.|左侧有东西在迅速接近。|左邊有嘢追得好快。"
+      ],
+      [
+        3,
+        "They want the page. My editor can hold a copy, but the radio channel is open.|他们想要原页。编辑能保管副本，可这条频道谁都能听见。|佢哋想要張紙。我編輯可以留副本，但係呢條頻道邊個都聽到。",
+        "Mask the witness|隐去证人信息|遮住證人資料",
+        "Read the findings|宣读调查结果|讀出調查結果",
+        "We'll leave identifying details out of the transmission.|我们不在广播里透露证人身份。|開咪嗰陣唔講任何認得出佢嘅嘢。",
+        "Seven drowned. The trial had no local lookout. Now it's on tape.|七人溺亡。试点没有观察员。现在录下来了。|七個人浸死。試點冇人睇水。錄低晒。",
+        "I'll keep the page with me until Geneva.|到日内瓦之前，这一页由我保管。|去到日內瓦之前，呢張紙我保管。",
+        "The patrol's asking us to surrender the contents of the pouch.|巡逻艇要求我们交出袋中物品。|巡邏艇要我哋交出袋入面啲嘢。"
+      ],
+      [
+        2,
+        "Coastguard has the launches. Geneva's hearing is in three weeks. We need a working fix.|海警拦下了快艇。三周后日内瓦听证，我们得拿出能用的方案。|海警截住咗兩隻艇。仲有三個星期開聆訊，我哋要試好套新掣。",
+        "Train local teams|培训当地队伍|教各地救援隊",
+        "Prepare exhibits|整理听证物证|整理證物",
+        "Kit's calling each city for two volunteers and a radio.|阿洁向每座城市征集两名志愿者和一台电台。|阿潔叫每個城市搵兩個人、一部對講機。",
+        "I'll sign every page myself. See you at the lake.|我会亲自签每一页。湖边见。|每一頁我自己簽。湖邊見。",
+        "I'll see you in Geneva with both keys.|带上两把钥匙，日内瓦见。|帶齊兩條匙，日內瓦見。",
+        "Spanish coastguard on the horizon. I know their captain.|看见西班牙海警了。我认识他们的船长。|望到西班牙海警喇。我識佢哋個船長。"
+      ]
+    ]
+  },
+  {
+    "place": "Lake Geneva · Day 33|日内瓦湖 · 第33天|日內瓦湖 · 第33日",
+    "title": "A wave without wind|无风起浪|無風起浪",
+    "intro": "Ice just came off the mountain. Geneva's got less than an hour.|山上刚发生冰崩。日内瓦只剩不到一小时。|山上啱啱冰崩。日內瓦得返唔夠一個鐘。",
+    "speaker": 0,
+    "beats": [
+      [
+        1,
+        "A glacier collapsed into a lake above the dam. An ice plug is holding back the surge.|冰川坍入水坝上游的湖里。一团冰堵暂时挡住了洪峰。|冰川跌咗落水壩上游個湖。啲冰暫時塞住咗洪水。",
+        "Warn the lakeside|警告湖畔居民|通知湖邊住戶",
+        "Map the surge|绘制洪峰路径|畫低洪峰路線",
+        "Cafe owners are moving chairs and people uphill.|咖啡馆老板们正带顾客和椅子上坡。|咖啡店老闆帶埋啲客同櫈上斜。",
+        "If the plug goes, the dam has twelve minutes.|冰堵一破，大坝只剩十二分钟。|嚿冰一穿，水壩得返十二分鐘。",
+        "The ice plug is buying us time. I don't know how much.|冰堵替我们争取了一点时间。不知道有多久。|啲冰幫我哋頂住先。頂到幾耐就唔知。"
+      ],
+      [
+        0,
+        "The storm took three mobile towers down. The old market just went blank on my map.|风暴吹倒三座通信塔。我地图上的老市场突然空了。|風暴吹冧三座發射塔。我幅圖個舊街市突然冇晒人。",
+        "Call market wardens|呼叫市场管理员|搵街市管理員",
+        "Save tower alarms|保存断网警报|儲低斷線警報",
+        "They're answering by hand radio. Hundreds still inside.|对讲机有回应了。里面还有几百人。|對講機有人覆。仲有幾百人喺入面。",
+        "All three alarms came before the crowd count fell to zero.|三次报警都发生在人数归零之前。|三次警報都早過人數跌到零。",
+        "The wardens are trying to reach us by radio.|管理员正尝试用电台联络我们。|管理員試緊用無線電搵我哋。",
+        "Three weeks of drills and now the real thing, right outside the hearing.|演练了三周，真出事了。就在听证会外面。|練咗三個星期，真係出事。仲要喺聆訊門口。"
+      ],
+      [
+        2,
+        "The dam has an overflow channel through the market. They built stalls over it in dry years.|大坝有条溢洪道穿过市场。那几年干旱，人们在上面摆了摊。|水壩條排洪道穿過街市。前幾年天旱，大家喺上面擺檔。",
+        "Mark uphill exits|标记上坡出口|標出上斜出口",
+        "Check market permit|查验市场许可|查街市牌照",
+        "Two exits are open. One needs a key.|两处出口畅通。还有一处需要钥匙。|兩個出口通咗，仲有一個要鎖匙。",
+        "The board approved the stalls on condition of a human sweep.|理事会批了摊位，条件是放水前必须人工清场。|理事會批過檔位，條件係放水前要派人清場。",
+        "There's the market roof. See the river bend around it?|那是市场屋顶。看见绕过去的河道了吗？|嗰個係街市個頂。見唔見到條河喺嗰度轉彎？",
+        "I grew up here. That strip of blue on the plan was dry my whole childhood.|我在这里长大。图纸上那条蓝线，我小时候从没见过水。|我喺呢度大。圖上面條藍線，我細個從來未見過有水。"
+      ],
+      [
+        3,
+        "The hearing's starting in that building by the lake. They can give us manual control.|听证会就在湖边那栋楼里开场。他们有权批准手动控制。|湖邊嗰棟樓就開聆訊。佢哋有權批我哋用手動。",
+        "Fly in the wardens|接送管理员|接管理員過去",
+        "Send in the page|送交报告原页|交報告正本",
+        "The head warden is still wearing her apron.|管理员领班连围裙都没来得及脱。|管理員個領班連圍裙都未除。",
+        "The clerk has the missing page. The chair's gone quiet.|书记员拿到缺页了。理事长突然安静了。|書記收到失蹤嗰頁。理事長唔出聲喇。",
+        "The clerk is waving us in. We're just in time.|书记员正招手让我们进去。赶上了。|書記招手叫我哋入去。啱啱趕得切。",
+        "Our hearing just became an emergency session.|我们的听证会刚改成了紧急会议。|我哋場聆訊變咗緊急會議。"
+      ],
+      [
+        2,
+        "I can ground the automatic system for ten minutes. Anything longer needs a vote.|我能暂停自动系统十分钟。再久就得投票。|我可以停自動系統十分鐘。要再耐就要投票。",
+        "Start the hold|立即暂停|即刻暫停",
+        "Record the order|记录暂停命令|錄低停機指令",
+        "Ten minutes. Bring the two keys to the hearing.|十分钟。把两把钥匙带进会场。|十分鐘。帶埋兩條鎖匙入會場。",
+        "I've signed the hold. Witnessed by the entire lake patrol.|我已签署暂停令。湖区巡逻队全体作证。|停機令我簽咗。成隊水警做證。",
+        "Hold signed. The ten minutes start now.|暂停令签好了。从现在开始计时十分钟。|停機令簽好。由而家起計十分鐘。",
+        "The board chair wants to let the automatic system handle this.|理事长要把这次危机交给自动系统处理。|理事長想交畀自動系統處理。"
+      ]
+    ]
+  },
+  {
+    "place": "Geneva hearing · Day 33|日内瓦听证会 · 第33天|日內瓦聆訊 · 第33日",
+    "title": "The deciding vote|决定性一票|關鍵一票",
+    "intro": "No more closed sessions. Put my voice on the record.|别再闭门开会了。把我的话记入公开记录。|唔好再閂埋門開會。我要公開作供。",
+    "speaker": 2,
+    "beats": [
+      [
+        2,
+        "Hand me the microphone. I knew seven people were missing when I signed the renewal.|把麦克风给我。续签时，我知道有七个人没被算进去。|畀支咪我。我簽續期嗰陣，知道有七個人冇計到。",
+        "Ask for a hold|请求延长暂停|要求延長停機",
+        "Record confession|记录证词|錄低供詞",
+        "One of the delegates seconds my motion. I can't vote now.|一名代表附议。我现在得回避表决。|有個代表和議。我而家要避席，冇得投票。",
+        "My office keys are on the table. I'll answer for this.|办公室钥匙放在桌上。我会为此负责。|辦公室鎖匙放咗喺枱面。我會負責。",
+        "I'll step away from the vote. The other eleven can decide.|我回避表决。由另外十一人决定。|我避席。其餘十一個決定。"
+      ],
+      [
+        1,
+        "This map shows a second channel under a private car park. A judge can order it opened.|地图显示私人停车场下面还有条分洪道。法官有权下令开通。|幅圖見到私人停車場下底有條分洪道。法官有權叫人開。",
+        "Clear the car park|疏散停车场|清空停車場",
+        "Find the deed|查找地契|查地契",
+        "Guards are walking the ramps and checking every car.|保安正逐层巡查每辆车。|保安逐層行，架架車都睇過。",
+        "The chair owns this car park. He voted to close the channel.|停车场归理事长。他曾投票封闭这条水道。|停車場係理事長嘅。佢投過票封條水道。",
+        "There's a judge on duty. Bia has her number.|今天有值班法官。比娅有她的电话。|有法官當值。比婭有佢電話。",
+        "There's another blue line on this old plan. It stops at a property boundary.|旧图上还有条蓝线。到一块地的边界就断了。|舊圖有多條藍線。去到幅地嘅邊界就斷咗。"
+      ],
+      [
+        0,
+        "Those screens give the market a green light. We have people there waving for help.|屏幕显示市场可以放水了。现场还有人在挥手求救。|啲螢幕話街市可以放水。現場仲有人揮手求救。",
+        "Patch in wardens|接通管理员|駁入管理員",
+        "Compare feeds|对照两幅画面|對照兩個畫面",
+        "A fishmonger shouts into the room. Now they'll listen.|鱼贩的喊声响彻会场。现在他们肯听了。|魚檔佬嗌到成間房都聽到。今次肯聽喇。",
+        "Same time. Same street. Only the camera shows the queue.|同一时间，同一条街。只有镜头拍到队伍。|同一刻同一條街，淨係鏡頭見到條人龍。",
+        "People in the gallery start calling their families.|旁听席上有人开始给家里打电话。|旁聽席啲人開始打畀屋企人。",
+        "Someone turn the screens round. Let the public see what we see.|请把屏幕转过来。让公众看到我们看到的。|唔該轉個螢幕過嚟。畀街坊都睇到。"
+      ],
+      [
+        3,
+        "The judge needs sworn evidence to flood private land. She'll seal the witness file.|法官要有宣誓证词才能让私人土地分洪。她会封存证人档案。|法官要有宣誓證供先批得私人地方分洪。證人檔案會封存。",
+        "Prepare the petition|准备紧急申请|準備緊急申請",
+        "Index the case|整理证据目录|整理證據索引",
+        "The clerk leaves a line for your name. You're the last witness.|书记员留了一行给你签名。你是最后一名证人。|書記留咗一行畀你簽名。你係最後一個證人。",
+        "The original statements are in my briefcase. One file, one choice.|原始证词都在公文包里。只有一份，得选好去处。|正本喺我公事包。得一份，要諗清楚交畀邊個。",
+        "The judge will wait for our call from the market.|法官会等我们从市场打来电话。|法官會等我哋去到街市打畀佢。",
+        "The private channel is a legal fight. We have time for one petition.|要用私人水道得走法律程序。我们只来得及申请一次。|私人水道要經法庭。時間淨係夠申請一次。"
+      ],
+      [
+        2,
+        "Hear the bell? Six votes to five. The market gate is ours until the water comes.|听见钟声了吗？六票对五票。洪水来临前，市场闸门由我们控制。|聽到個鐘嗎？六票對五票。洪水到之前，街市道閘由我哋管。",
+        "Hand out keys|分发双钥匙|分派鎖匙",
+        "Keep vote record|保存表决记录|保存表決紀錄",
+        "Kit has the lookout key. Amal takes the gate key up the mountain.|阿洁保管观察员钥匙。阿玛尔带闸门钥匙上山。|阿潔拎睇水嗰條匙。阿瑪爾帶閘匙上山。",
+        "The chair voted against us. He couldn't stop the handover.|理事长投了反对票。没能阻止交接。|理事長投反對票，阻唔到我哋接手。",
+        "Kit takes one key. Amal carries the other to the dam.|阿洁拿走一把钥匙。阿玛尔带另一把去大坝。|阿潔拎一條匙。阿瑪爾帶另一條去水壩。",
+        "The vote is on manual control of the market gate. Hands up, please.|现在表决市场闸门是否改为手动控制。请举手。|而家表決街市道閘轉手動。請舉手。"
+      ]
+    ]
+  },
+  {
+    "place": "Upper glacier · Day 33|冰川上游 · 第33天|冰川上游 · 第33日",
+    "title": "A moving lake|移动的湖|湖水傾瀉",
+    "intro": "Get me above that glacier. I need to see what's holding the water back.|带我飞到冰川上方。我得看清是什么挡住了水。|帶我飛上冰川頂。我要睇清楚咩嘢頂住啲水。",
+    "speaker": 1,
+    "beats": [
+      [
+        1,
+        "The entire lake is leaning on a ridge of loose ice. A survey crew is still on it.|整湖水都压在一道松散的冰脊上。勘测队还在上面。|成個湖靠條鬆冰脊頂住。勘察隊仲喺上面。",
+        "Mark a safe ridge|标记安全山脊|指去安全山脊",
+        "Measure the crack|测量裂缝|量裂縫",
+        "They rope together and head for bare rock.|他们系上安全绳，一同向岩石区撤离。|佢哋扣埋條繩，一齊走去石面。",
+        "Two metres wider since takeoff. This won't hold long.|起飞以来又宽了两米。撑不了多久了。|起飛到而家闊咗兩米，頂唔得耐。",
+        "The survey crew starts backing away from the ice.|勘测队开始从冰脊撤退。|勘察隊開始離開冰脊。"
+      ],
+      [
+        0,
+        "A cable car hangs above the gorge. I count four silhouettes against the glass.|一节缆车悬在峡谷上方。我数到玻璃后面有四个人影。|有架纜車吊喺山谷上面。隔住玻璃數到四個人影。",
+        "Call the winch|呼叫绞车员|叫人開絞車",
+        "Check cable height|查看缆索高度|查纜索高度",
+        "The cabin is inching towards the upper station.|车厢正缓慢靠近山顶站。|架車慢慢上緊總站。",
+        "The line clears the wave. The low station won't.|缆索够高。山脚站躲不过洪峰。|條纜夠高。山腳站就避唔到。",
+        "The cabin moves again, very slowly.|车厢又动了，非常缓慢。|架纜車又郁返，慢到不得了。",
+        "Movement on the far side of the gorge. Just below the snow line.|峡谷对面有动静。就在雪线下方。|山谷對面有嘢郁。就喺雪線下面。"
+      ],
+      [
+        1,
+        "Water's coming out under the ice. The new sensor is still reading dry.|水正从冰下涌出。新传感器还显示无水。|冰底有水湧出嚟。新探測器仲話乾嘅。",
+        "Warn the station|警告缆车站|提纜車站走人",
+        "Photograph outflow|拍摄出水口|影低出水位",
+        "The station master takes the service stairs two at a time.|站长正沿维修梯两级两级地往上跑。|站長兩級兩級噉跑上維修梯。",
+        "Someone mounted the sensor above the high-water mark.|有人把传感器装在了最高水位线以上。|有人將探測器裝得高過最高水位線。",
+        "The outflow doubles as we watch.|就在我们眼前，出水量翻了一倍。|眼白白睇住啲水多咗一倍。",
+        "Hear the low note under the engine? That's water moving through ice.|引擎声下那阵低响听见了吗？水正穿过冰层。|偈聲底下有陣低音，聽唔聽到？啲水穿緊過冰層。"
+      ],
+      [
+        3,
+        "Nadir recognises the make. The board bought the cheapest bid and skipped the site check.|纳迪尔认出了牌子。理事会选了最低价，还省了现场检查。|納迪爾認得個牌子。理事會揀咗最平嗰份標，連現場都冇驗。",
+        "Send a lookout|派出观察员|搵人睇水",
+        "Cross-check bids|核对投标资料|對投標文件",
+        "The survey chief will call each rise from solid rock.|勘测队长会站在稳固的岩石上报告水位。|隊長會企喺大石上面報水位。",
+        "All three bidders share an address with the chair's firm.|三个投标方都和理事长的公司共用一个地址。|三間入標嘅公司同理事長間公司一樣地址。",
+        "Nadir agrees to speak under oath.|纳迪尔愿意宣誓作证。|納迪爾肯宣誓作供。",
+        "Send me a close look at that sensor. I have Nadir on the other line.|让我看清传感器。纳迪尔在另一条线上。|畀我睇清楚個探測器。納迪爾喺另一條線。"
+      ],
+      [
+        1,
+        "There it goes. Twelve minutes to the dam. The gate key's here in my pocket.|冰堵破了。十二分钟后到坝前。闸门钥匙就在我口袋里。|啲冰穿喇。十二分鐘就到水壩。閘匙喺我袋度。",
+        "Dive for the dam|俯冲前往大坝|直衝水壩",
+        "Clock the breach|记录溃口时间|記低決口時間",
+        "Keep the nose down. I'll tell you when to pull up.|机头再低点。我会提醒你什么时候拉起。|再低頭啲。我會叫你幾時拉高。",
+        "The court now has an exact start time. Down we go.|法院收到准确时间了。现在俯冲。|法庭收到準確時間。衝落去喇。",
+        "Next stop, the gatehouse. Let me out on the dam.|下一站，闸房。让我在坝上下机。|下一站閘房。等我喺水壩落機。",
+        "That deep crack runs the full width of the ridge. Get ready to dive.|那道深裂缝横贯冰脊。准备俯冲。|條深裂縫去到冰脊兩邊。準備俯衝。"
+      ]
+    ]
+  },
+  {
+    "place": "Upper dam · Day 33|上游大坝 · 第33天|上游水壩 · 第33日",
+    "title": "Room for the river|给河水让路|讓條路畀條河",
+    "intro": "We have to open the spillway. It runs straight through the market.|我们得开溢洪闸。洪水会直穿市场。|我哋要開排洪閘。啲水會直沖過街市。",
+    "speaker": 2,
+    "beats": [
+      [
+        2,
+        "If we don't lower the reservoir first, the wave takes the dam and the whole valley.|不提前降低库水位，洪峰就会冲垮大坝，淹没整个山谷。|水塘唔先放水，道壩一穿，成個山谷都會浸。",
+        "Signal valley sirens|启动山谷警报|響山谷警報",
+        "Read dam gauge|读取水位表|睇水位錶",
+        "Every village below us is ringing its bells.|下游每个村庄都敲响了钟。|下游條條村都敲緊鐘。",
+        "Three metres to spare. We need five.|还能容纳三米。我们需要五米。|仲有三米位。我哋要五米。",
+        "The water is rising against the concrete.|水沿着混凝土坝面上涨。|啲水沿住石屎壩面升緊。"
+      ],
+      [
+        1,
+        "Drop me by the gatehouse. The old control cabinet is under those power lines.|让我在闸房下机。旧控制箱在高压线下面。|放低我喺閘房。舊電箱喺高壓線下面。",
+        "Shield her landing|掩护着陆|掩護佢落地",
+        "Film the handover|拍下交接|影低交收",
+        "Boots down. Give me a minute to connect my key.|落地了。给我一分钟接好钥匙。|到地喇。畀一分鐘我駁條匙。",
+        "The keeper holds his badge to the camera. We're authorised.|值班员向镜头出示证件。手续齐全。|閘房個人舉起職員證。齊晒手續。",
+        "I'm at the cabinet. The keeper is here too.|我到控制箱旁边了。值班员也在。|我到咗電箱隔籬。閘房嗰位都喺度。",
+        "I can see the gatehouse. I'll have to do the next bit on foot.|看见闸房了。接下来的路我得自己走。|見到閘房喇。跟住嗰段我要自己行。"
+      ],
+      [
+        0,
+        "I'm at the market with the other key. A delivery lorry is jammed in the north exit.|我带着另一把钥匙到了市场。一辆货车卡住了北出口。|我帶住另一條匙到咗街市。架貨車攝住北出口。",
+        "Send a tow crew|派出拖车队|叫拖車嚟",
+        "Read gate permit|核对出口许可|查出口許可",
+        "A fruit seller has a tractor. That'll do.|水果摊主有台拖拉机。能用。|生果檔有架拖拉機。得喇。",
+        "That exit should be twice as wide. They rented out half.|出口本应有现在两倍宽。一半被租出去了。|個出口本來闊一倍。佢哋租咗一半出去。",
+        "We're sending everyone to the south exit for now.|我们暂时引导所有人走南出口。|暫時叫晒啲人行南面出口。",
+        "I'm on the ground now. I can smell oranges crushed underfoot.|我已经到地面了。脚下都是橙子被踩碎的香味。|我落到地喇。成地橙畀人踩爛，聞到陣橙味。"
+      ],
+      [
+        1,
+        "The old box just woke up. Osaka all over again. A delayed order to open the gate.|旧控制箱又启动了。和大阪一样，一条迟到的开闸命令。|舊電箱自己着咗。又係大阪嗰招，遲咗到嘅開閘指令。",
+        "Trip local stop|按下急停|撳停機掣",
+        "Copy the order|复制指令|抄低指令",
+        "The keeper has the brake. The old box is off the circuit.|值班员拉住制动器。旧控制箱已断开。|閘房拉實個掣，舊電箱斷咗電。",
+        "The command predates the vote. My relay blocks it.|指令发于表决前。我的继电器拦住了它。|投票之前已經落咗指令。我個繼電器截住咗。",
+        "My relay catches the old command. The motor goes quiet.|我的继电器拦下了旧命令。电机停了。|我個繼電器截住舊指令。摩打靜返。",
+        "I haven't turned anything yet. Why is that motor running?|我还没转钥匙。电机怎么已经转起来了？|我都未扭匙。點解個摩打自己郁？"
+      ],
+      [
+        1,
+        "My key's turned. The gate stays shut until Kit turns hers. Get back to the market.|我的钥匙转好了。等阿洁转动另一把才开闸。快回市场。|我扭咗條匙。阿潔扭埋佢嗰條先會開閘。快返街市。",
+        "Take the low pass|走低空山口|低飛過山口",
+        "Survey both channels|勘察两条水道|睇清兩條水道",
+        "You're ahead of the water. Stay there.|你比洪水快。保持住。|你快過啲水。唔好畀佢追到。",
+        "The car park bypass could take half the flow. The judge knows.|停车场分洪道能分走半数水量。法官已知悉。|停車場條水道可以分走一半水。法官知喇。",
+        "I can see your tail lights heading down the valley.|我看见你的尾灯正向山谷下游飞去。|我望住你對尾燈飛落山谷。",
+        "One green lamp. We need two, just like the lab.|亮了一盏绿灯。跟实验室一样，两盏都亮才行。|一盞綠燈。同實驗室一樣，要兩盞都着先得。"
+      ]
+    ]
+  },
+  {
+    "place": "Geneva market · Day 33|日内瓦市场 · 第33天|日內瓦街市 · 第33日",
+    "title": "Every last light|最后一盏灯|最後一盞燈",
+    "intro": "Pilot, take us down to street level. Count every last light.|飞行员，降到街面。每一盏灯都要数清楚。|機師，飛低到街面。每一盞燈都要數清楚。",
+    "speaker": 0,
+    "beats": [
+      [
+        0,
+        "Each lit stall means somebody still needs help. Three lights under the red awning.|亮着的摊灯表示还有人求救。红篷下有三盏。|檔口着燈就係仲有人要幫手。紅色帳篷下面有三盞。",
+        "Guide the wardens|引导管理员|帶管理員入去",
+        "Record each stall|逐摊记录|逐檔影低",
+        "Three lights go out. Three people on the steps.|三盏灯熄了。三个人上了台阶。|三盞燈熄咗，三個人上咗樓梯。",
+        "Three addresses the official map doesn't even show.|三个地址连官方地图都没标。|三個地址，政府幅圖連畫都冇畫。",
+        "One of the lights has gone dark. I still see two.|一盏灯灭了。我还看见两盏。|熄咗一盞。我仲見到兩盞。"
+      ],
+      [
+        3,
+        "The judge is ready. She needs 32 pieces of evidence to order the bypass open.|法官在等。她需要三十二份证据才能批准开启私人分洪道。|法官等緊。要有三十二份證據先批得開分洪道。",
+        "Clear the ramps|清空车道|清走斜路啲人",
+        "Take last statements|收集最后证词|錄低最後口供",
+        "The guards are out. The judge can act without risking them.|保安已撤离。法官不必担心他们的安危。|保安走晒。法官唔使擔心佢哋。",
+        "Two more witnesses sign on the bonnet of a taxi.|又有两名证人在出租车引擎盖上签了名。|多兩個證人喺的士車頭冚簽名。",
+        "The clerk keeps the line open.|书记员一直没挂电话。|書記仲未收線。",
+        "I can hear the judge asking for our file. This is our last chance.|法官正在索取我们的证词。只剩这次机会。|我聽到法官問攞份證供。最後機會喇。"
+      ],
+      [
+        2,
+        "One light in a cellar. The owner went back for the account books.|地窖里还有一盏灯。店主回去拿账本了。|地庫仲有盞燈。老闆返咗去攞數簿。",
+        "Send down a crew|派人下地窖|派人落地庫",
+        "Call him on record|录下店主口供|錄低老闆口供",
+        "He hands up the books. Then, finally, a hand.|他先递出账本。然后，终于，伸出了手。|佢遞咗本簿出嚟。等咗陣，終於伸埋隻手。",
+        "He paid rent to the chair. He still has every receipt.|他把租金交给理事长。每张收据都在。|佢交租畀理事長。張張收據都留低晒。",
+        "The light is moving towards the stairs.|灯光正在靠近楼梯。|盞燈向住樓梯移過去。",
+        "I see someone behind the shutters. Low down, by the pavement.|我看到卷帘门后有人。很低，就在人行道旁。|拉閘後面有人。好低，貼住行人路。"
+      ],
+      [
+        0,
+        "Under a minute before I turn my key. Find me a way out.|不到一分钟我就要转钥匙。帮我找条退路。|唔夠一分鐘我就要扭匙。幫我搵條路走。",
+        "Light her stairway|照亮退路|照住樓梯",
+        "Relay her headcount|转报人数|轉報人數",
+        "I see the stairs. Ming would kill me if I missed them.|我看见楼梯了。要是错过，阿明肯定会骂死我。|見到條梯喇。上唔到去，阿明實鬧死我。",
+        "For the first time, the screen shows a human count.|屏幕第一次显示了人工清点的人数。|個螢幕第一次用人手點出嚟嘅數。",
+        "I can see the stairs now. I'm ready.|我看到楼梯了。准备好了。|我見到條梯喇。準備好。",
+        "Ming's on the line from Hong Kong. He says I owe him a dinner.|阿明从香港打来电话。他说我还欠他一顿饭。|阿明喺香港打嚟。佢話我仲爭佢餐飯。"
+      ],
+      [
+        3,
+        "Seal our testimony to seek a second outlet, or put the whole case on air? Choose now.|封存证词争取第二条水道，还是立刻公开全部案情？|封存證供爭取開多條水道，定即刻公開成件事？",
+        "Petition · ◇32|请法官分洪 · ◇32|請法官分洪 · ◇32",
+        "Broadcast the case|公开案情|公開案情",
+        "Petition sent. Kit turns her key. The market gate lifts.|请愿书已送达。阿洁转动钥匙，市场闸门升起。|申請交咗。阿潔扭匙，街市道閘升起。",
+        "We're live. Kit turns her key as I read the seven names.|直播开始。我念出七名死者的名字，阿洁转动钥匙。|直播開始。我讀出七個死者嘅名，阿潔就扭匙。",
+        "We keep the file. Kit turns her key. The gate rises.|证词暂不交出。阿洁转动钥匙，闸门升起。|份證供我哋留低。阿潔一扭匙，道閘升起。",
+        "The judge and my editor are both on the line. I can give the file to one.|法官和编辑都在等。证词只能交给一方。|法官同我編輯都等緊。份證供只可以畀一邊。"
+      ]
+    ]
+  }
+];
+
+const endings = [
+  {
+    "title": "Roll call|全员到齐|齊人",
+    "lines": [
+      "The river surges through the market. Kit calls every name. Every voice answers.|洪水冲进市场。阿洁逐个点名，每个人都回应了。|啲水沖入街市。阿潔逐個叫名，個個都有應。",
+      "Your records force a public inquiry. Ruth testifies against the chair and resigns.|你留下的记录促成公开调查。露丝出庭指证理事长，随后辞职。|你留低嘅紀錄促成公開研訊。露絲作供指證理事長，跟住辭職。",
+      "All twelve cities fit Amal's two keys. Local people choose who keeps the second key.|十二座城市都装上了阿玛尔的双钥匙，其中一把交给街坊推选的观察员。|十二個城市都用阿瑪爾嗰對匙。其中一條畀街坊揀出嚟嘅睇水員。",
+      "In Recife, Bia counts in her father's band. A little too fast.|累西腓，比娅为父亲的乐队起拍。快了一点点。|喺累西腓，比婭幫爸爸隊樂隊起拍。快咗少少。"
+    ]
+  },
+  {
+    "title": "The long watch|漫长的值守|長夜更",
+    "lines": [
+      "The market floods roof to roof. Your crews get the last family up the steps.|洪水淹到市场屋顶。你的队员把最后一家人送上了楼梯。|街市浸到上屋頂。你隊人帶埋最後一家上樓梯。",
+      "The board calls the rescue proof its system works. The inquiry runs out of witnesses.|理事会拿救援成功证明系统可靠。调查因证人不足告终。|理事會話救到人就證明套系統得。研訊唔夠證人，冇咗下文。",
+      "Ruth leaves her post. Amal installs bells at every market exit with her own money.|露丝离职了。阿玛尔自费在市场每个出口装上警钟。|露絲辭咗職。阿瑪爾自己出錢喺街市每個出口裝個鐘。",
+      "At midnight your radio stirs. Kit's on the next watch. So are you.|午夜，电台响了。下一班是阿洁。还有你。|半夜，部船台響。下一更係阿潔，仲有你。"
+    ]
+  },
+  {
+    "title": "Seven names and three|七个名字，又加三个|七個名，再加三個",
+    "lines": [
+      "The dam holds. Three market porters are missing when the water drains away.|大坝保住了。洪水退去时，三名市场搬运工下落不明。|水壩保得住。退水之後，三個街市搬運工人仲未搵到。",
+      "Your flight record and Nadir's page bring the chair to trial. Ruth pleads guilty.|你的飞行记录和纳迪尔的原页让理事长受审。露丝认罪。|你嘅飛行紀錄加埋納迪爾嗰頁紙，理事長要受審。露絲認罪。",
+      "Bia reads the seven names from Recife, then the three from the market.|比娅读出累西腓的七个名字，又念出市场的三个。|比婭讀出累西腓七個名，再讀街市嗰三個。",
+      "Kit keeps their channel open. Every night, you fly the river again.|阿洁一直守着他们的频道。每一夜，你都再次沿河搜索。|阿潔一路聽住佢哋條頻道。晚晚你都沿河再搵一次。"
+    ]
+  },
+  {
+    "title": "Half a bridge|半座桥|半條橋",
+    "lines": [
+      "The market bridge splits. Your crews pull survivors onto the half still standing.|市场的桥断了。你的队员把幸存者拉上剩下的半座桥。|街市條橋斷咗。你隊人拉啲生還者上剩低嗰半條橋。",
+      "Six weeks later, families are still in the school gym. Kit knows every child by name.|六周过去了，居民仍借住学校体育馆。阿洁记得每个孩子的名字。|過咗六個星期，街坊仲瞓緊學校禮堂。啲細路個個名阿潔都識。",
+      "The city pays damages. The other eleven cities decline Amal's new gates.|市政府支付赔偿。另外十一座城市拒绝了阿玛尔的新闸。|市政府肯賠。其餘十一個城市都唔肯用阿瑪爾啲新閘。",
+      "Bia sends a photo of the first new bridge pier. On it someone has painted a bell.|比娅寄来新桥第一座桥墩的照片。有人在上面画了一口钟。|比婭寄嚟新橋第一個橋墩嘅相。有人喺上面畫咗個鐘。"
+    ]
+  },
+  {
+    "title": "Zero again|又是零|又係零",
+    "lines": [
+      "Kit turns the key. The valley survives. At dawn the market square is a lake.|阿洁转动钥匙。山谷保住了。天亮时，市场广场已成了湖。|阿潔一扭匙，保住咗山谷。天光嗰陣，街市個廣場變咗個湖。",
+      "The board reports no one was there. Your log has too little to challenge them.|理事会称现场无人。你的记录无法推翻这个结论。|理事會話現場冇人。你本紀錄簿唔夠料推翻佢哋。",
+      "Ruth takes the blame alone. The chair signs another six months for Tideglass.|露丝独自担责。理事长给潮镜又续了半年。|露絲一個人孭晒。理事長幫潮鏡續多半年。",
+      "On the radio, a man reads out his daughter's address. Kit reaches for a pencil.|电台里，一个男人报出女儿的住址。阿洁伸手去拿铅笔。|船台傳嚟一個男人把聲，讀緊個女嘅地址。阿潔伸手攞支鉛筆。"
+    ]
+  },
+  {
+    "title": "Under seal|封存|封存",
+    "lines": [
+      "The judge accepts your file. Water splits in two and tears through an empty car park.|法官采纳了你的证词。洪水一分为二，冲过空荡的停车场。|法官接納你份證供。啲水分開兩路，沖入空車場。",
+      "In the market it only reaches Kit's knees. She carries a sleeping boy across.|市场水深只到阿洁膝盖。她抱着一个熟睡的男孩涉水而过。|街市啲水淨係浸到阿潔膝頭。佢抱住個瞓着咗嘅男仔行過去。",
+      "The names stay sealed. The chair walks free. Nadir quietly helps eleven cities change their gates.|证人名单封存。理事长脱身。纳迪尔悄悄帮另外十一座城市改装闸门。|證人名單封存。理事長甩身。納迪爾靜靜雞幫其餘十一個城市改閘。",
+      "Bia sends you the tape of her father playing. This time she lets the whole song run.|比娅把父亲演奏的录音带寄给你。这一次，她让整首曲子放完了。|比婭寄咗爸爸吹小號盒帶畀你。今次佢由頭播到尾。"
+    ]
+  }
+];
