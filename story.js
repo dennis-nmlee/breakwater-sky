@@ -134,7 +134,7 @@ const chapters = [
         "Call her family|联系家属|搵佢屋企人",
         "Check ring number|核对救生圈编号|對水泡編號",
         "She's safe. Her mum can finally go home.|她平安无事。她妈妈终于能回家了。|佢冇事。阿媽終於可以返屋企。",
-        "It's a spare from the crew locker. Crew weren't counted either.|是船员柜里的备用品。连船员也没被算进去。|係船員櫃入面嘅後備水泡。連船員都冇計。",
+        "Crew locker spare. The paper list gives a crew total, no names.|船员柜里的备用品。纸上只有船员总数，没有姓名。|船員櫃入面嘅後備水泡。張紙淨係有船員人數，冇名。",
         "Ming hangs the ring by the door in case she comes back.|阿明把救生圈挂在门边，等她回来认领。|阿明掛個水泡喺門口，等佢返嚟認領。",
         "Ming slept on the hangar floor. Wouldn't go home until we counted twice.|阿明睡在机库地板上。我们不数两遍他就不肯回家。|阿明瞓喺機庫地下。唔數夠兩次佢唔肯走。"
       ],
@@ -497,7 +497,7 @@ const chapters = [
         "Match both maps|比对两幅地图|對照兩張圖",
         "They finally have the date and place of the hearing.|家属终于拿到了听证会的日期和地点。|屋企人終於知幾時去邊度出席聆訊。",
         "The trial used the very shortcut I signed this April.|试点用的就是今年四月我签字批准的简化流程。|試點用嗰招，正正係我四月簽名批准嗰招。",
-        "No one mentioned those seven when we renewed.|我们续签时没有人提到那七个人。|續期嗰陣冇人提過嗰七個人。",
+        "Those seven never appeared in the renewal file.|续期文件中根本没有那七个人。|續期份文件根本冇寫嗰七個人。",
         "This is the file I should have read before I signed.|签字前，我本该看完这份档案。|簽名之前，我應該睇晒呢份檔案。"
       ],
       [
@@ -589,9 +589,9 @@ const chapters = [
         "Nadir sent me a warning on Sunday. I left it unopened until Tuesday.|纳迪尔周日给我发过警告。我拖到周二才打开。|納迪爾禮拜日寄咗警告畀我。我拖到禮拜二先開。",
         "Connect him to Ruth|接通两人电话|駁通佢哋電話",
         "Save the time stamp|保存时间戳|儲低時間",
-        "I said I was sorry. He asked me to say it in Geneva.|我向他道歉了。他要我去日内瓦当众再说一次。|我同佢講對唔住。佢叫我去日內瓦再講一次。",
+        "I told him I saw the subject line. Seven missing. He wants that on record.|我告诉他我看过标题。漏报七人。他要我公开说出来。|我同佢講我見到個主旨。漏報七人。佢要我公開講。",
         "I knew the subject line. Seven missing from the official count.|我看过标题。官方统计少了七个人。|我有睇主旨。官方個數少咗七個人。",
-        "I knew about the warning. That's what matters.|我知道有那封警告。这一点最重要。|我知有嗰封警告。呢點先最重要。",
+        "I read the subject line on Sunday. Seven missing. Then I signed.|我周日就看到了标题。漏报七人。我还是签了。|禮拜日我就見到個主旨。漏報七人。我照簽。",
         "I told myself I had no choice. There was one thing I could have done.|我一直告诉自己没得选。其实有件事我本可以做。|我一路話自己冇得揀。其實有樣嘢我做得到。"
       ],
       [

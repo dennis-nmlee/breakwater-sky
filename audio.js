@@ -3,6 +3,10 @@
    proximity, room tone and instrument sounds respond to the simulation. */
 const radio=(()=>{
   'use strict'
+  // A single progressive download per chapter. Each row is a list of clip
+  // boundaries in seconds. The last six rows are the alternate epilogues.
+  const cueSheet=[[0,7.02,11.8,16.92,21.44,27.52],[0,5.11,10.52,15.29,20.43,25.59],[0,4.58,10.29,15.37,20.89,27.31],[0,6.15,11.23,16.56,21.52,27.79],[0,5.82,10.62,16.17,22.1,28.34],[0,6.83,11.66,17.9,25.08,31.42],[0,5.63,9.34,13.96,20.13,26.94],[0,6.67,11.92,18.24,23.82,29.42],[0,6.27,12.59,19.06,24.87,30.35],[0,5.07,10.18,15.53,21.89,26.97],[0,4.77,10.03,15.65,21.91,27.99],[0,6.6,12.68,19.26,25.18,30.74],[0,5.93,12.57,18.34,23.93,30.35],[0,6.9,12.4,17.64,23.69,29.89],[0,6.02,11.47,17.88,24.56,32.01],[0,5.49,11.47,16.76,21.87,28.54],[0,5.9,11.68,18.22,24.08],[0,7.02,13.61,20.19,27.06],[0,6.31,12.43,18.03,23.53],[0,6.37,13.32,18.71,26.0],[0,6.65,13.12,18.89,25.98],[0,6.95,13.13,20.23,26.69]]
+  let reel=null,reelIndex=0,lastLine=-1,spokenLines=0,locale=0,finale=0
   const cues=[0,3,1,0,2,1,2,2,1,0,2,3,1,2,3,0,3]
   const loopSeconds=[52*240/144,87,49*240/126,50*240/132]
   const airLength=[0,0,0,0,16.85,17.3,17.2,17.32,17.07,17.1,17.15,16.98,16.05,7.96,17.11,14.74]
@@ -113,7 +117,7 @@ const radio=(()=>{
         src.connect(ctx.destination)
         src.start(0)
         src.onended=()=>src.disconnect()
-        if(chapter>=0)enter(chapter,checkpoint)
+        if(chapter>=0)enter(chapter,checkpoint,locale,finale)
       }
       if(!paused||chapter<0)resume()
     }catch(e){error(e)}
@@ -160,10 +164,43 @@ const radio=(()=>{
     g.gain.linearRampToValueAtTime(1,t+fade)
     return {node,gain:g,index,start:t-offset,length:end-start}
   }
-  function enter(i,t=0){
+  function speak(buffer,index,offset=0,length=buffer.duration){
+    retire(voice,.045)
+    if(levels[1]>.01)ramp(duck.gain,.36,.025)
+    const active=voice=play(buffer,voiceBus,offset,.018,index)
+    active.start=now()
+    active.node.stop(now()+length)
+    active.node.onended=()=>{
+      active.node.disconnect()
+      active.gain.disconnect()
+      if(voice!==active)return
+      voice=null
+      completedVoices++
+      ramp(duck.gain,1,.25)
+    }
+  }
+  function line(i,beat){
+    if(!ctx||paused||i!==chapter||!reel||lastLine===beat)return
+    const marks=cueSheet[reelIndex]
+    if(!Number.isInteger(beat)||beat<0||beat+1>=marks.length)return
+    const token=version,requested=now()
+    lastLine=beat
+    reel.then(buffer=>{
+      if(!buffer||token!==version||lastLine!==beat||now()-requested>4)return
+      loadedVoices++
+      spokenLines++
+      speak(buffer,i,marks[beat],marks[beat+1]-marks[beat]-.05)
+    }).catch(error)
+  }
+  function enter(i,t=0,language=0,ending=0){
     i=clamp(Math.floor(i),16)
     const token=++version
     chapter=i
+    locale=language
+    finale=clamp(Math.floor(ending),5)
+    reel=null
+    lastLine=-1
+    reelIndex=i===16?16+finale:i
     checkpoint=Math.max(0,Number(t)||0)
     clock=now()
     paused=false
@@ -173,8 +210,9 @@ const radio=(()=>{
     previousFly=-1
     const cue=cues[i], indoor=interiors.includes(i)
     const song='score'+cue, line='vo'+i, air='air'+i
+    const lines=i===16?'ep'+finale:'call'+i
     for(const [key,task] of tasks){
-      if(key!==song&&key!==line&&key!==air){task.controller.abort();tasks.delete(key)}
+      if(key!==song&&key!==line&&key!==air&&key!==lines){task.controller.abort();tasks.delete(key)}
     }
     retire(voice,.055)
     voice=null
@@ -189,19 +227,11 @@ const radio=(()=>{
         if(token!==version)return
         needVoice=false
         loadedVoices++
-        if(now()-clock>4)return
-        if(levels[1]>.01)ramp(duck.gain,.36,.025)
-        voice=play(buffer,voiceBus,0,.025,i)
-        voice.node.onended=()=>{
-          if(token!==version)return
-          voice.node.disconnect()
-          voice.gain.disconnect()
-          voice=null
-          completedVoices++
-          ramp(duck.gain,1,.25)
-        }
+        if(now()-clock>4||lastLine>=0)return
+        speak(buffer,i)
       }).catch(e=>{if(token===version){needVoice=false;error(e)}})
     }
+    reel=sample(lines).catch(e=>{if(token===version)error(e);return null})
     retire(environment,.83)
     environment=null
     nextStorm=now()+12
@@ -329,8 +359,8 @@ const radio=(()=>{
     }
     return {state:ctx?.state||'locked',chapter,paused,track:track?.index??-1,position:track?(now()-track.start)%track.length:0,
       speech:voice?.index??-1,speechTime:voice?now()-voice.start:0,peak,levels:levels.slice(),duck:duck?.gain.value,
-      ambience:environment?.index??-1,airStarted,waiting,needVoice,pending:tasks.size,transitions,startedMusic,loadedVoices,completedVoices,lastFX,fxCount,lastError,errors}
+      ambience:environment?.index??-1,airStarted,waiting,needVoice,pending:tasks.size,transitions,startedMusic,spokenLines,lastLine,loadedVoices,completedVoices,lastFX,fxCount,lastError,errors}
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)resume()})
-  return {unlock,enter,pause,volume,fly,fx,status}
+  return {unlock,enter,line,pause,volume,fly,fx,status}
 })()
