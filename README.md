@@ -1,6 +1,6 @@
 # Breakwater Sky · 逆風航線
 
-[Play in your browser](https://dennis-nmlee.github.io/breakwater-sky/?v=4)
+[Play in your browser](https://dennis-nmlee.github.io/breakwater-sky/?v=5)
 
 Ferry 26 has vanished from the rescue map. The floodgate system says its passenger count is zero. Kit Lau can hear her brother on deck.
 
@@ -27,7 +27,7 @@ The flying sequences are in `skyway.js`, the four interior sets in `interiors.js
 
 ## Frame statistics
 
-[Launch with the frame meter](https://dennis-nmlee.github.io/breakwater-sky/?v=4&stats=1). During play it displays the renderer, internal canvas size, average FPS and 95th percentile frame interval over approximately three seconds. The meter stays on your device. Reload the ordinary link to hide it.
+[Launch with the frame meter](https://dennis-nmlee.github.io/breakwater-sky/?v=5&stats=1). During play it displays the renderer, internal canvas size, average FPS and 95th percentile frame interval over approximately three seconds. The meter stays on your device. Reload the ordinary link to hide it.
 
 ## Release checks
 

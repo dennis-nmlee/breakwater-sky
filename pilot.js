@@ -332,9 +332,9 @@ function tick(now){
  }
  if(diagnostics)sampleFrames(now,dt)
  last=now;dt=Math.min(.35,Math.max(0,dt))
- if(dt>.042){slow++;fast=0}else if(dt<.022){fast++;slow=Math.max(0,slow-1)}
- if(!data.quality&&((slow>7&&quality>.24)||(fast>130&&quality<(render.software?.6:1)))){
-   quality=slow>7?Math.max(.23,quality*.64):Math.min(render.software?.6:1,quality*1.19);slow=fast=0;resize()
+ if(dt>.036){slow++;fast=0}else if(dt<.022){fast++;slow=Math.max(0,slow-1)}
+ if(!data.quality&&((slow>7&&quality>.21)||(fast>130&&quality<(render.software?.6:1)))){
+   quality=slow>7?Math.max(.20,quality*.64):Math.min(render.software?.6:1,quality*1.19);slow=fast=0;resize()
  }
  if(viewing)watchTime+=dt
  else {s.t+=dt;s.elapsed+=dt}
@@ -367,7 +367,10 @@ try{
    gl.getExtension('WEBGL_lose_context')?.loseContext();gl=null
  }
  render=gl?new THREE.WebGLRenderer({canvas,context:gl,...opts}):softwareRenderer(canvas)
- if(!gl)quality=.29
+ if(!gl){
+  document.documentElement.classList.add('cpu')
+  quality=.29
+ }
  render.outputColorSpace=THREE.SRGBColorSpace
  mix();title();addEventListener('resize',()=>{resize();if(!playing&&panel){let list=$('menuinner').querySelector('.list');if(list){let y=list.scrollTop;screen(panel);$('menuinner').querySelector('.list').scrollTop=y}}})
  $('screen').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause()})
