@@ -171,7 +171,7 @@ function tap(){
  s.taps[slot]=rescueKind(kind)?-val:val;hit=s.t;lastKind=kind;hitPhase=phase
  radio.fx(kind==='drop'?'pick':kind==='evade'?'close':kind);if(good)radio.fx('perfect')
  flash(good?'#ffba67aa':'#66e7fb88')
- notify(tr(cues[kind][2])+'  '+(rescueKind(kind)?'+':'◇')+' +'+val,1.5)
+ notify(tr(cues[kind][2])+'  '+(rescueKind(kind)?tr(rescue):tr(proof))+' +'+val,1.5)
  stats();show('aim',false);kind='';persist()
 }
 $('aim').addEventListener('pointerdown',e=>{e.preventDefault();tap()});$('ring').onclick=tap
@@ -278,8 +278,16 @@ function tick(now){
  if(now-stamp>=2400){persist();stamp=now}
 }
 try{
- const canvas=$('screen'),opts={alpha:false,antialias:false,powerPreference:'high-performance'}
+ let canvas=$('screen'),opts={alpha:false,antialias:false,powerPreference:'high-performance'}
  let gl=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts)
+ // Avoid the cost of forwarding a GPU workload through a software GL layer.
+ // The renderer string stays local and is never stored or transmitted.
+ const ext=gl?.getExtension('WEBGL_debug_renderer_info')
+ if(ext&&/SwiftShader/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))){
+   const other=canvas.cloneNode(false)
+   canvas.replaceWith(other);canvas=other
+   gl.getExtension('WEBGL_lose_context')?.loseContext();gl=null
+ }
  render=gl?new THREE.WebGLRenderer({canvas,context:gl,...opts}):softwareRenderer(canvas)
  if(!gl)quality=.32
  render.outputColorSpace=THREE.SRGBColorSpace
