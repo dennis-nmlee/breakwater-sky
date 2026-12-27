@@ -1,0 +1,29 @@
+#hud{pointer-events:none}
+#hud button,#sights{pointer-events:auto}
+#sights{touch-action:none;cursor:crosshair}
+#hud #bursts,#hud #sights{position:absolute;inset:0;width:100%;height:100%}
+#hud #attack{position:absolute;right:var(--pad);bottom:var(--bottom);padding:5px 9px;color:#ffe7b6;background:#061222c9;font:750 14px/1.18 ui-monospace,monospace;border-right:2px solid #ffb14d;font-variant-numeric:tabular-nums}
+#attack:empty{display:none}
+#hud #goal{top:calc(var(--top) + 58px);font-size:14px;max-width:min(88%,590px);padding:6px 12px}
+#hud #reward{top:calc(var(--top) + 60px)}
+#hud #goal:not(:empty)~#combo{display:none}
+#hud #message{pointer-events:none}
+#hud #comms{background:linear-gradient(106deg,#081725ed,#0a1827bf);box-shadow:inset 2px 0 0 #95fbe6}
+#hud #words{font-size:clamp(14px,2vh,17px)}
+#hud #combo{top:calc(var(--top) + 55px)}
+#hud:has(#message:not([hidden])) #attack,#hud:has(#find:not([hidden])) #attack{display:none}
+#hud:has(#message:not([hidden])) #nav{visibility:hidden}
+#hud #find{border-radius:6px;color:#eaffff}
+@media(max-height:510px){
+ #hud #goal,#hud #reward{top:calc(var(--top) + 44px);font-size:12px;max-width:72%;padding:5px 10px}
+ #hud #comms{padding:6px 9px}
+ #hud #combo{top:calc(var(--top) + 42px)}
+ #hud #words{font-size:13px}
+ #hud #face{width:36px;height:36px}
+ #hud #message{width:83vw;bottom:max(5px,env(safe-area-inset-bottom))}
+ #hud #nav{top:auto;bottom:var(--bottom)}
+}
+@media(max-width:550px){#hud #goal{font-size:13px}#hud #notify{top:calc(var(--top) + 60px)}#hud #goal{max-width:94vw}#hud #reward{font-size:13px}}
+#hud #goal:has(~ #reward:not([hidden])){visibility:hidden}
+#hud #goal:not(:empty)~#reward:not([hidden]){z-index:4}
+#hud.feedback #goal{visibility:hidden}

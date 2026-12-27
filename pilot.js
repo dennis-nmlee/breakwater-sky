@@ -17,15 +17,16 @@ function sampleFrames(t,dt){
 const storage='breakwaterSky.1',B=43.2,L=216,E=66
 let saved,savedText=null,volatile=false,stale=false
 try{savedText=localStorage.getItem(storage);saved=JSON.parse(savedText)}catch(e){volatile=savedText===null}
-const fresh=()=>({i:0,t:0,decisions:{},taps:{},elapsed:0,puzzles:{},streak:0,high:0,boostUntil:-1,rules:6,edition:7})
+const fresh=()=>({i:0,t:0,decisions:{},taps:{},elapsed:0,puzzles:{},streak:0,high:0,boostUntil:-1,rules:6,edition:7,gun:8})
 let data=Object.assign({language:0,volume:[.68,1,.76],muted:false,reduced:false,quality:0,unlocked:0,seen:[],game:null,records:{},badges:{}},saved)
 const objectMap=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
 data.traces=objectMap(data.traces);data.pins=objectMap(data.pins);data.records=objectMap(data.records);data.badges=objectMap(data.badges)
-if(data.trialEdition!==7){
- data.pastScores={records:data.records,pins:data.pins};data.records={};data.traces={};data.pins={};data.trialEdition=7
+if(data.trialEdition!==8){
+ data.pastScores={records:data.records,pins:data.pins};data.records={};data.traces={};data.pins={};data.trialEdition=8
 }
 if(data.game){
  const g=data.game
+ if(g.gun!==8){delete g.coast;delete g.work;delete g.job;g.streak=0;g.high=0;g.gun=8}
  if(!Number.isInteger(g.i)||g.i<0||g.i>16||!Number.isFinite(g.t))data.game=null
  else data.game={...fresh(),...g,edition:g.edition||6,rules:g.rules===6?6:5,puzzles:objectMap(g.puzzles),t:Math.max(0,Math.min(g.i===16?E:L,g.t)),decisions:objectMap(g.decisions),taps:objectMap(g.taps),done:!!g.done&&g.i===16}
 }
@@ -68,21 +69,19 @@ const radioText={
  clean:'Clean run|全中|全中',miss:'Missed|错过|錯過',lock:'Locked|锁定|鎖定',
  wing:'Air rescue|空中救援|空中救援',score:'Score|得分|得分',link:'Streak|连击|連擊',
  best:'Best|最高分|最高分',go:'Launch|出发|出發',marks:'Marks|印记|分數',
- clear:'Course clear|完成航线|飛完全程',out:'Wing recalled|返航检修|返航檢修',again:'Retry|再来一次|再飛一次',
- command:'Tap the target. Time the last tap in gold.|点击目标。最后一下等金色亮起。|撳目標，最後一下等金色先撳。',
- choice:'Route chosen|已选航线|揀咗航線',hit:'Hits|命中|命中',done:'Mission complete|任务完成|完成任務',
- start:'Start flight|开始飞行|起飛',exits:'Title screen|标题画面|主畫面',case:'Deductions|推断正确|推理啱',
+ clear:'Waves missed|部分波次失守|有幾批守唔住',out:'Wing recalled|返航检修|返航檢修',again:'Retry|再来一次|再飛一次',
+ choice:'Route chosen|已选航线|揀咗航線',hit:'Waves|波次|批次',done:'Mission complete|任务完成|完成任務',
+ start:'Start flight|开始飞行|起飛',exits:'Title screen|标题画面|主畫面',case:'Recovered|已追回|已搶救',
  late:'After the call|行动结果|行動結果',repair:'Shield restored|护盾恢复|護盾回復',
  linkNow:'Tap again|继续点击|再撳',record:'Personal best|个人最佳|個人最佳',
  crossed:'Default route|默认路线|預設路線',
  boost:'Slipstream|进入尾流|進入尾流',evade:'Clear|已避开|避開咗',rescue:'Backup sent|支援已出发|已派支援',
  scan:'Signal locked|信号锁定|鎖定訊號',drop:'Recovered|已接收|接住咗',zoom:'Filed|已归档|已記錄',
- time:'Waiting for gold is optional|金色命中有奖励|等金色有獎勵',
  freeze:'Slow motion|慢动作|慢動作',
  failed:'No shields left. Try a clean run to restore them.|护盾耗尽。连续命中可以恢复。|冇晒護盾，連續撳中就可以補返。'
 }
 const ui=k=>tr(radioText[k])
-const rushHint='Up to 72 seconds. Clean jobs score double. Four hits restore a shield.|限时72秒。一次成功得双倍分，连续四次补一格护盾。|限時72秒。一次過做到有雙倍分，連中四次補一格護盾。'
+const rushHint='Tap enemy drones. Clear half of each wave to keep your shields. Four wins repair one shield. A flawless wave scores double.|点击敌机开火。每波至少消灭一半才能保住护盾，连胜四次补一格。完美过关分数翻倍。|撳敵機開火。每批至少打低一半先保得住護盾，連贏四次補一格。完美過關雙倍分。'
 // Only two flights stop for a fork. The other ten award the second half
 // according to what the pilot achieved on that particular route.
 const splitRules={
@@ -93,8 +92,8 @@ const splitRules={
  9:['Reach the crane with two shields for double stakes.|到达吊机时保留两格护盾，后半程双倍攻防。|到吊機嗰陣有兩格護盾，下半場雙倍攻防。',r=>r.hp>=2],
  10:['Reach the strait undamaged for double stakes.|完好抵达海峡，后半程双倍攻防。|齊晒護盾到海峽，下半場雙倍攻防。',r=>r.hp===3],
  11:['Hit 900 by halfway for double stakes.|半程前得到900分，后半程双倍攻防。|半場有900分，下半場雙倍攻防。',r=>r.score>=900],
- 13:['Save both climbers cleanly to unlock double stakes.|首项救援一次成功，后半程双倍攻防。|第一關一次過救到兩個人，下半場雙倍攻防。',r=>r.trace[0]===200],
- 14:['Complete both opening jobs for double stakes.|完成开场两项任务，后半程双倍攻防。|做好開頭兩件事，下半場雙倍攻防。',r=>r.trace[0]>0&&r.trace[1]>r.trace[0]],
+ 13:['Perfect the opening wave to unlock double stakes.|第一波完美过关，后半程双倍攻防。|第一批完美過關，下半場雙倍攻防。',r=>r.trace[0]===200],
+ 14:['Complete both opening waves for double stakes.|完成开场两波，后半程双倍攻防。|做好開頭兩批，下半場雙倍攻防。',r=>r.trace[0]>0&&r.trace[1]>r.trace[0]],
  15:['Finish the first five without a miss for double stakes.|连续完成前五项，后半程双倍攻防。|連中頭五次，下半場雙倍攻防。',r=>r.hits===5]
 }
 const briefing=i=>tr(rushHint)+' '+tr(splitRules[i]?.[0]||'Halfway, tap to repair or double the stakes.|中途可选维修或双倍攻防。|中途揀維修或者雙倍攻防。')
@@ -103,12 +102,12 @@ const rushLabels={0:'Neon run|霓虹飞驰|霓虹飛馳',1:'Storm surge|穿越�
 let rush=null,challenge=0,steps=[],grade=0,missedKind='',soundTime=0,hotUntil=-1
 const bool=n=>!!n
 const safeNum=n=>Number.isFinite(n)?n:0
-const medals=(hit,perfect,solves,choice,indoor)=>indoor?(solves>=9?3:solves>=6?2:solves>=4?1:0):(hit>=9&&perfect>=4?3:hit>=7&&perfect>=2?2:hit>=4?1:0)
+const medals=(hit,perfect,solves,choice,indoor)=>indoor?(solves>=9?3:solves>=6?2:solves>=4?1:0):(hit>=9&&perfect>=7?3:hit>=7&&perfect>=2?2:hit>=4?1:0)
 function mark(n){return '<span class="medals">'+'★'.repeat(n)+'<i></i>'+'☆'.repeat(3-n)+'</span>'}
 function nextStar(i){
  let stars=data.badges[i]||0
  if(stars>=3)return cap('All stars earned|已获三星|攞齊三星')
- let labels=roomIndex(i)?[4,6,9].map(n=>n+' deductions|推理'+n+'次|解'+n+'題'):['4 jobs|完成4项|完成4項','7 jobs · 2 perfect|7项 · 完美2项|7項 · 完美2項','9 jobs · 4 perfect|9项 · 完美4项|9項 · 完美4項']
+ let labels=roomIndex(i)?[4,6,9].map(n=>n+' records|保护记录'+n+'次|保住'+n+'份紀錄'):['4 waves|完成4项|完成4項','7 waves · 2 perfect|7项 · 完美2项|7項 · 完美2項','9 waves · 7 perfect|9波 · 完美7波|9批 · 完美7批']
  return '<p class="nextStar">☆  '+tr(labels[stars])+'</p>'
 }
 function recap(i){
@@ -120,7 +119,9 @@ function recap(i){
    if(v)hit++;if(Math.abs(v)===4)gold++;if(s.puzzles[k]>0)solves++
   }
  }
- return {hit,gold,choice,solves,stars:medals(hit,gold,solves,choice,roomIndex(i))}
+ let stars=medals(hit,gold,solves,choice,roomIndex(i))
+ if([1,4,6,7,9,10,11,13,14,15].includes(i)&&s.taps[(5*i+4)+'.3']===0)stars=Math.min(stars,2)
+ return {hit,gold,choice,solves,stars}
 }
 function emit(text,style='',dur=1.2){
  const a=$('reward');a.className=style;txt('reward',text);a.hidden=false
@@ -137,16 +138,16 @@ const liveScore=(i)=>meter()[i]+(s.rules===6?'.'+meter()[i+2]:'')
 const missionCard=(i)=>'<div class="brief">'+cap(radioText.brief)+'<b>'+tr(stakes.objectives[i])+'</b><p>'+tr(stakes.briefs[i])+'</p></div>'
 // A different optional medal for each short course. All require a finish.
 const goals={
- 0:['Earn gold on the ferry lock and the echo|渡轮和回波都要精准命中|渡輪同回波都要準繩命中',r=>r.finishPair===2],
+ 0:['Perfect the last two waves|最后两波完美过关|最後兩批完美過關',r=>r.finishPair===2],
  1:['Finish with full shields|满护盾冲线|滿護盾衝線',r=>r.hp===3],
  3:['Chain 10 hits|连中10次|連中10次',r=>r.top>=10],
  4:['Take High and score 3,000|爬升，得3000分|飛高，攞3000分',r=>r.route===1&&r.score>=3000],
  6:['Score 2,700 on Low|低飞，得2700分|低飛，攞2700分',r=>r.route===-1&&r.score>=2700],
  7:['Hit gold 6 times|精准命中6次|準繩命中6次',r=>r.golds>=6],
- 9:['Hit every target|全部命中|全部命中',r=>r.hits===10],
+ 9:['Win all ten waves|击退全部十波|打低晒十批',r=>r.hits===10],
  10:['Finish High with full shields|爬升，满护盾冲线|飛高，滿護盾衝線',r=>r.route===1&&r.hp===3],
  11:['Chain 8 hits|连中8次|連中8次',r=>r.top>=8],
- 13:['Save both climbers and score 4,200|救出两人，得4200分|救出兩個人，攞4200分',r=>r.trace[0]>0&&r.score>=4200],
+ 13:['Win the first wave and score 4,200|击退第一波，得4200分|擊退第一批，攞4200分',r=>r.trace[0]>0&&r.score>=4200],
  14:['Hit gold 8 times|精准命中8次|準繩命中8次',r=>r.golds>=8],
  15:['Save the market and score 4,800|保住市场，得4800分|保住街市，攞4800分',r=>r.trace[9]>r.trace[8]&&r.score>=4800]
 }
@@ -186,6 +187,7 @@ function earn(ok,perfect){
    rush.hits++;if(perfect){rush.golds++;if(rush.completed>8)rush.finishPair=(rush.finishPair||0)+1}
    rush.top=Math.max(rush.top,s.streak)
    let pts=(100+Math.min(5,s.streak-1)*20)*(perfect?2:1)
+   pts+=Math.round((rush.volley||0)/25)*5
    if(rush.route===1)pts*=2
    rush.score+=pts
    if(s.streak%4===0&&rush.hp<3){rush.hp++;emit(ui('repair')+'  ·  +'+pts,'good');radio.fx('chain')}
@@ -203,35 +205,28 @@ function showCombo(){
   show('combo',true);txt('combo',(s.streak>1?'×'+s.streak+'  ·  ':'')+'★ '+rush.golds+'/'+target)
   $('combo').className=rush.golds>=target?'fire':'';return
  }
- let on=!room&&s.i<16&&s.streak>=2
- show('combo',on);if(on){txt('combo','×'+s.streak+'  '+ui('link'));$('combo').className=s.streak>=5?'fire':''}
+ const n=s.battle?.chain||0
+ let on=s.i<16&&n>=2
+ show('combo',on)
+ if(on){txt('combo','×'+n+'   '+s.battle.points.toLocaleString());$('combo').className=n>=5?'fire':''}
 }
-let lastFinding=null,summaryUntil=-1
-const inspectGame=detective({tr,fx:(k)=>radio.fx(k),checkpoint(k,c){
-   if(!playing||!room)return
-   s.work={k,got:c.got.slice(),wrong:c.wrong,hinted:c.hinted};persist()
- },skip(part){
- if(!playing||!room)return
- radio.fx('whoosh');s.t=Math.floor(s.t/B)*B+(part?B-.22:17.54);summaryUntil=-1
- persist()
-},done:(part,ok,helped,summary,timeLeft,retried=false)=>{
- if(!playing||!room)return
- let k=current+'.'+part
- if(s.puzzles[k]!=null)return
- delete s.work
- s.puzzles[k]=ok?((helped||retried)?0.5:1):0
- if(ok&&timeLeft<3.4){
-   lastFinding=summary;summaryUntil=s.t+3.65
-   if(current%5===4&&part===1)s.finalClue=[s.i,summary]
- }
+let summaryUntil=-1,lastFinding=null
+const battery=makeStrike({tr,bank:()=>s.battle,onFire(ok,pts,combo,boss){
+ const tally=s.battle||(s.battle={chain:0,top:0,points:0,hits:0})
  if(ok){
-  radio.fx('perfect')
-  s.coast=[s.t,Math.floor(s.t/B)*B+(part?42.8:17.3),1]
-  emit(s.rules===6?tr(helped?'Assisted · Evidence +0.1|辅助 · 证据 +0.1|提示 · 證據 +0.1':retried?'Retry · Evidence +0.1|重试 · 证据 +0.1|再試 · 證據 +0.1':'Evidence +0.2|证据 +0.2|證據 +0.2'):ui('case'),'gold',1.4)
- }else emit(tr('Time up · case open|时间到 · 未解|夠鐘 · 未解開'),'hurt',1.35)
- stats();persist()
+   tally.hits++;tally.points+=pts;tally.chain++;tally.top=Math.max(tally.top,tally.chain)
+   if(tally.chain%5===0){radio.fx('chain');s.boostUntil=s.t+2.1}
+ }else{
+   tally.chain=0
+   if(pts<0&&!data.reduced)flash('#ff371875')
+ }
+ showCombo()
+ return tally.chain
 }})
-
+$('sights').addEventListener('pointerdown',e=>{
+ if(!playing||mode!=='run'||s.i===16||e.button!==0||!exercise)return
+ e.preventDefault();battery.fire(e.clientX,e.clientY)
+})
 const meter=()=>{let r=0,e=0,a=0,b=0
  for(let v of Object.values(s.decisions)){if(v<0)r++;if(v>0)e++}
  for(let v of Object.values(s.taps)){if(v<0)a-=v;if(v>0)b+=v}
@@ -245,14 +240,14 @@ let finding=null,readUntil=-1
 function finds(i){
  return (fieldNotes[i]||[]).filter((_,j)=>s.puzzles[(i*5+(j>>1))+'.'+(j%2)]>0||s.edition!==7&&s.taps[(i*5+(j>>1))+'.'+(j%2)]>0)
 }
-const marketLost=()=>s.rules===6&&!s.petition&&!s.taps['79.2']&&!s.taps['79.3']
+const marketLost=()=>s.rules===6&&!s.petition&&(!s.taps['79.2']&&!s.taps['79.3']||!!s.commandLost)
 function corroboration(){
  const n=[2,5,8,12].filter(i=>finds(i).length>=2).length
  return n<3&&finds(12).length>=7?n+1:n
 }
 const verified=()=>s.edition!==7||corroboration()>=3
 function caseLine(){
- return tr('Verify two clues at each of three sites|在三地各核实两条线索|喺三個地方各查實兩條線索')+'  ·  '+Math.min(3,corroboration())+'/3'
+ return tr('Save two records at each of three sites|在三地各保住两份记录|喺三個地方各保住兩份紀錄')+'  ·  '+Math.min(3,corroboration())+'/3'
 }
 function result(){
  let [r,e]=meter()
@@ -271,15 +266,11 @@ $('stats').addEventListener('click',e=>{
  if(!playing||!button||rush||s.i>=16)return
  const weight=+button.dataset.weight
  s.expanded=current;s.priority=weight;stats();persist();radio.fx('tap')
- if(kind!=='choice'&&current>0&&current<79&&s.decisions[current]==null)emit(tr(chapters[s.i].beats[current%5][weight<0?2:3]),weight<0?'good':'gold',1.9)
+ if(!battery.status()&&kind!=='choice'&&current>0&&current<79&&s.decisions[current]==null)emit(tr(chapters[s.i].beats[current%5][weight<0?2:3]),weight<0?'good':'gold',1.9)
 })
-$('plan').onclick=()=>{
- if(!playing||kind!=='choice'||current===0||current===79||$('plan').hidden)return
- s.expanded=current;s.priority=-(s.priority||-1);radio.fx('tap');stats();persist()
-}
 function mix(){radio.volume(...(data.muted?[0,0,0]:data.volume));$('audio').innerHTML=data.muted?soundOff:soundOn;$('audio').setAttribute('aria-label',tr(data.muted?'Unmute|开启声音|開聲':'Mute|静音|靜音'))}
 function screen(page){
- if(mode!=='pause')inspectGame.hide()
+
  if(stale)page='changed'
  panel=page;show('menu',true);show('hud',false);show('ending',false);$('menu').className=page==='home'?'':'panel'
  $('menuinner').className=page==='home'?'home':''
@@ -290,7 +281,7 @@ function screen(page){
  }else if(page==='home'){
   a='<div class="kicker"><i></i>'+tr('AIR RESCUE &nbsp; / &nbsp; UNIT 07|空中救援队 &nbsp; / &nbsp; 07机组|空中救援隊 &nbsp; / &nbsp; 07機組')+'</div>'
    +tr('<h1>Breakwater<br><em>Sky</em></h1>|<h1 class="cn">逆风<em>航线</em></h1>|<h1 class="cn">逆風<em>航線</em></h1>')
-   +'<p class="pitch">'+tr('The floodgate system says the ferry is empty.<br>There are 43 people on board.|系统显示渡轮上空无一人。<br>船上却有43个人。|系統話架渡輪冇人。<br>但船上明明有43個人。')+'</p>'
+   +'<p class="pitch">'+tr('Tideglass marked Ferry 26 empty.<br>Fight through its drones to reach the 43 aboard.|潮镜说26号渡轮上没人。<br>击落无人机，救出船上43人。|潮鏡話26號渡輪冇人。<br>打低無人機，救返船上43個人。')+'</p>'
    +button(s?(s.done?'View ending|回顾结局|重溫結局':tr(resume)+' · '+num(Math.min(16,s.i+1))):'Start flight|开始飞行|起飛','start','primary')
    +'<button class="arc" data-action="trials"><b>»　'+ui('rush')+'</b><span>72 s</span></button>'
    +row(button(s?archive:'How to play|玩法|玩法',s?'log':'how'),button(settings,'settings'))+languages()
@@ -314,13 +305,13 @@ function screen(page){
  }else if(page==='pause'){
   const a0=chapters[Math.min(s.i,15)]
   a=cap('Paused|已暂停|暫停中')+h(s.i===16?endings[ending].title:a0.title)+p(tr(a0.place)+' · '+sec(viewing?watchTime:s.t)+' / '+sec(s.i===16?E:L))
-  +(s.i<16?cap(caseLine())+missionCard(s.i)+nextStar(s.i)+cap(tr(rescue)+' '+liveScore(0)+' / '+(s.rules===6?34:28)+'　  '+tr(proof)+' '+liveScore(1)+' / '+(s.rules===6?34:28)):'')
+  +(s.i<16?cap(ui('score')+' '+(s.battle?.points||0)+'   ·   '+ui('best')+' '+(data.bestRuns?.[s.i]||0))+missionCard(s.i)+nextStar(s.i)+cap(tr(rescue)+' '+liveScore(0)+' / '+(s.rules===6?34:28)+'　  '+tr(proof)+' '+liveScore(1)+' / '+(s.rules===6?34:28)):'')
   +button(resume,'resume','primary')+row(button(archive,'log'),button(settings,'settings'))+row(s.i<16?button('Retry section|重试本段|再試呢段','checkpoint'):'',button(replay,'repeat'),button('Title screen|标题画面|主畫面','home'))
  }else if(page==='how'){
   a=cap('Flight school|飞行指南|飛行指南')+h('One tap at a time|轻点一下|一撳就得')
-  +p('Your aircraft flies itself. Read the instruction at the foot of the screen and tap the scene or instrument. A clean job earns 0.4. A recovered one earns 0.2.|飞机自动飞行。按底部提示点场景或仪表。一次成功得0.4分，补救成功得0.2分。|架機會自己飛。跟下面嘅提示撳場景或者儀表。一次過做到有0.4分，補救成功有0.2分。')
-  +'<br>'+p('Set your priority by tapping Rescue or Evidence above. Finish the job to put your order through. Miss it and the crew improvises. The first and last calls need your personal answer.|点顶部的救援或证据定优先次序。完成任务才能传达指示，错过就由机组应变。首尾两次呼叫要亲自回应。|撳上面救援或者證據揀優先做乜。做到任務先可以落指令，錯過咗就交畀機組。頭尾兩次要親自答。')
-  +'<br>'+p(s&&s.rules===5?'Earlier saves keep the original target of 28.|旧存档仍以28分为目标。|舊進度仍以28分為目標。':'Reach 34 in both columns. Keep the market exit open. An inquiry takes two verified clues at three sites. Seven in Geneva can replace one missing site. A sealed petition needs 32 Evidence.|两项各得34分，保住市场出口。公开调查要在三地各核实两条线索。日内瓦核实七条可弥补一地，密封请愿需32分证据。|兩邊各儲34分，保住街市出口。公開調查要喺三地各查實兩條線索。日內瓦查實七條可以補返一地。保密申請要32分證據。')
+  +p('Tap a drone to shoot. Aim for the bright core to punch through armour. Hit orange tanks to blow up a group. Five kills bank a salvo for the next group. In a building your gun switches to an electrical pulse.|点敌机开火，瞄准发光的核心可以穿甲。打橙色油罐引发连爆，连击五次为下一组蓄力齐射。室内自动切换电磁脉冲。|撳敵機開火，瞄準發光核心就可以穿甲。打橙色油缸會連爆，連中五次就儲到一次齊射。入到室內會自動轉做電磁脈衝。')
+  +'<br>'+p('Stop half a wave for 0.2. For 0.4, never miss and shoot fuel tanks first. Bring down every flagship you face. Tap Rescue or Evidence above to direct the crew. Records go straight to your flight log.|击退一半得0.2分，先打油罐、全中无失误得0.4分。旗舰必须击毁。点上方救援或证据指挥机组。记录自动归档。|打低一半有0.2分，先射油缸、全中冇失手有0.4分。旗艦一定要擊落。撳上面救援或者證據指揮機組。紀錄自動存檔。')
+  +'<br>'+p(s&&s.rules===5?'Earlier saves keep the original target of 28.|旧存档仍以28分为目标。|舊進度仍以28分為目標。':'Reach 34 in both columns. Keep the market exit open. An inquiry takes two saved records at three sites. Seven in Geneva can replace one missing site. A sealed petition needs 32 Evidence.|两项各得34分，保住市场出口。公开调查要在三地各保住两份记录。日内瓦核实七条可弥补一地，密封请愿需32分证据。|兩邊各儲34分，保住街市出口。公開調查要喺三地各保住兩份紀錄。日內瓦查實七條可以補返一地。保密申請要32分證據。')
   +button(back,'back','primary')
  }else if(page==='settings'){
   a=cap(settings)+languages()
@@ -328,7 +319,7 @@ function screen(page){
   a+=row(button(['Auto graphics|自动画质|自動畫質','Battery saver|省电画质|慳電畫質','High detail|高画质|高畫質'][data.quality],'quality'),button(data.reduced?'Gentle banking|减弱倾斜|輕微傾側':'Full banking|正常倾斜|正常傾側','roll'))
   +row(button('How to play|玩法|玩法','how'),button(reset,'reset','danger'))+button(back,'back','primary')
  }else if(page==='log'){
-  let [r,e]=meter();a=cap(archive)+h('Your decisions|你的抉择|你嘅抉擇')+p('+ '+tr(rescue)+' '+liveScore(0)+'　◇ '+tr(proof)+' '+liveScore(1))+'<p class="noteCount">'+tr('Verified clues|已核实线索|查實嘅線索')+'　'+[2,5,8,12].reduce((s,i)=>s+finds(i).length,0)+' / 40</p>'
+  let [r,e]=meter();a=cap(archive)+h('Your decisions|你的抉择|你嘅抉擇')+p('+ '+tr(rescue)+' '+liveScore(0)+'　◇ '+tr(proof)+' '+liveScore(1))+'<p class="noteCount">'+tr('Records saved|已保住的记录|保住嘅紀錄')+'　'+[2,5,8,12].reduce((s,i)=>s+finds(i).length,0)+' / 40</p>'
   +'<div class="list">'+chapters.map((c,i)=>i>data.unlocked?'':'<button data-action="entry'+i+'"><b>'+num(i+1)+'</b><div>'+tr(c.title)+'<br>'+cap(c.place)+(data.badges[i]?mark(data.badges[i]):'')+(roomIndex(i)?'<small>　'+finds(i).length+'/10</small>':'')+'</div></button>').join('')+'</div>'+button(back,'back','primary')
  }else if(page.startsWith('entry')){
   let i=+page.slice(5),c=chapters[i]
@@ -336,7 +327,7 @@ function screen(page){
   a=cap(c.place)+h(c.title)+'<div class="list">'+missionCard(i)+p(c.intro)+(roomIndex(i)?p(caseLine()):'')
    +cap(roomIndex(i)?ui('case')+' '+rr.solves+'/10':ui('hit')+' '+rr.hit+'  ·  '+ui('gold')+' '+rr.gold)+mark(data.badges[i]||0)+nextStar(i)
   let notes=finds(i)
-  if(notes.length)a+='<section class="docket">'+cap('Verified clues|已核实线索|查實嘅線索')+'　'+notes.length+' / 10'+notes.map(([n,o])=>'<p><em>'+tr(n)+'</em>　'+tr(o)+'</p>').join('')+'</section>'
+  if(notes.length)a+='<section class="docket">'+cap('Records saved|已保住的记录|保住嘅紀錄')+'　'+notes.length+' / 10'+notes.map(([n,o])=>'<p><em>'+tr(n)+'</em>　'+tr(o)+'</p>').join('')+'</section>'
   c.beats.forEach(([v,line,l,r,lo,ro],j)=>{let d=s.decisions[i*5+j];if(d!==undefined)a+=cap(names[v])+(getCallback(i*5+j)?p(getCallback(i*5+j)):'')+p(line)+'<p><em>'+tr(d<0?l:d>0?r:'No answer|未回应|冇回應')+'</em> '+tr(i===15&&j===4&&d<0&&!s.petition?ruling():d<0?lo:d>0?ro:c.beats[j][6])+'</p>'})
   a+='</div>'+row(button(back,'log'),button('Fly from here|从这里重玩|由呢度再玩','replay'+i))
  }else if(page==='reset'||page.startsWith('replay')){
@@ -347,10 +338,10 @@ function screen(page){
   a=cap('Flight log   /   16|飞行记录   /   16|飛行紀錄   /   16')+h('The final call|最后的呼叫|最後嘅呼叫')
     +p(tr(rescue)+'  '+r+' / '+v+'　　 '+tr(proof)+'  '+e+' / '+v)
     +p(caseLine())+(!verified()?p('Too few independent sources to prove the board knew.|独立证据不足，无法证明董事会知情。|獨立證據未夠，證明唔到董事會知情。'):'')
-    +(marketLost()?p('Both final signals were missed. The market crew lost its exit.|最后两个信号都错过了，市场救援队失去出口。|最後兩個訊號都錯過咗，街市救援隊冇咗條出路。'):'')
+    +(marketLost()?p('The market crew lost its exit. Bring down the command ship to keep it open.|市场救援队失去出口。击落指挥舰才能守住出口。|街市救援隊冇咗條出路。擊落指揮艦先可以守住出口。'):'')
     +p(last===-1?tr('Sealed petition|密封请愿|保密申請')+'   '+filing+' / 32':last===1?'You broadcast the case.|你公开了案件。|你公開咗單案。':'You left the decision to the crew.|你把决定留给了机组。|你交咗畀機組決定。')
-    +'<br>'+p('A petition succeeds with 32 evidence marks when filed. Otherwise, reach both targets and hit one final signal to win a public inquiry. Favouring one side saves people or exposes the board. Below both targets, 12 on each side buys a truce.|请愿时有32格证据即可获批。否则两项达标并命中最后两个信号之一才可公开追责。单项达标能救人或揭发董事会。两项都未达标，各有12格可以换来休战。|申請嗰刻有32格證據就批。否則兩邊達標兼撳中最後兩個訊號其中一個先可以公開追究。得一邊達標可以救人或者揭發董事會。兩邊都未達標，各有12格就可以停戰。')
-    +row(button('Replay final call|重选最后一题|再揀最後一題','lastcall'),button(back,'finish'))
+    +'<br>'+p('A petition succeeds with 32 evidence marks when filed. Otherwise, reach both targets and bring down the command ship to win a public inquiry. Favouring one side saves people or exposes the board. Below both targets, 12 on each side buys a truce.|请愿时有32格证据即可获批。否则两项达标并击毁指挥舰才可公开追责。单项达标能救人或揭发董事会。两项都未达标，各有12格可以换来休战。|申請嗰刻有32格證據就批。否則兩邊達標兼打低指揮艦先可以公開追究。得一邊達標可以救人或者揭發董事會。兩邊都未達標，各有12格就可以停戰。')
+    +row(button('Replay final call|重选最后一次通话|再揀最後一份紀錄','lastcall'),button(back,'finish'))
  }else if(page==='lastcall'){
   a=h('Rewind to the final call?|回到最后一次呼叫？|返去最後一次呼叫？')+p('Replace the last section only. Keep all unlocked endings.|只重置最后一段，保留已解锁的结局。|淨係重設最後嗰段，保留已解鎖嘅結局。')+row(button(back,'causes'),button(replay,'retryFinal','primary'))
  }else if(page==='finish'){
@@ -384,7 +375,7 @@ function screen(page){
 }
 function clean(){
  if(!scene)return
- update?.release?.()
+ battery.detach();update?.release?.()
  let gs=new Set(),ms=new Set(),ts=new Set()
  scene.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(let m of [o.material].flat()){ms.add(m);for(let v of Object.values(m))if(v?.isTexture)ts.add(v)}})
  if(scene.background?.isTexture)ts.add(scene.background)
@@ -393,11 +384,11 @@ function clean(){
 }
 function resize(){
  let a=innerWidth,b=innerHeight,scale=Math.min(devicePixelRatio||1,Math.sqrt((data.quality===1?190000:data.quality===2?1900000:Math.min(990000,Math.max(450000,a*b*1.5))*quality)/(a*b)))
- render.setSize(Math.round(a*scale),Math.round(b*scale),false);camera.aspect=a/b;camera.updateProjectionMatrix()
+ battery.resize();render.setSize(Math.round(a*scale),Math.round(b*scale),false);camera.aspect=a/b;camera.updateProjectionMatrix()
 }
 function build(i,n=-1,shot=0){
  clean();room=roomIndex(i);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(room?50:70,innerWidth/innerHeight,.035,1600)
- update=i===16&&shot?epilogue(scene,camera,n,shot):room?makeRoom(i,scene,camera):flight(i,scene,camera,render,n);update.shot=shot;resize()
+ update=i===16&&shot?epilogue(scene,camera,n,shot):room?makeRoom(i,scene,camera):flight(i,scene,camera,render,n);update.shot=shot;resize();if(i<16)battery.init(scene,camera)
 }
 let viewing=false,watchTime=0
 function start(rebuild=true){
@@ -416,8 +407,8 @@ function start(rebuild=true){
  if(s.i<16){let c=chapters[s.i];txt('place',tr(c.place));txt('mission',num(s.i+1)+' / 16  ·  '+tr(c.title))}
  else{txt('place',tr('Aftermath|余波|餘波'));txt('mission','◇ '+num(ending+1)+' / 06')}
  if(rush){txt('place',tr(rushLabels[s.i]));txt('mission',ui('rush')+'   ·   72 s')}
- releaseTask();if(rebuild)inspectGame.hide();showCombo();txt('goal','');show('reward',false);$('wake').className=''
- show('stats',!viewing&&s.i!==16);show('find',false);show('nav',!room&&s.i<16);if(s.i===16)txt("notify","");show('message',false);show('options',false);show('plan',false)
+ releaseTask();if(rebuild){s.battle=s.battle?.i===s.i?s.battle:{i:s.i,chain:0,top:0,hits:0,points:0}}showCombo();txt('goal','');show('reward',false);$('wake').className=''
+ show('stats',!viewing&&s.i!==16);show('find',false);show('nav',!room&&s.i<16);if(s.i===16)txt("notify","");show('message',false);show('options',false);txt('attack','')
 }
 function pause(){
  if(!playing)return
@@ -425,12 +416,12 @@ function pause(){
 }
 function title(){
  releaseTask()
- leaveTrial();inspectGame.hide()
+ leaveTrial()
  viewing=false;playing=false;mode='home';$('transition').style.opacity=0;radio.pause(true);build(0);screen('home');persist()
 }
 function replayFrom(i,beat=0){
  leaveTrial()
- viewing=false;s=data.game=s||fresh();s.i=i;s.t=beat*B;s.done=false;s.streak=s.high=0;s.boostUntil=-1;s.lastReport=null;s.link=null;if(!i&&!beat){s.rules=6;s.edition=7};s.priority=s.decisions[5*i+beat-1]||-1;delete s.coast;delete s.job;delete s.work;delete s.finalClue;delete s.cover;delete s.coverSlot;delete s.petition;delete s.atFiling;delete s.lastChoice;ending=-1
+ viewing=false;s=data.game=s||fresh();s.i=i;s.t=beat*B;s.done=false;s.streak=s.high=0;s.boostUntil=-1;s.lastReport=null;s.link=null;if(!i&&!beat){s.rules=6;s.edition=7};delete s.battle;s.priority=s.decisions[5*i+beat-1]||-1;delete s.coast;delete s.job;delete s.work;delete s.finalClue;delete s.cover;delete s.coverSlot;delete s.commandLost;delete s.petition;delete s.atFiling;delete s.lastChoice;ending=-1
  for(let k in s.decisions)if(+k>=i*5+beat)delete s.decisions[k]
  for(let k in s.taps)if(+k.split('.')[0]>=i*5+beat)delete s.taps[k]
  for(let k in s.puzzles)if(+k.split('.')[0]>=i*5+beat)delete s.puzzles[k]
@@ -456,7 +447,7 @@ function action(k){
   ending=-1
   if(s.done){ending=result();mode='finish';screen('finish')}else start()
  }else if(k==='yesreset'){
-   leaveTrial();s=data.game=null;data.seen=[];data.badges={};data.traces={};data.pins={};data.records={};data.unlocked=0;ending=-1;title()
+   leaveTrial();s=data.game=null;data.seen=[];data.bestRuns={};data.badges={};data.traces={};data.pins={};data.records={};data.unlocked=0;ending=-1;title()
  }else if(k==='repeat')screen('replay'+Math.min(15,s.i))
  else if(k.startsWith('yesreplay'))replayFrom(+k.slice(9))
  else if(k.startsWith('watch')){viewing=true;watchTime=0;ending=+k.slice(5);start()}
@@ -487,10 +478,14 @@ function commit(d){
  }
  if(!playing||s.i>=16||kind!=='choice'||s.decisions[current]!=null||rush)return
  delete s.cover;delete s.coverSlot
- s.priority=d;if(!room)s.coast=[s.t+1.61,Math.floor(s.t/B)*B+(current===3?26.3:29.6),1]
+ s.priority=d;if(current===0||current===79)s.coast=[s.t+.86,Math.floor(s.t/B)*B+27.35,1]
+ if(current===0&&!s.taps['0.2']){
+   s.decisions[0]=0;kind='';radio.answer();stats();show('options',false);choiceAt=s.t
+   talk(0,chapters[0].beats[0][6]);emit(tr('Link lost • Backup route|失联 · 启用备用路线|斷線 · 用後備路線'),'hurt',1.6);persist();return
+ }
  if(current===79){s.atFiling=liveScore(1);s.petition=d===-1&&s.atFiling>=32}
  radio.answer();s.decisions[current]=d;s.lastChoice=[current,s.t];choiceAt=s.t
- kind='';show('options',false);show('plan',false)
+ kind='';show('options',false);txt('attack','')
  radio.fx(d<0?'rescue':'pick');flash(d<0?'#55fae588':'#ff8e4570')
  stats();show('message',true)
  let v=chapters[s.i].beats[current%5]
@@ -506,78 +501,54 @@ function talk(actor,line){
  $('face').style.backgroundPosition=(actor%2*100)+'% '+(Math.floor(actor/2)*100)+'%'
  txt('who',tr(names[actor]));txt('words',tr(line))
 }
-// Award the job actually performed. For example splicing testimony always
-// earns Evidence and hoisting a passenger always earns Rescue.
-const craftScores={
- 0:'RR EE EE RE RE',1:'RR RR RR RR RR',3:'EE RE RR RE RE',4:'RR RR RR RR EE',
- 6:'RR RR RE RR RE',7:'RR RE EE RE RE',9:'ER RR RE EE EE',10:'EE EE RR RE RR',
- 11:'RR RR RR RR ER',13:'RR RR EE RR ER',14:'ER RR RR RE RR',15:'RE EE RR RR RR'
-}
-function intended(o){
- if(s.i===0&&o.b===0&&o.part===1)return s.decisions[0]>0
- if(s.i===0&&o.b===1&&o.part===1)return s.decisions[1]>0
- return craftScores[s.i].split(' ')[o.b][o.part]==='E'
-}
 let exercise=null
 function releaseTask(){
- exercise=null
- $('work').replaceChildren()
- $('work').removeAttribute('style')
- $('work').className=''
- show('directive',false)
+ exercise=null;txt('attack','')
 }
 function beginTask(o){
- const host=$('work')
  slot=o.slot;base=o.start;span=o.end-base
  if(s.job?.slot!==slot)s.job={slot,state:{}}
- const x=exercise={o,actor:'',info:{},name:'',frame:null}
- function say(line){
-  if(x!==exercise)return
-  const e=$('directive')
-  e.firstElementChild.textContent=tr(line)
-  e.hidden=!line
- }
- function finish(q){
-  if(!playing||x!==exercise||s.taps[o.slot]!=null)return
-  const right=intended(o)
-  const points=q===2?4:q?2:0
-  grade=q;s.taps[o.slot]=(right?1:-1)*points
-  delete s.job
-  hitPhase=phase
+ const x=exercise={o,info:s.job.state}
+ battery.begin(s.i,o,!!rush,x.info,s.t)
+ x.finish=()=>{
+  if(!playing||exercise!==x||s.taps[o.slot]!=null)return
+  let q=battery.finish(),id=5*s.i+o.b,key=id+'.'+o.part
+  grade=q
+  if(!rush&&slot==='79.3')s.commandLost=!x.info.bossKill
+  const right=(s.priority||-1)>0,points=q===2?4:q?2:0
+  if(room&&!rush){
+   if(s.puzzles[key]==null)s.puzzles[key]=q*.5
+   if(q){
+    lastFinding=fieldNotes[s.i][o.b*2+o.part];summaryUntil=s.t+4
+    if(o.b===4&&o.part===1)s.finalClue=[s.i,lastFinding[1]]
+   }
+   s.taps[slot]=0
+  }else s.taps[slot]=(right?1:-1)*points
   if(q){
-   hit=s.t;lastKind=x.actor||'';missedKind='';s.coast=[hit,o.end,q]
-   if(lastKind)radio.fx(lastKind==='drop'?'pick':lastKind==='evade'?'close':lastKind)
+   hit=s.t
    radio.fx(q===2?'perfect':'lock')
-   if(!data.reduced)flash(q===2?'#f9b86c80':'#66f4fb59')
-  }else{
-   miss=s.t;missedKind=x.actor||'boost';radio.fx('miss')
-   if(!data.reduced)flash('#ff573644')
-  }
-  earn(!!q,q===2)
+  }else{miss=s.t;radio.fx('miss')}
   if(!rush){
-   const tag=right?proof:rescue
-   const reason=q?(q===2?'★  ':'✓  ')+tr(tag)+(s.rules===6?' +0.'+points:' +'+points)
-    :tr('Time lost|耽误了时间|耽誤咗時間')
-   const status=x.name?tr(x.name)+'  ·  ':''
-   emit(status+reason,q===2?'gold':q?'good':'hurt',1.9)
+   const msg=q?(q===2?'★  ':'✓  ')+tr(room?proof:right?proof:rescue)+' +0.'+(room?q:points):tr(room?'Record erased|记录被删|紀錄被刪':'Defence breached|防线被突破|失守')
+   emit(msg,q===2?'gold':q?'good':'hurt',1.42)
   }
-  releaseTask();stats();persist()
+  if(s.t<o.end-.8)s.coast=[s.t,o.end,q]
+  if(rush)rush.volley=x.info.points
+  delete s.job
+  earn(!!q,q===2);releaseTask();stats();persist()
  }
- x.finish=finish
- const ctx={i:s.i,b:o.b,part:o.part,duration:span,host,tr,fx:(...a)=>radio.fx(...a),finish,rush:!!rush,stash:s.job.state,save:persist,choice:s.decisions[5*s.i+o.b]||0,say,petition:s.petition,info:x.info,actor:k=>{x.actor=k},report:name=>{x.name=name}}
- x.frame=(s.i<9?nearFlight:farFlight)(ctx)
 }
-function mission(){
+function mission(dt){
  const i=s.i,t=s.t,b=Math.min(4,Math.floor(t/B)),p=t-b*B,c=chapters[i],v=c.beats[b],trialT=rush?t-rush.start:0
  current=i*5+b
  let d=rush?0:s.decisions[current],prev=kind
  const o=steps.find(z=>t>=z.start&&t<z.end)
  if(exercise&&o!==exercise.o){
-   if(t>=exercise.o.end)exercise.finish(0)
+   if(t>=exercise.o.end)exercise.finish()
    else releaseTask()
  }
  if(rush&&!rush.hp){if(t-miss>.74)trialFinish();return}
- if(o&&!exercise&&s.taps[o.slot]==null)beginTask(o)
+ if(o&&!exercise&&s.taps[o.slot]==null&&(!room||s.puzzles[current+'.'+o.part]==null))beginTask(o)
  if(s.lastChoice?.[0]===current&&d)choiceAt=s.lastChoice[1]
  const roof=current===3&&!rush
  const airAt=roof?3.1:17.55,offerAt=roof?14:19
@@ -591,35 +562,24 @@ function mission(){
    else{s.decisions[current]=d=0;persist()}
  }
  const ask=!rush&&p>=offerAt&&p<closing&&d==null
+ const needsDetour=current===0&&!earned
  const split=sortie.forkAt(i)
  if(rush&&trialT>=split&&!rush.route&&splitRules[i]){kind='fork';commit(splitRules[i][1](rush)?1:-1)}
  if(rush&&trialT>=split+5.35&&!rush.route){kind='fork';commit(-1)}
  const fork=rush&&trialT>=split&&trialT<split+5.35&&!rush.route
- const startCard=room&&(p>=4&&p<7.3||p>=29.1&&p<32.2)
- show('find',startCard)
- if(startCard){
-   let j=+(p>=29),item=fieldNotes[i][b*2+j],k=current+'.'+j
-   if(once!=='seen'+k){once='seen'+k;radio.fx('tap');hit=t}
-   txt('evidence',tr(item[0]));txt('read',tr(item[1]))
- }
+ const startCard=room&&lastFinding&&t<summaryUntil&&!(p>=airAt&&p<29.1&&p>=17.3)
+ show('find',!!startCard)
+ if(startCard){txt('evidence',tr(lastFinding[0]));txt('read',tr(lastFinding[1]))}
  phase=exercise?Math.min(1,Math.max(0,(t-o.start)/(o.end-o.start))):0
- kind=ask&&(earned||direct)?'choice':fork?'fork':exercise?.actor||''
- show('options',ask&&direct||fork)
- show('plan',ask&&!direct);$('plan').disabled=!earned
- if(ask&&direct){
+ kind=ask&&direct?'choice':fork?'fork':''
+ show('options',ask&&direct&&!needsDetour||fork)
+ if(ask&&direct&&!needsDetour){
   if(prev!=='choice'||$('options').dataset.call!==current+'/'+lang()){
    $('options').dataset.call=current+'/'+lang()
    $('left').innerHTML=cap(rescue)+tr(v[2]);$('right').innerHTML=cap(proof)+tr(v[3])
    radio.fx('open')
   }
   $('clock').style.transform='scaleX('+((closing-p)/(closing-offerAt))+')'
- }else if(ask){
-  const plan=$('plan')
-  plan.className=earned?(order<0?'aid':'doc'):'unavailable'
-  const hint=current<=2||s.expanded===current
-  const line=earned?'◷ '+Math.ceil(closing-p)+'s  ·  '+tr(v[order<0?2:3])+(hint?'\n⇄ '+tr('Switch to|改为|改做')+' '+tr(v[order<0?3:2]):'  ⇄'):tr('Link lost · crew decides|联络中断，机组自行决定|斷咗線，交畀機組')
-  if(plan.firstChild.textContent!==line)plan.firstChild.textContent=line
-  plan.lastChild.style.transform='scaleX('+((closing-p)/(closing-offerAt))+')'
  }
  if(fork){
   kind='fork'
@@ -633,13 +593,7 @@ function mission(){
   talk(c.speaker,'Low for repairs. Up high, every hit earns double and a miss costs two shields.|低飞补充护盾。爬升得分翻倍，失手扣两格。|低飛可以補滿護盾。飛高有雙倍分，但係失手扣兩格。')
  }else if(rush||startCard)talk(0,'')
  else if(t<(room?4:i===0?3.63:4.91))talk(c.speaker,c.intro)
- else if(roof&&p>=airAt&&d==null){
-   if(p<4.95)talk(v[0],v[1])
-   else if(ask)talk(v[0],earned?'They see us. Keep reading their signal or get them under cover?|他们看见我们了。继续读信号，还是让他们进屋？|佢哋見到我哋喇。繼續睇燈號定叫佢哋入屋？':'Can you still see them?|还能看见他们吗？|仲見唔見到佢哋？')
-   else talk(0,'')
- }
  else if(p>=airAt&&p<27&&d==null)talk(v[0],v[1])
- else if(roof&&d>0&&p<24.9)talk(v[0],'Watch the left torch. Count the two groups.|看左边手电，数两组闪光。|望住左邊支電筒，數吓兩組閃光。')
  else if(p>=offerAt&&d!=null&&p<(roof?26.38:room?29.1:29.94)&&(d===0||t-choiceAt<6.8||choiceAt<0))talk(v[0],d===0?v[6]:current===79&&d<0&&!s.petition?ruling():v[d<0?4:5])
  else if(b>0&&p<(room?4:4.85))talk(v[0],getCallback(current)||v[7])
  else talk(0,'')
@@ -651,29 +605,28 @@ function mission(){
   let gap=rush.score-data.traces[i][rush.completed-1]
   objective+='   ·   '+(gap>0?'+':'')+gap
  }
- if(!rush&&ask&&!direct)objective=earned&&current<=2?tr('Your priority carries over. Tap to switch.|沿用上次的优先级，轻点可以更改|跟上次優先次序，撳一下就改到'):''
+ if(!rush&&ask&&(!direct||needsDetour))objective=earned?tr('Order|指令|指令')+'  ›  '+tr(v[order<0?2:3]):tr('Link lost • Crew deciding|失联 · 机组自行决定|斷線 · 機組自己決定')
  if(!rush&&i===0&&b===4&&p<3.92)objective=tr('Ambulance at pier · Find Ferry 26|救护车已到码头 · 找到26号渡轮|救護車到咗碼頭 · 搵26號渡輪')
  if(!rush&&i>0&&t<2.7&&s.lastReport?.i===i-1) {
   let r=s.lastReport;objective=ui('done')+'  '+num(i)+'   '+'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)+'   ·   '+(roomIndex(i-1)?r.solves:r.hit)+'/10'
  }
  if(!rush&&s.finalClue?.[0]===i-1&&t<3.9)objective=(s.lastReport?'★'.repeat(s.lastReport.stars)+'☆'.repeat(3-s.lastReport.stars)+'  ·  ':'')+tr(s.finalClue[1])
  if(!rush&&current===79&&p>=29.95){
-  objective=tr(s.petition?(s.taps['79.3']?'Crew aboard|队员已登机|隊員上咗機':'Roof pickup|屋顶接应|上天台接人'):s.taps['79.2']||s.taps['79.3']?'Market exit open|市场出口已开|街市出口已開':'Last chance to clear the market|疏散市场的最后机会|最後機會疏散街市')
+  objective=s.commandLost?tr(s.petition?'Pickup delayed • Crew on roof|接应延迟 · 机组滞留屋顶|接應延遲 · 機組留咗喺天台':'Command ship broke through • Exit lost|指挥舰突破防线 · 出口失守|指揮艦突破防線 · 出口失守'):tr(s.petition?(s.taps['79.3']?'Crew aboard|队员已登机|隊員上咗機':'Roof pickup|屋顶接应|上天台接人'):s.taps['79.2']||s.taps['79.3']?'Market exit open|市场出口已开|街市出口已開':'Last chance to clear the market|疏散市场的最后机会|最後機會疏散街市')
+ }
+ if(!rush&&current===79&&p>=37&&s.taps['79.3']){
+  objective=tr('Both rescue boats are clear|两艘救生艇都已脱险|兩隻救生艇都安全喇')
+  if(once!=='clear'){once='clear';radio.fx('horn')}
+  if(p>=39.3)talk(0,'I can see them waving. Everyone’s aboard.|我看到他们挥手了。所有人都上船了。|我見到佢哋揮手喇。全部人都上咗船。')
  }
  txt('goal',objective)
- if(t>hotUntil||ask||fork)show('reward',false)
+ if(t>hotUntil||ask||fork||battery.status())show('reward',false)
+ $('hud').classList.toggle('feedback',!$('reward').hidden)
+ let view
  if(room){
-  inspectGame.frame(i,b,p,s)
-  if(t<summaryUntil&&(p<4.1||p>=17.3&&p<21.7))txt('goal','✓  '+tr(lastFinding))
-  update(t,b,d||0,t-hit,s.puzzles)
+  view=update(t,b,d||0,t-hit,s.puzzles)
  }else{
-  const info=update(t,{rush:!!rush,early:!!earned,medic:s.decisions[1]<0&&!!s.taps["1.3"],late:!!s.taps[current+'.3'],dispatch:!rush&&b===4,side:rush?(rush.route||0):d||0,hit:t-hit,miss:t-miss,choiceAge:rush?t-(rush.at??-100):t-choiceAt,kind,phase,base,lastKind,hitPhase,low:quality<.65||data.quality===1,reduce:data.reduced,grade,chain:0,total:1,heat:Math.min(1,s.streak/5),prior:s.decisions[current-1]||0,missedKind})
-  if(exercise){
-   const el=$('directive')
-   el.className=phase>.75?'urgent':''
-   el.lastElementChild.style.transform='scaleX('+(1-phase)+')'
-   Object.assign(exercise.info,info);exercise.frame(phase)
-  }
+  const info=view=update(t,{rush:!!rush,early:!!earned,medic:s.decisions[1]<0&&!!s.taps["1.3"],late:!!s.taps[current+'.3'],dispatch:!rush&&b===4,side:rush?(rush.route||0):d||0,hit:t-hit,miss:t-miss,choiceAge:rush?t-(rush.at??-100):t-choiceAt,kind,phase,base,lastKind,hitPhase,low:quality<.65||data.quality===1,reduce:data.reduced,grade,chain:0,total:1,heat:Math.min(1,s.streak/5),prior:s.decisions[current-1]||0,missedKind})
   for(const [at,cue] of sortie.sound[i])if(soundTime<at&&t>=at&&t-at<.55)radio.fx(cue)
   soundTime=t
   radio.fly(info.speed*3.6,info.bank,info.height)
@@ -681,6 +634,16 @@ function mission(){
   txt('alt',Math.round(info.height)+' M AGL')
   $('wake').className=!data.reduced&&(t<s.boostUntil||lastKind==='boost'&&t-hit<1.16)?'speeding':''
  }
+ battery.frame(t,dt,render.software||quality<.58||data.quality===1,data.reduced,view)
+ if(exercise&&battery.done)exercise.finish()
+ if(exercise){
+  const hint=battery.status()
+  if(hint){
+   txt('goal',hint);show('reward',false);$('hud').classList.remove('feedback')
+  }
+  let a=exercise.info
+  txt('attack',(room?'ϟ  ':s.battle.ready?tr('Salvo ready|齐射就绪|可以齊射')+'  ':'')+(a.optional?'★  '+s.battle.points.toLocaleString():a.kills+' / '+a.total))
+ }else txt('attack','')
  $('progress').style.transform='scaleX('+(rush?trialT/72:t/L)+')'
 }
 function finish(){
@@ -704,14 +667,14 @@ function tick(now){
  }
  if(viewing)watchTime+=dt
  else {
-  let rate=1
-  // Compress the empty run-out after a quick solve without skipping any
+  let rate=!rush&&!data.reduced&&battery.slow>0?.46:1
+  // Quicken the trip after the squadron falls without skipping any
   // frames of story, controls, hand-off, or timed challenge.
-  if(!data.reduced&&s.coast&&s.i<16&&(rush||!(s.i===0&&s.t>149.9&&s.t<178))){
+  if(!data.reduced&&s.coast&&s.i<16&&!(s.i===15&&!rush&&s.t>=208.3)&&(rush||!(s.i===0&&s.t>149.9&&s.t<178))){
     const [when,until,rank]=s.coast,span=until-when
     const a=s.t-when-(rush?.32:room?1.85:.70),left=until-s.t
     if(a>0&&left>0&&span>(rush?1.6:3.4)){
-     const drive=rush?2.55:room?2.4:[0,3].includes(s.i)?1.89:rank===2?2.75:1.85
+     const drive=rush?2.8:room?3.05:[0,3].includes(s.i)?2.60:rank===2?3.05:2.48
      const e=Math.min(1,a/(rush?.52:1.06),left/(rush?.64:1.35))
      rate+=drive*e*e*(3-2*e)
     }
@@ -731,13 +694,19 @@ function tick(now){
   $('ending').style.opacity=Math.min(1,(t%16.5)/1.3,(16.5-t%16.5)/1.3)
   update(t,{low:quality<.65,reduce:data.reduced,extracted:s.petition&&s.taps['79.3']});$('progress').style.transform='scaleX('+t/E+')'
  }else{
-  if(rush&&t>=rush.start+72){trialFinish();return}
+  if(rush&&t>=rush.start+72){if(exercise)exercise.finish();trialFinish();return}
   if(t>=L){
+   if(exercise)exercise.finish()
    const report=recap(s.i)
+   if(s.battle){
+    data.bestRuns=data.bestRuns||{}
+    data.bestRuns[s.i]=Math.max(data.bestRuns[s.i]||0,s.battle.points)
+    report.points=s.battle.points;report.hits=s.battle.hits
+   }
    s.lastReport={...report,i:s.i};data.badges[s.i]=Math.max(report.stars,data.badges[s.i]||0)
    delete s.coast;s.i++;s.t=0;s.streak=0;s.high=0;s.boostUntil=-1;s.link=null;start();radio.fx('medal');return
   }
-  mission()
+  mission(dt)
  }
  let len=s.i===16?E:rush?rush.start+72:L
  $('transition').style.opacity=String(Math.max(0,1-(len-t)/.7,1-(t-(rush?.start||0))/.5,s.i===16?1-Math.min(t%16.5,16.5-t%16.5)/.72:0))
@@ -772,7 +741,7 @@ try{
 // Uses the same camera, geometry, texture maps and interaction coordinates.
 function softwareRenderer(canvas){
  const ctx=canvas.getContext('2d',{alpha:false}),T=THREE,tex=new WeakMap(),mvp=new T.Matrix4(),pv=new T.Matrix4(),frustum=new T.Frustum()
- let w,h,frame,zbuf,px,skip=false,fx,fy,fz,density
+ let w,h,frame,zbuf,px,skip=false,fx,fy,fz,density,outdoor
  const min=Math.min,max=Math.max,floor=Math.floor
  const rgb=c=>new T.Color(c).convertLinearToSRGB()
  const gamma=new Float32Array(1025)
@@ -864,7 +833,8 @@ function softwareRenderer(canvas){
     if(ay<0&&by<0&&cy<0||ay>=h&&by>=h&&cy>=h)continue
    }
    let l=idx[i]*3,dist=da&&db&&dc?3/(za+zb+zc):0
-   fog=density?min(.99,density*density*dist*dist*.64):0
+   const q2=density*density*dist*dist
+   fog=outdoor?.71*q2/(1+.81*q2):min(.99,q2*.64)
    let gain=normal&&mat.isMeshPhongMaterial?.77+.16*normal[l+1]+.11*normal[l]+.08*normal[l+2]:1
    colorR=col?gamma[min(1024,(col[l]*512+.5)|0)]*gain:1
    colorG=col?gamma[min(1024,(col[l+1]*512+.5)|0)]*gain:1
@@ -891,6 +861,10 @@ function softwareRenderer(canvas){
   let f=rgb(scene.fog?.color||0x8899bb),bg=rgb(scene.background?.isColor?scene.background:0x172a3d)
   fx=f.r*255;fy=f.g*255;fz=f.b*255;density=scene.fog?.density||0
   zbuf.fill(0)
+  // Retain ridge detail through the mist. Only distant pixels need a
+  // second pass to blend the silhouettes into the sky at their depth.
+  outdoor=scene.children.some(o=>o.renderOrder===4)
+  const horizon=outdoor?density/.66:0
   let water,sky
   scene.traverseVisible(o=>{
    if(o.material?.isShaderMaterial){water=o;return}
@@ -908,7 +882,13 @@ function softwareRenderer(canvas){
      continue
     }
     let a=(x*2-w)/h/zoom,dy=m[1]*a+m[5]*b-m[9],inv=-dy/(cam.y-water.position.y)
-    if(zbuf[off]>max(inv,0))continue
+    const depth=zbuf[off]
+    let blend=1
+    if(depth>max(inv,0)){
+     if(depth>=horizon||dy<=0||!sky)continue
+     let a=min(1,(density/depth-.66)*.7)
+     blend=a*a*(3-2*a)
+    }
     let dx=m[0]*a+m[4]*b-m[8],dz=m[2]*a+m[6]*b-m[10],r=fx,g=fy,bl=fz
     if(dy>=0&&sky){
      let u=.48+Math.atan2(dx,-dz)/Math.PI*.57,v=min(.997,max(0,.96-dy*1.03))
@@ -928,6 +908,7 @@ function softwareRenderer(canvas){
      }
      r+=(fx-r)*fog;g+=(fy-g)*fog;bl+=(fz-bl)*fog
     }
+    if(blend<1){r=px[p]+(r-px[p])*blend;g=px[p+1]+(g-px[p+1])*blend;bl=px[p+2]+(bl-px[p+2])*blend}
     px[p]=r;px[p+1]=g;px[p+2]=bl;px[p+3]=255
    }
   }

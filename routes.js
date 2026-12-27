@@ -8,13 +8,13 @@ const sortie=(()=>{
  const offsets=[0,0,0,78,69,0,10,18,0,21,61,14,0,144,115,144]
  const forkAt=i=>33.2
  function build(i,arcade=false){
-   if(!maps.includes(i))return []
+   if(arcade&&!maps.includes(i))return []
    const a=[]
    for(let b=0;b<5;b++){
      for(let part=0;part<2;part++){
        const n=b*2+part
-       const start=arcade?offsets[i]+.45+6.52*n+(n>4?5.7:0):43.2*b+(part?(i===0&&b===3?26.45:30):!i&&!b?3.65:4.95)
-       const end=arcade?start+6.22:43.2*b+(part?42.83:i===0&&b===3?13.75:17.37)
+       const start=arcade?offsets[i]+.45+6.52*n+(n>4?5.7:0):43.2*b+(part?(i===0&&b===3?21.35:i===0&&b===0||i===15&&b===4?27.45:20.13):!i&&!b?.58:1.15)
+       const end=arcade?start+6.22:43.2*b+(part?42.83:i===0&&b===3?13.75:18.55)
        a.push({b,part,start,end,slot:(arcade?'A'+i*5+'-'+b:5*i+b)+'.'+(2+part)})
      }
    }

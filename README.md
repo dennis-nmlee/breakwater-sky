@@ -1,38 +1,34 @@
 # Breakwater Sky · 逆風航線
 
-[Play in your browser](https://dennis-nmlee.github.io/breakwater-sky/?v=7)
+[Play the game in your browser](https://dennis-nmlee.github.io/breakwater-sky/?v=8)
 
-Ferry 26 has vanished from the rescue map. The floodgate system says its passenger count is zero. Kit Lau can hear her brother on deck.
+Ferry 26 has vanished from the rescue map. The floodgate system says its passenger count is zero. Kit Lau can hear her brother on deck. The automated patrols have been sent to stop anyone who gets close.
 
-Pilot a rescue wing through Hong Kong, Macau, Japan, Morocco, the Strait of Gibraltar and Switzerland. Twelve flights and four investigations lead to a choice at a flooded market. The campaign contains 58 minutes and 42 seconds of simulation time including one of six animated epilogues. The clock accelerates through clear stretches after quick solutions in the campaign and time trials. Gentle banking disables that acceleration.
+Fly cover for a rescue team across Hong Kong, Macau, Japan, Morocco, the Strait of Gibraltar and Switzerland. Twelve flights and four indoor operations lead to a choice at a flooded market. The story clock spans 58 minutes and 42 seconds including one of six animated epilogues. Quick interceptions speed up the trip. Gentle banking disables time compression, heavy camera shake and the strongest effects.
 
-## Flying
+## How to play
 
-- Let the aircraft fly. Tap the scene or the instrument below it. The instructions change throughout the campaign. A clean job earns 0.4 points in its own category and a recovered job earns 0.2.
-- The first and last calls need your direct reply. For the other calls, complete the lead job and the crew will follow your standing priority. Tap Rescue or Evidence at the top, or tap the radio plan to switch. Change your mind until the deadline. A delivered order earns 0.5. If the link fails, your crew improvises.
-- A verified clue earns 0.2. Using a hint or a retry halves the credit. A timeout leaves the clue unverified. The flight log keeps solved clues.
-- For a public inquiry, reach 34 each in Rescue and Evidence and keep the market exit open by completing at least one of the final two jobs. Verify two clues at each of three investigation sites. Seven verified clues at the Geneva hearing can replace one missing site. A sealed petition instead needs 32 Evidence at filing. Previous versions’ saves keep their original evidence requirements. Replay from the beginning to use all the new rules.
-- Each of 12 time trials remixes ten campaign tasks into a course of up to 72 seconds. Four successes in a row restore a shield. Two courses offer a midflight choice of repairs or double stakes. The rest use the course rules and your opening performance. A double-stakes miss costs two shields. Running out of shields ends the run. Each route has its own medal and personal best. The new trial scores are separate from the older 15-target courses.
-- Pause to read your flight log or replay from an unlocked chapter. Replay replaces later choices after confirmation. Settings include three volume controls, reduced banking, graphics quality and reset.
+- Tap a hostile machine to fire. Watch its closing bar. Shooting a glowing core punches through armour. Down a jammer to break its purple shield, then go after the fuel tanks. Look for an open missile bay or reflected sunlight. Fire on the lit engines of a command ship to expose its reactor. The aircraft flies itself.
+- Look for changes in the weapon as you fly. Flak can strike between targets, and a rail shot can cut through a row. An electrical trap stays where you fired. Shoot a missile back at the final command ship to damage its reactor. Each indirect kill with the special weapons adds 500 points.
+- Stop at least half of a wave for partial credit. Defeat any flagship in the wave. For full credit, prevent every hit, clear the wave without missing and exploit opportunities for chain reactions. Gold outlines mark optional intercepts. A missed bonus costs no rescue credit. The flight score rewards accurate fire, chain reactions and special shots.
+- In evidence rooms, a short-range electromagnetic pulse stops the erasers. Surviving records automatically enter the flight log. No item puzzles or instrument panels are required.
+- Choose Rescue or Evidence at the top. Your priority determines the flight reward and what the crew does after you repel the first attack. The first call requires a direct reply if you protect the convoy. The last call lets you decide where to send the evidence. If you leave a call unanswered the crew improvises.
+- A successful flight wave earns 0.2 or 0.4 points. A recovered record earns 0.1 or 0.2 Evidence. Delivered orders earn 0.5. A public inquiry takes 34 in each column, a successful final defence, and two records at each of three sites. Seven in Geneva can replace one missing site. A sealed petition needs 32 Evidence at filing. Older saves retain earlier progress and the relevant ending rules.
+- Each of 12 time trials remixes ten waves into a course of up to 72 seconds. Four consecutive wins restore a shield. Two routes offer repairs or double stakes. The other routes follow the course rules and your opening performance. Losing a double-stakes wave costs two shields. Each route has a medal and a personal best. The shooting trials start a separate scoreboard.
+- Pause for your flight log, replay, quality settings, sound controls or reset. Confirming a replay replaces later choices. The campaign autosaves in this browser when local storage is available.
 
-English, Simplified Chinese and Hong Kong Cantonese text. English voices introduce every mission and perform 80 calls and 24 epilogue passages. Your decisions and shorter reactions appear as text. Music and sound are enabled by a tap. The game keeps progress in this browser's local storage when available.
+English, Simplified Chinese and Hong Kong Cantonese text. English dialogue recordings introduce each mission and cover 80 calls and 24 epilogue passages. Other dialogue appears as subtitles. Tap to start audio.
 
 ## Development
 
-Serve this directory from any static HTTP server. For example, run `python3 -m http.server 8000` and visit [localhost](http://localhost:8000/).
+Serve this directory over HTTP. For a local copy run `python3 -m http.server 8000` and open [localhost](http://localhost:8000/).
 
-The WebGL renderer builds scenery from indexed geometry in 160-metre sectors, culls distant detail, renders low-resolution reflections, and releases departed sectors. Music, voice and location recordings load by chapter. All runtime resources are served from this directory. There is no account, telemetry, third-party CDN, paid API or build step.
+The WebGL renderer builds scenery in 160-metre sectors and releases departed sectors. The software fallback uses the same 3D scenes at a lower resolution. WebP images are decoded into texture memory. Music, voice and environmental audio load by chapter. All game resources are served locally. There is no account, telemetry, third-party CDN, paid API or build step.
 
-[The visual inventory](ART.md) lists 165 distinct designs, including the 40 items to inspect. The list counts designs and effects, not separate downloads. Use the arrows in the flight log to read the field notes you collected.
+The [art inventory](ART.md) lists scenery, characters, machinery and effects. The 3D flights are in `skyway.js`, interiors in `interiors.js`, epilogues in `epilogues.js`. The flight director and targeting are in `strike.js`, machinery in `machines.js`, detonation effects in `pyro.js` and wave times in `routes.js`. Dialogue and records are in `story.js`, `clues.js` and `stakes.js`. The interface and campaign are in `pilot.js`, the audio mixer in `audio.js`. Files from older missions that are no longer linked by the game remain available to older cached pages.
 
-The flight controls are in `near.js` and `far.js`, the trial schedules in `routes.js`, the 40 interactive examinations in `detective.js` and the 62 dispatch callbacks in `stakes.js`. The flying sequences are in `skyway.js`, the four interior sets in `interiors.js`, the six sets of closing scenes in `epilogues.js`, the script and evidence notes in `story.js` and `clues.js`, the game and UI in `pilot.js` and the mixer in `audio.js`. Three.js r160 and its geometry merge helper are distributed under [the MIT licence](THREE-LICENSE.txt). The story and fictional events are original. The game uses AI-assisted art, dialogue performances and music. WebGL is recommended. A lower-resolution software 3D renderer starts automatically when WebGL is unavailable or the browser reports SwiftShader. Sound uses Web Audio. Performance varies with GPU and thermal limits.
+Three.js r160 and the geometry merge helper are distributed under the [MIT licence](THREE-LICENSE.txt). The story and fictional events are original. The game uses AI-assisted artwork, performances and music.
 
 ## Frame statistics
 
-[Launch with the frame meter](https://dennis-nmlee.github.io/breakwater-sky/?v=7&stats=1). During play it displays the renderer, internal canvas size, average FPS and 95th percentile frame interval over approximately three seconds. The meter stays on your device. Reload the ordinary link to hide it.
-
-## Release checks
-
-Automated test passes on Linux used an instrumented clock for 120 flight jobs, 40 investigations, 80 calls and 24 ending scenes. The road test samples the ground under the convoy and traffic at 15 Hz. A separate flight corridor check samples the main camera path at 6 Hz on three route policies. These are sampled checks. They cannot certify every combination, real-device frame rates, player enjoyment or network access from mainland China.
-
-The game uses compressed WebP images on the network. WebGL decodes these into ordinary texture memory. The lower-resolution fallback runs the same 3D scenes on the CPU.
+[Launch with a frame meter](https://dennis-nmlee.github.io/breakwater-sky/?v=8&stats=1). The meter shows the renderer, internal canvas size, FPS and 95th percentile frame interval over roughly three seconds. The measurements stay on the device. Reload the ordinary link to hide them.

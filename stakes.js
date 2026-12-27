@@ -2,40 +2,40 @@
    specific earlier dispatch, so replaying the same route carries its history. */
 const stakes={
  objectives:[
- "Get the ambulance to the last pier|把救护车引到最远的码头|帶架救護車去最尾嗰個碼頭",
- "Bring Ferry 26 through the gates|护送26号渡轮过闸|帶26號渡輪過閘",
- "Find out who erased the headcount|查出谁抹去了登船人数|查吓邊個抹走上船人數",
- "Follow the van to the cargo terminal|跟踪货车到航空货站|跟住架客貨車去空運站",
- "Get the barge clear of the gate|引导驳船撤出闸区|帶隻躉船避開道閘",
- "Trace the midnight order|追查午夜指令的来源|查清楚半夜邊個落指令",
- "Stop the release above the village|阻止村庄上游放水|阻止上游放水浸村",
- "Prove two people can beat the clock|测试两人能否及时开闸|試吓兩個人趕唔趕得切開閘",
- "Find what was cut from the report|查出报告删去了什么|查吓份報告刪走咗啲乜",
- "Recover the page before the ferry leaves|趁渡轮离港前取回原页|趁隻船未出港，攞返嗰頁紙",
- "Bring the witness into Spanish waters|护送证人进入西班牙水域|護送證人入西班牙水域",
- "Buy time for the emergency vote|为紧急表决争取时间|爭取時間開緊急會議表決",
- "Win local control of the market gate|争取由当地人掌控市场水闸|爭取畀街坊控制街市道閘",
- "Find the breach and warn the dam|找到决口，警告坝区|搵出缺口，通知水壩",
- "Get Amal to the spillway controls|送阿玛尔到泄洪闸控制室|送阿瑪爾去排洪閘控制室",
- "Empty the market before the surge|在洪峰到来前疏散市场|趁洪水未到，帶街坊離開街市"
+ "Cover the ambulance to the pier|掩护救护车抵达码头|掩護救護車去碼頭",
+ "Protect the tug towing Ferry 26|保护拖救26号渡轮的拖船|保護拖緊26號渡輪嘅拖船",
+ "Stop the drones wiping the ferry log|拦住清除航行记录的无人机|截住洗走航行紀錄嘅無人機",
+ "Escort the van onto the cargo plane|护送货车登上货机|護送客貨車上貨機",
+ "Defend the boats trapped at the lock|保护困在船闸的船只|保護困喺船閘嘅船",
+ "Save the midnight orders|保住午夜指令记录|保住半夜落嘅指令紀錄",
+ "Cover the village bell keeper|掩护村里的敲钟人|掩護村入面敲鐘嘅人",
+ "Shield the lookout during the trial|掩护试验中的观察员|試閘嗰陣保護睇水員",
+ "Keep Bia’s recording safe|保住比娅的录音|保住比婭段錄音",
+ "Cover the handover at the docks|掩护码头上的证据交接|掩護碼頭交收證物",
+ "Keep the patrol drones off the ferry|拦截追击渡轮的巡逻无人机|截住追緊渡輪嘅巡邏機",
+ "Open a route to the hearing|打通通往听证会的路线|打通去聽證會條路",
+ "Defend the live feed until the vote|保护直播信号直到表决|保住直播訊號直到投票",
+ "Get the survey team off the ice|掩护勘测队撤离冰面|掩護勘測隊撤離冰面",
+ "Cover Amal at the spillway|掩护泄洪闸旁的阿玛尔|掩護排洪閘邊嘅阿瑪爾",
+ "Hold the exits for the last families|守住出口，等最后几家人撤离|守住出口等埋最後幾家人"
  ],
  briefs:[
- "You fly Rescue Seven. A ferry with 43 aboard has vanished from dispatch. The ambulance is about to turn back.|你驾驶救援七号。载着43人的渡轮从调度图上消失，救护车即将掉头。|你揸救援七號。隻船有43個人，調度幅圖就冇咗隻船。架救護車就快掉頭。",
- "One tug, one towline. If the gate shuts first, the crew will have to ride out the typhoon in open water.|一艘拖船，一根拖缆。闸门先关，整船人就得在外海硬扛台风。|得一隻拖船、一條纜。道閘閂先，成船人就要喺出面捱風。",
- "The harbourmaster has suspended ferry service. Amal has until the morning tide to explain the zero.|港务长下令渡轮停航。涨潮前，阿玛尔得解释读数为何归零。|港務長叫渡輪停航。朝早漲潮之前，阿瑪爾要交代點解個數變咗零。",
- "Ports share one safety team. Your first recall job is to follow the last working sample before it gets scrapped.|各港共用一支安全小组。你接到首个召回任务，要在最后一件能运作的样品报废前追上它。|幾個港口共用一隊安全人員。你第一單回收任務，係追返最後一件仲用得嘅樣板，遲咗就要拆。",
- "The recall team just restored power at the factory. A gate downriver started closing with no keeper on duty.|召回小组刚恢复工厂供电。下游无人值守的闸门随即开始关闭。|回收小組啱啱恢復供電，下游道閘就自己閂埋。閘房仲未有人返工。",
- "Ruth signed away a safety check. Another switch is due to run a live test this afternoon.|露丝签字取消了一道安全检查。另一台开关今天下午就要实测。|露絲簽咗紙，取消咗一道安全檢查。今日下晝仲有另一個掣要實地試。",
- "A mountain drill is about to flood an old watercourse. The engineers think the last family moved out years ago.|山上演习要向旧水道放水。工程师以为最后一家人多年前就搬走了。|山上演習要放水落條舊水道。工程師以為最後嗰家人早幾年已經搬走。",
- "Six days later. The board will hear an appeal if Amal can open her old test gate in ninety seconds.|六天后。只要阿玛尔能在九十秒内打开旧试验闸，理事会就肯受理申诉。|六日之後。阿瑪爾要喺九十秒內開到舊試驗閘，理事會先肯聽申訴。",
- "The lab charged Recife for two lookouts. Bia's father died on their watch. Who took the money?|实验室向累西腓收了两名观察员的费用。比娅的父亲在值班时段遇难。钱进了谁的口袋？|實驗室收咗累西腓兩個睇水員嘅人工。當更嗰陣比婭爸爸遇難。筆錢去咗邊？",
- "The inspector kept the only uncut report. His ferry has orders to leave before he can meet Bia ashore.|督察保留了唯一完整的报告。他还没来得及上岸见比娅，渡轮就收到离港令。|得督察手上有齊份報告。佢都未上到岸見比婭，隻船就收到命令要走。",
- "Two launches want the inspector's papers. Keep the ferry in sight until the coastguard takes over.|两艘快艇盯上了督察的文件。海岸警卫队接手前，别跟丢渡轮。|兩架快艇想攞督察啲文件。海岸警衞隊未接手，睇實隻渡輪。",
- "Three weeks later. All twelve cities have sent delegates. The market below the dam has lost its phone signal.|三周后。十二座城市的代表到齐了。大坝下方的市场突然失去手机信号。|三個禮拜之後。十二個城市嘅代表到齊，水壩下面個街市就斷咗手機訊號。",
- "Ruth's ten-minute hold is running out. A majority can give the keys to the people who can see the water.|露丝的十分钟暂停令即将失效。只要过半数赞成，就能把钥匙交给现场的人。|露絲嗰十分鐘暫停令就到期。過半數贊成，鎖匙就可以交畀現場睇水嘅人。",
- "The spillway gate needs two keys. Kit is heading to the market. Fly Amal up to inspect the ice first.|泄洪闸需要两把钥匙。阿洁赶往市场，你先载阿玛尔上山检查冰层。|開排洪閘要兩條鎖匙。阿潔去緊街市，你先載阿瑪爾上山睇冰層。",
- "Twelve minutes until impact. The reservoir needs a head start draining, and the market lies in its path.|洪峰十二分钟后撞坝。水库必须提前放水，市场就在水道上。|十二分鐘後洪水就到水壩。水塘要提早放水，條水道正正穿過街市。",
- "Kit must turn the second key. Two outlets would split the flood. A public broadcast could expose the board.|阿洁必须转动第二把钥匙。两条水道能分洪，公开广播能揭发理事会。|阿潔一定要扭第二條匙。兩條水道可以分洪，公開廣播就可以揭穿理事會。"
+ "Rescue Seven, a zero count arms the gate drones. They’re targeting our medics. Fire on machines only.|救援七号，人数归零就会启动闸区武装无人机。它们盯上医护了。只打机器。|救援七號，人數一歸零，守閘嘅無人機就會開火。佢哋瞄住醫護喇。淨係打機器。",
+ "The drones have orders to seal the harbour. One towline stands between 43 people and the open sea.|无人机奉命封港。四十三个人能否避开外海风暴，全靠一根拖缆。|無人機奉命封港。成船四十三個人避唔避到風，就靠一條拖纜。",
+ "The counter sent a distress call. Eraser drones followed it here. Use the lens pulse while Amal copies the log.|计数器发出求救信号，引来了清除无人机。用镜头脉冲掩护阿玛尔备份记录。|計數器發求救訊號，惹嚟一班洗檔機。用鏡頭脈衝掩護阿瑪爾抄低紀錄。",
+ "Twelve ports share one recall team. You’re its air cover. Someone sent patrol drones after the driver.|十二个港口共用一支召回队，你负责空中掩护。有人派巡逻无人机追捕司机。|十二個港口共用一隊回收人員，你做空中掩護。有人派巡邏機追個司機。",
+ "Power’s back at the factory. The canal gate and its drone battery just woke up together. No keeper on duty.|工厂恢复供电，运河闸门和防卫无人机同时启动。守闸员还没上班。|工廠一供返電，運河道閘同守閘嘅無人機就一齊開動。仲未有人返工。",
+ "Ruth brought the waiver. Erasers are stripping the switches of their history. Our lens can stop them.|露丝带来了豁免书。清除机正在抹掉开关里的记录，镜头脉冲能阻止它们。|露絲帶咗豁免書嚟。洗檔機洗緊啲掣嘅紀錄，用鏡頭脈衝截住佢哋。",
+ "The drill map shows an empty valley. Patrols are closing the only way out. Someone’s ringing a bell.|演习地图显示山谷无人。巡逻机正在封锁唯一的出口。有人在敲钟。|演習幅圖話山谷冇人。巡邏機封緊唯一嘅出口。有人敲緊鐘。",
+ "Six days later. Amal has ninety seconds to prove her design works. The old range still has live defences.|六天后。阿玛尔有九十秒证明方案可行。旧试验场的防卫武器仍有实弹。|六日之後。阿瑪爾得九十秒證明佢套設計得。舊試驗場仲有實彈防衞。",
+ "The chair ordered a purge. Bia’s digitising the tapes before the erasers get to them. One has her dad’s name.|理事长下令销毁档案。比娅抢在清除机前面转录磁带。有一盒写着她父亲的名字。|理事長落令銷毀檔案。比婭趕住喺洗檔機嚟之前轉錄啲帶。有盒寫住佢爸爸個名。",
+ "Inspector Nadir has the only uncut report. His ferry was ordered out early. The drones are already overhead.|只有纳迪尔督察留着完整报告。渡轮被迫提前离港，无人机已经飞到头顶。|得納迪爾督察留住完整報告。隻船被迫提早開，無人機已經飛到頭頂。",
+ "Two patrol boats are launching drones to seize the page. Leave the crews to the coastguard.|两艘巡逻艇放出无人机，想抢走报告原页。艇上的人交给海岸警卫队。|兩架巡邏艇放無人機嚟搶嗰頁紙。船上面啲人交畀海岸警衞隊。",
+ "Three weeks later. The market loses signal. Just like Ferry 26, it vanishes from the map. The drones launch.|三周后。市场失去信号，和26号渡轮一样从地图消失了。无人机升空。|三個禮拜之後。街市斷咗訊號，好似26號渡輪咁喺地圖消失。無人機起飛喇。",
+ "Ruth froze the gates for ten minutes. The erasers are on a separate circuit. Keep the hearing on air.|露丝暂停闸门运行十分钟。清除机有独立电路。守住听证会的直播。|露絲叫停啲閘十分鐘。洗檔機有自己條電路。保住聽證會直播。",
+ "The vote freed one gate. The mountain patrols still answer to the chair. Amal needs a look at that ice.|表决只移交了一道闸。山区巡逻机还听命于理事长。阿玛尔要看一眼冰层。|投票淨係交出咗一道閘。山上嘅巡邏機仲聽理事長話。阿瑪爾要睇吓啲冰。",
+ "Twelve minutes to impact. A missile strike on the gatehouse could take out both circuits. Kit has the other key.|洪峰十二分钟后撞坝。一枚导弹就能炸断闸房的两条电路。另一把钥匙在阿洁手里。|仲有十二分鐘洪水就到大壩。一枚導彈就可以炸斷閘房兩條電路。阿潔攞住另一條匙。",
+ "Kit has to turn her key. She won’t leave a light unanswered. Every second you buy her puts another family on the steps.|阿洁必须转动钥匙，但她不肯放弃任何一盏求救灯。多争取一秒，就多一家人走上台阶。|阿潔一定要扭匙，但佢唔肯漏咗任何一盞求救燈。爭取多一秒，就多一家人上到樓梯。"
  ],
  codas:[
  "One year on, a new keeper asks for a count. Forty-three voices interrupt her. It's Ferry 26 on its first run back.|一年后，新值班员要求点名。四十三个人抢着回应。26号渡轮复航了。|一年之後，新更要點名。四十三個人爭住答。26號渡輪復航喇。",
@@ -47,28 +47,28 @@ const stakes={
  ],
  callbacks:{
   1:[0,
-   "Your green lights got them to the quay. Now dispatch wants a word.|绿灯一路开到海边，调度台却又来电了。|一路綠燈去到海邊，調度台又搵佢哋。",
-   "Your detour map shows a locked pier. Dispatch has a different excuse.|你画的绕行图指向一道锁门，调度台另有说法。|你幅圖見到碼頭鎖咗，調度台又有第二個講法。",
-   "The ambulance is crawling. Who's that on their radio?|救护车慢下来了。电台里是谁？|架救護車收慢咗。部機係邊個講緊嘢？"
+   "The ambulance is clear. Why is a gate drone calling our driver?|救护车脱险了。守闸无人机怎么在呼叫司机？|救護車冇事喇。守閘嘅無人機點解搵個司機？",
+   "That closure slip calls us intruders. We’re the rescue team.|封路通知把我们列为入侵者。我们可是救援队。|張封路令話我哋入侵。我哋係救援隊嚟㗎。",
+   "Another drone’s picked up the ambulance. Who’s on their radio?|另一架无人机又盯上救护车了。电台里是谁？|又有架無人機追住救護車。邊個喺電台講嘢？"
   ],
   2:[1,
    "You kept a medic on the line. She needs someone on deck who can hear us.|医护还在线上。得找个甲板上能听见我们的人。|醫護仲喺度。要搵個喺甲板聽到我哋嘅人。",
-   "Play your recording back. There's a man's voice under the machine.|重放你的录音。自动语音下面有个男人的声音。|播返段錄音。電腦把聲底下仲有把男人聲。",
+   "I heard a man under that recorded order. I know that voice.|撤车录音里还夹着一个男人的声音。我认得。|撤車錄音下面有把男人聲。我認得。",
    "We lost the medics. I'm trying the ferry myself.|医护断线了。我直接呼叫渡轮。|搵唔到醫護。我自己叫隻渡輪。"
   ],
   3:[2,
    "Ming says the bleeding's stopped. He wants me to tell Mum.|阿明说血止住了，叫我告诉妈。|阿明話止到血，叫我同阿媽講。",
    "Your fix puts him outside the barrier. Mum can see that far from home.|你定位在闸外。妈从家里能看那么远。|你定位喺閘出面。阿媽喺屋企望到咁遠。",
-   "Mum's trying to call Ming too. Look up.|妈也在找阿明。看上面。|阿媽都搵緊阿明。望上面。"
+   "That was Ming breathing. Mum’s still trying to get through.|刚才是阿明的呼吸声。妈还在打他的电话。|頭先係阿明抖氣把聲。阿媽仲打緊畀佢。"
   ],
   4:[3,
-   "The families are off the roof. Our last pair of eyes just went inside.|家属都进屋了。我们失去了最后一个观察点。|屋企人入晒屋，冇人喺天台幫我哋睇住。",
-   "Your footage confirms 26. Why can't I find her on the map?|你拍到了26号。为什么图上找不到？|你影到26號。點解幅圖搵唔到？",
+   "Mum’s downstairs. She made me promise we’d bring him home.|妈下楼了。她要我保证带阿明回家。|阿媽落咗樓。佢要我應承接阿明返屋企。",
+   "Twenty-six. I told Mum we saw her. Why can’t I see the ferry?|二十六。我告诉妈看见她了。怎么看不见渡轮？|二十六。我話畀阿媽知見到佢。點解搵唔到隻船？",
    "I lost the torchlight. You're my eyes now.|我看不见手电了。只能靠你。|我見唔到電筒喇。靠你睇住。"
   ],
   6:[4,
    "The tug picked up your beacon. They still can't see the towline.|拖船看见你的信标了，可还是看不清拖缆。|拖船見到你個信標，條纜仲係睇唔到。",
-   "Your scan proved the radar was off. The tug is using a searchlight.|你的扫描证明雷达没接通。拖船在用探照灯。|你幅圖證明雷達冇駁上。拖船開緊探射燈。",
+   "The gate ignored your radar return. The tug’s going by searchlight.|闸门忽略了雷达回波。拖船得靠探照灯。|道閘冇理雷達個訊號。拖船要靠射燈。",
    "The tug has no beacon to follow. They're asking for light.|拖船没信标可跟，正要求照明。|拖船冇信標跟，叫我哋畀啲光。"
   ],
   7:[5,
@@ -84,17 +84,17 @@ const stakes={
   9:[7,
    "Both kids in your yellow jackets made it. One won't let go of Ming.|穿黄背心的两个孩子都安全了。一个还抱着阿明不放。|兩個着黃背心嘅細路都冇事。一個仲攬實阿明。",
    "The tug counted 43, same as your heat scan. Ming wants to talk.|拖船数到43人，和热成像一致。阿明有话说。|拖船數到43個，同你熱能圖一樣。阿明有嘢講。",
-   "Ming gave his jacket away. First thing he did ashore was ask for it back.|阿明把救生衣给了别人。上岸头一件事就是讨回来。|阿明送咗件救生衣畀人。一上岸就追返。"
+   "Ming gave his jacket away. He’s asking if Mum saw him do it.|阿明把救生衣给了别人。他问妈看见没有。|阿明畀咗件救生衣人哋。佢問阿媽見唔見到。"
   ],
   11:[9,
    "The man you lifted out is awake. First thing he asked for was a name.|你救起的人醒了。开口就问一个人的名字。|你救起嗰個醒咗。一開口就問人個名。",
    "Your seal held. Ming's still worried about something else he found.|封条没破。阿明还惦记着另一件捡到的东西。|封條冇事。阿明仲掛住佢執到嘅另一樣嘢。",
-   "Ming brought more than a box off that boat.|阿明从船上带回的不止那个箱子。|阿明拎上岸嘅唔止個箱。"
+   "Ming’s still carrying that cracked box. He brought something else too.|阿明还抱着那个裂开的盒子。他还带了别的东西。|阿明仲攬住個裂咗嘅盒。佢仲帶咗第二樣嘢。"
   ],
   13:[10,
    "The crews you warned just called in. A second ferry is showing zero.|接到警告的船员刚回话。第二艘渡轮也显示零。|你提過嗰班船員覆咗。第二隻渡輪都係零。",
    "Your video caught the exact frame where an unknown count turned into zero.|你拍下了未知人数变成零的那一帧。|你影到由「未知」變「零」嗰一格。",
-   "The phone reconnects. The missing count stays at zero.|手机重新联网，读数还是零。|手機上返網，個數仲係零。"
+   "The phone’s back online. The zero stayed. So did the attack order.|手机重新上线了。零没变，攻击指令也没撤。|手機上返線。個零冇變，攻擊令都冇撤。"
   ],
   14:[13,
    "The keeper you helped rang my newsroom. He knows who sells these.|你帮过的值班员给报社打了电话。他知道谁卖这种开关。|你幫過嗰個更打嚟報館。佢知邊個賣呢隻掣。",
@@ -109,7 +109,7 @@ const stakes={
   17:[16,
    "The rider you warned just sent a photo. I know that return label.|你提醒的骑手发来了照片。我认得那张退货标签。|你提過嗰個電單車手影咗相畀我。我認得張退貨貼紙。",
    "Your cargo tag gives us a departure code. That's the airport road.|货签上有出发地代码。那条路通机场。|張貨牌有出發地編號。嗰條係機場路。",
-   "The rider's up. He says a plane's printed on the crate.|骑手站起来了。他说箱上印着飞机。|車手企得返起身。佢話個箱印住架飛機。"
+   "The rider’s on his feet. He saw a plane stamped on the crate.|骑手站起来了。他说箱子上印着飞机。|個騎士企得返起身。佢話個箱印住架飛機。"
   ],
   18:[15,
    "We kept the road clear. The driver thinks we're his escort.|我们让出了车道。司机当我们是护送他的。|我哋開咗路。司機當我哋係嚟護送佢。",
@@ -134,7 +134,7 @@ const stakes={
   23:[22,
    "I can see your lamp on the ladder. The worker's reached the cut-off.|我看到了梯子上的灯。工人已经摸到断电开关。|我見到梯度盞燈。個工人摸到斷電掣喇。",
    "Eight seconds, you said. That's the factory's test pattern.|你数到八秒。那正是工厂的测试间隔。|你話隔八秒。係廠入面試機嘅時間。",
-   "The supervisor reached me. I'm at the test bench.|主管联系上我了。我就在测试台前。|主管搵到我喇。我喺試機枱度。"
+   "The ladder’s down. I’m at the test bench. I heard the supervisor call.|梯子断了。我在试验台，听见了主管的呼叫。|條梯斷咗。我喺試驗枱，聽到主管嗌我。"
   ],
   24:[23,
    "You found the welder. He's asking for the woman who stopped the test.|你找到的焊工要求见叫停测试的人。|你搵返個燒焊師傅想見叫停測試嗰個人。",
@@ -143,13 +143,13 @@ const stakes={
   ],
   26:[24,
    "Your welder has a question for the safety office. Who was on nights?|你带来的焊工想问安全处，谁值夜班？|你帶嚟個燒焊師傅想問安全處，邊個返夜更？",
-   "Leave your recorder running. Let's see when the last worker clocked out.|别关录音。查查最后一个工人几点下班。|唔好熄錄音。睇吓最後一個工人幾點收工。",
+   "The press line’s still open. The foreman’s about to tell us who was on duty.|媒体连线还在。工头要说出值班人了。|傳媒仲連住線。管工就嚟講邊個當值。",
    "The supervisor says the night shift went months ago.|主管说夜班几个月前就取消了。|主管話幾個月前已經取消咗夜更。"
   ],
   27:[25,
    "Your spare board paused on a dead line. Watch what the new one does.|你换的旧板断线就暂停。看新板怎么做。|你換上去塊舊板斷線就停。睇吓新嗰塊點。",
-   "Zoom in on your photo. The waiver also lets them store orders overnight.|放大你拍的照片。豁免书还准许指令过夜。|放大你張相。份豁免書仲畀佢哋留指令過夜。",
-   "The safety check is still out. Watch these lamps.|安全检查还没恢复。看这些灯。|安全檢查仲未恢復。睇住啲燈。"
+   "Your photo shows a second clause. Overnight storage of live orders.|你拍到第二条条款，允许待执行指令隔夜保存。|你張相影到第二條，未執行嘅指令可以留過夜。",
+   "The scan’s gone. The waiver let them arm a gate by phone count alone.|扫描件没了。豁免书允许单凭手机计数启动闸门武器。|掃描檔冇咗。份豁免書畀佢哋淨靠數手機就啟動守閘武器。"
   ],
   29:[27,
    "You cleared the queue here. There's a copy on every remote board.|你清空了这里的指令。每块远端板里还存着一份。|你清咗呢度啲指令。出面塊塊板都仲有一份。",
@@ -158,7 +158,7 @@ const stakes={
   ],
   31:[29,
    "Your patrol's at the foot of the hill. They've opened their microphone.|你派的巡逻队到了山脚。他们打开了麦克风。|你派嗰隊人到咗山腳。佢哋開咗咪。",
-   "Your test board reads zero. Turn down the engine a second.|你的测试板显示零。先把引擎声调低。|你塊試機板話零。收細啲引擎聲先。",
+   "Your test board reads zero. The village patrols just launched.|试验板读数为零，村里的巡逻机起飞了。|測試板讀數係零，村入面啲巡邏機起飛喇。",
    "The ranger's holding up his radio. Listen.|护林员举起了对讲机。听。|護林員舉高咗部對講機。聽吓。"
   ],
   32:[30,
@@ -168,7 +168,7 @@ const stakes={
   ],
   33:[31,
    "Your answer reached the keeper. She's keeping that line open.|守钟人听到了你的回应。她会保持联络。|守鐘嗰位聽到你覆。佢會一路聽住。",
-   "Play back your recording at the gatehouse. They know that signal.|在闸房重放录音。他们认得这个信号。|播返段錄音畀閘房聽。佢哋認得個暗號。",
+   "The keeper heard our recording. Two strokes can stop a whole river.|守闸员听过录音了。两声钟响就能拦住整条河。|守閘員聽過段錄音。兩吓鐘聲截得住成條河。",
    "Two more strokes. The keeper won't give up.|又响了两下。守钟人还在坚持。|又兩聲。守鐘嗰位仲未肯停。"
   ],
   34:[33,
@@ -189,17 +189,17 @@ const stakes={
   38:[37,
    "Your bus driver has a steady hand. I'll run the stopwatch.|你找的司机手很稳。我来计时。|你搵嗰個司機手好定。我幫手計時。",
    "One key failed, as it should. Let's see two together.|一把钥匙果然打不开。两把一起试。|一條匙果然開唔到。試吓兩條一齊。",
-   "I'll take the lookout post. Start the watch.|我当观察员。开始计时。|我做睇水嗰個。撳錶啦。"
+   "I’ve crossed over. I’ll take the lookout post. Amal has the other key.|我过来了。我当观察员。阿玛尔拿着另一把钥匙。|我過到嚟喇。我睇水。阿瑪爾攞住另一條匙。"
   ],
   39:[38,
    "Both lamps lit on your call. Dad used to describe this exact test.|你一开口，两盏灯都亮了。爸说过同样的测试。|你一出聲，兩盞燈都着。爸爸講過呢個測試。",
-   "Thirty-four seconds. Dad could've played eight bars in that time.|三十四秒。够我爸吹完八小节。|三十四秒。夠我爸爸吹八個小節。",
-   "That squeak. Dad had it on tape. I thought it was a bad chair.|这声响，爸的录音里也有。我以为是椅子坏了。|爸爸盒帶入面都有呢聲。我仲以為張櫈壞咗。"
+   "Thirty-four seconds. Dad could’ve played eight bars in that time.|三十四秒。够爸爸吹八小节了。|三十四秒。夠阿爸吹八個小節。",
+   "I heard that squeak on Dad’s tape. I thought it was a bad chair.|我在爸爸的磁带上听过这声响。还以为是椅子坏了。|我喺阿爸盒帶聽過呢聲。一直以為張櫈壞咗。"
   ],
   41:[40,
    "The lookout you found saved every receipt. So did our secretary.|你找到的观察员保留了每张收据。秘书也一样。|你搵到嗰個睇水員收埋晒啲單。我哋秘書都係。",
    "The chair's firm on your refund slip also billed us for translation.|你追到的那家理事长名下的公司还收过翻译费。|你查到理事長嗰間公司，仲收過我哋翻譯費。",
-   "The payroll envelope is empty. Try the secretary's desk.|工资信封是空的。看看秘书的桌子。|糧袋係空嘅。睇吓秘書張枱。"
+   "The payroll’s gone. The secretary kept a second set of books.|工资记录没了。秘书还留着另一本账。|糧簿冇咗。秘書仲有另一本數簿。"
   ],
   42:[41,
    "Once we covered her address, the typist handed me a tape.|我们遮住地址后，打字员给了我一盒带子。|我哋遮咗個地址，打字嗰位就畀咗盒帶我。",
@@ -209,11 +209,11 @@ const stakes={
   43:[42,
    "Bia asked for a minute. I'll take the map.|比娅想静一静。地图给我吧。|比婭想靜一陣。畀張地圖我。",
    "I heard him read those names on your tape. I have to show you something.|我听见录音里有人念那些名字。我得给你看样东西。|我聽到盒帶有人讀嗰幾個名。有樣嘢要畀你睇。",
-   "I'll take that map, Bia. Take your time.|地图给我，比娅。别急。|畀張地圖我，比婭。慢慢嚟。"
+   "I’m sorry, Bia. I found his street on this map.|比娅，对不起。我在这张图上找到了他的街。|比婭，對唔住。我喺幅圖搵到佢條街。"
   ],
   44:[43,
    "The families you called want a witness in the room. I found one.|你通知的家属想见证人。我找到一个。|你通知嗰班家屬想見證人。我搵到一個。",
-   "The maps you matched carry the same initials. They're the inspector's.|你核对的两张地图都有同一组签名缩写。是督察的。|你對過嗰兩張圖都簽咗同一個簡寫。督察嚟嘅。",
+   "The same initials appear on both maps. They belong to the inspector.|两张地图上有相同的姓名缩写。是督察的。|兩幅圖都有同一個英文名縮寫。係督察嘅。",
    "The report still has an inspector's stamp. Let me check it.|报告还有督察的印章。让我查一下。|份報告仲有督察個印。等我查吓。"
   ],
   46:[45,
@@ -258,7 +258,7 @@ const stakes={
   ],
   56:[54,
    "The wardens you trained just called from the market. They're using handsets.|你培训的巡视员从市场打来了，靠的是对讲机。|你教過嗰班巡查員喺街市用對講機搵我。",
-   "Your exhibits are on the council desk. One of them is happening again.|你准备的证物摆上了会议桌。里面的事又发生了。|你準備啲證物擺晒上會議枱。其中一單又發生緊。",
+   "Your exhibits are on the council desk. Hong Kong’s happening again.|你的证物摆上了理事会的桌子。香港那一幕又来了。|啲證物擺咗上理事會張枱。香港嗰幕又嚟喇。",
    "The drill was yesterday. Today's emergency is real.|昨天才演习。今天就出事了。|噚日先演習。今日就出事。"
   ],
   57:[55,
@@ -282,9 +282,9 @@ const stakes={
    "I asked for the original plans. One line runs under private land.|我要了原图。有条线经过私人土地。|我攞咗原圖。有條線喺私人土地下面。"
   ],
   62:[60,
-   "The delegate who backed you wants a live picture. Turn the screen around.|支持你的代表要看实况。把屏幕转过来。|撐你嗰個代表要睇現場。擰個芒過嚟。",
+   "The delegate who backed Ruth wants a live picture. My camera’s running.|支持露丝的代表要看直播。我的摄像头开着。|撐露絲嗰位代表想睇直播。我個鏡頭開咗。",
    "You recorded Ruth saying seven. Now watch another count go missing.|你录下露丝说的七个人了。再看一次人数是怎么消失的。|你錄到露絲講嗰七個人喇。睇吓今次啲人點樣消失。",
-   "Eleven voters left. Show them my street camera.|还剩十一人投票。给他们看我的街头镜头。|得返十一個人投票。畀佢哋睇街口支鏡頭。"
+   "Eleven voters left. They need to see my street camera.|还剩十一人能投票。得让他们看看街上的画面。|仲有十一個人投得票。要畀佢哋睇吓條街。"
   ],
   63:[61,
    "The guards you sent are clearing the ramps. They need a court order next.|你派的保安在清空车道。下一步得有法庭命令。|你派嗰班保安清緊車路。跟住要有法庭令。",
@@ -297,7 +297,7 @@ const stakes={
    "The public gallery's gone quiet. They're counting hands.|旁听席静了下来。大家都在数举起的手。|旁聽席靜晒。個個都數緊有幾多人舉手。"
   ],
   66:[57,
-   "Two exits open, like you marked. My third team is on the cable car.|你标出的两处出口都通了。第三队在缆车里。|你標低嗰兩個出口通晒。第三隊仲喺纜車入面。",
+   "My last team’s on a cable car. Your two exits will have to do.|我最后一队人还困在缆车上。只能靠那两个出口了。|我最後一隊人仲困喺纜車。要靠嗰兩個出口喇。",
    "The permit you found requires a sweep. The last team is in the gorge.|你找到的许可证要求清场。最后一队还在峡谷。|你搵到張許可證寫明要清場。最後一隊仲喺峽谷。",
    "The mountain station is calling. One cabin's missing.|山站来电。有一节车厢没到。|山頂站搵我。有一卡車未到。"
   ],
@@ -313,7 +313,7 @@ const stakes={
   ],
   69:[68,
    "Your lookout just shouted into my ear. The ridge is moving.|你的观察员刚冲我大喊。冰脊在动。|你搵嗰個睇水員大嗌。成條冰脊郁緊。",
-   "Save those three bids. Now watch the ridge.|收好那三份标书。盯紧冰脊。|收好嗰三份標書。望實條冰脊。",
+   "Those three bids are on file. I felt something give under us.|三份标书都存好了。下面好像有什么塌了。|三份標書存好晒。下面好似有嘢冧咗。",
    "I can feel it through the seat. The ridge is giving way.|隔着座椅都感觉得到。冰脊要塌了。|隔住張櫈都感覺到。條冰脊就嚟冧。"
   ],
   71:[69,
@@ -334,7 +334,7 @@ const stakes={
   74:[73,
    "Your stop held. We've moved the motor onto the two-key circuit.|你按的停止键生效了。电机已切到双钥匙电路。|你撳停咗。摩打轉咗去雙匙嗰邊。",
    "Your copy proves the old order was still live. The second key blocked it.|你的副本证实旧指令还有效。第二把钥匙把它拦下了。|你份副本證明舊指令仲生效。第二條匙截住咗。",
-   "The delayed order is dead. I can turn mine now.|延迟指令失效了。我可以转动钥匙了。|遲嚟嗰個指令失效。我可以扭匙喇。"
+   "The relay held. We’ve got one chance to turn these keys.|继电器顶住了。转钥匙的机会只有一次。|繼電器頂得住。我哋得一次機會扭匙。"
   ],
   76:[63,
    "The petition you drafted is on the judge's desk. She wants the exhibits.|你起草的请愿书已经送到法官案头。她要看证物。|你寫嗰份申請喺法官枱面。佢要睇證物。",
@@ -349,12 +349,12 @@ const stakes={
   78:[75,
    "Your wardens got three people out. One's offering me his seat on the truck.|你的巡视员救出三个人。有个还要把车上的座位让给我。|你班巡查員救咗三個。有個仲想讓車上個位畀我。",
    "Those three addresses you logged were right beside my post. I missed them.|你记下的三个地址就在我值班点旁边。我漏看了。|你記低嗰三個地址就喺我隔籬。我睇漏咗。",
-   "Two lights still on. I have to leave my post to check.|还有两盏灯亮着。我得离开岗位去查。|仲有兩盞燈着住。我要走開一陣睇吓。"
+   "Two families still calling. I can’t leave them here.|还有两家人在求救。我不能抛下他们。|仲有兩家人嗌救命。我唔可以掉低佢哋。"
   ],
   79:[42,
    "Back in Marrakech you stopped the tape for me. I can bear it now.|在马拉喀什，你替我按了暂停。现在我能听下去了。|喺馬拉喀什，你幫我停低盒帶。而家我聽得落喇。",
    "You let Dad's tape run. I know all seven names by heart now.|你让爸爸的录音播完了。七个名字我现在都背得出。|你畀爸爸盒帶播埋落去。而家七個名我背得出。",
-   "The judge and my editor are waiting. I can give the file to one.|法官和编辑都在等。我只能把案卷交给一方。|法官同我編輯等緊。份證供只可以畀一邊。"
+   "I lost the end of Dad’s call. I won’t lose this one. One file, two lines.|爸爸最后那段电话没了。这个电话不能再丢。一份档案，两条线。|阿爸最後嗰段電話冇咗。今次唔可以再斷。一份檔案，兩條線。"
   ],
  }
 }

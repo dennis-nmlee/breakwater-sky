@@ -181,3 +181,27 @@ The catalogue counts designs, including procedural assemblies, material artwork,
 163. Amal Idrissi
 164. Ruth Keller
 165. Bia Rocha
+
+## Tideglass patrols and destruction
+
+166. Wasp interceptor with spinning rotors
+167. Spherical demolition mine
+168. Orange fuel pod with twin tanks
+169. Swept-wing pursuit jet
+170. Dart guided missile
+171. Armoured gunship
+172. Nest missile carrier
+173. Patrol jammer
+174. Indoor eraser mite
+175. Eye scanner
+176. King command ship with independently damaged engines
+177. Serpent command ship
+178. Layered fuel fire, falling cinders and hot fragments
+179. Charged pulse and electrical arcs
+180. Water columns and spray
+181. Shattering ice shells
+182. Cascading reactor detonation
+183. Rail shot with travelling pressure rings
+184. Guided rocket fan and curling trails
+185. Solar beam and reflected flare
+186. Flak spread and airburst

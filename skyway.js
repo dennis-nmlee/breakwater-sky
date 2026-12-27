@@ -1582,6 +1582,20 @@ function flight(id,scene,cam,renderer,finale=-1){
   return b.done()
  }
  const launches=[launch(true),launch(false)],birds=flock()
+ // Once the last patrol goes down, two crews can get their passengers
+ // out through the market channel. The launches pass under the player.
+ const evac=[]
+ if(id===15&&!last){
+  launches.forEach((boat,k)=>{
+   for(let j=0;j<4;j++){
+    const family=walker(14+k*4+j)
+    family.position.set((j%2?1:-1)*.59,1.2,2.45+Math.floor(j/2)*.72)
+    family.scale.setScalar(j===3?.73:1)
+    boat.add(family);evac.push(family)
+   }
+   glow(boat,0,3.51,1.07,0x60ffdb,4)
+  })
+ }
  const snow=id===13||id===14,sandAir=id===7
  const particles=new T.BufferGeometry(),pa=[],rp=[],count=storm?610:snow?380:sandAir?280:124
  for(let j=0;j<count;j++){
@@ -2726,6 +2740,16 @@ function flight(id,scene,cam,renderer,finale=-1){
    boat.rotation.z=.047*sin(t*1.36)
   }
   launches.forEach((o,j)=>{
+   if(id===15&&!last){
+    const pass=213.48+j*1.35,dt=t-pass,z=pace*pass+dt*19.4
+    o.visible=!state.rush&&!!state.late&&beat===4&&dt>-6.3&&dt<.9
+    if(o.visible){
+     at(o,z,tide+.1*sin(4.5*t+j),j?3.93:-3.93)
+     o.rotation.z=.05*sin(4*t+j);o.rotation.x=.022*sin(t*6)
+     for(let n=0;n<4;n++)evac[j*4+n].userData.animate(t+2*n,0,.91+.16*cos(t*5+n))
+    }
+    return
+   }
    if(finale===2){
     const z=55+6.15*t+j*27
     at(o,z,sea.position.y+.13*sin(3*t+j),j?-8:-1.1+1.8*cos(t*.67))

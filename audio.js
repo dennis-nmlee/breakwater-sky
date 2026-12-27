@@ -294,7 +294,7 @@ const radio=(()=>{
   }
   // Short contacts share envelope and cleanup but have independent pitch,
   // material, attack, decay and Doppler sweeps.
-  function strike(t,type,lo,hi,duration,vol,attack=.005,q=1,pan=0){
+  function strike(t,type,lo,hi,duration,vol,attack=.005,q=1,pan=0,tail=false){
     const g=ctx.createGain(), tonal=type==='sine'||type==='triangle'
     const src=tonal?ctx.createOscillator():ctx.createBufferSource()
     let f,filter,p
@@ -315,7 +315,7 @@ const radio=(()=>{
     if(pan&&ctx.createStereoPanner){
       p=ctx.createStereoPanner()
       p.pan.setValueAtTime(pan,t)
-      p.pan.linearRampToValueAtTime(-pan,t+duration)
+      p.pan.linearRampToValueAtTime((tail?.35:-1)*pan,t+duration)
       g.connect(p)
       p.connect(fxBus)
     }else g.connect(fxBus)
@@ -323,11 +323,98 @@ const radio=(()=>{
     f.exponentialRampToValueAtTime(hi,t+duration)
     g.gain.setValueAtTime(0,t)
     g.gain.linearRampToValueAtTime(vol,t+attack)
+    if(tail)g.gain.exponentialRampToValueAtTime(.19*vol,t+duration*.38)
     g.gain.exponentialRampToValueAtTime(.00001,t+duration)
     src.onended=()=>{src.disconnect();filter?.disconnect();g.disconnect();p?.disconnect()}
     if(tonal)src.start(t)
     else src.start(t,Math.random()*2)
     src.stop(t+duration+.01)
+  }
+  // Fire on the tap, then leave a short gap before the impact. Reflections
+  // arrive from the opposite side. All layers use the existing FX fader.
+  let volley=0,lastVolley=-1
+  function gun(kind,pan=0){
+    if(!ctx||paused||levels[2]===0)return
+    const nowAt=now(),key='gun/'+kind
+    if(nowAt-(fxTimes[key]??-1)<(kind==='danger'?.34:kind==='boss'?.17:.043))return
+    if(nowAt-lastVolley>.097){lastVolley=nowAt;volley=0}
+    if(volley>=5)return
+    const left=Math.max(-1,Math.min(1,Number(pan)||0))*.75
+    const pitch=.94+Math.random()*.12,level=(voice&&levels[1]>.01?.73:1)/Math.sqrt(1+.32*volley)
+    const t=nowAt+(['shot','danger','damage'].includes(kind)?0:.032)
+    const boom=(type,from,to,life,gain,delay=0,rise=.002,side=left,q=.71)=>
+      strike(t+delay,type,from*pitch,to*pitch,life,gain*level,rise,q,side,true)
+    const band=(...args)=>boom('bandpass',...args)
+    const sub=(...args)=>boom('sine',...args)
+    switch(kind){
+      case 'shot':
+        band(4100,560,.118,.33,0,.001,left*.5)
+        boom('triangle',292,54,.189,.198,.001,.003,left*.29)
+        band(1150,127,.29,.27,.014,.006,-left*.56,.43)
+        band(3440,1240,.064,.088,.075,.002,-.32,2.1)
+        break
+      case 'hit':
+        band(2490,490,.147,.37,0,.001,left,.58)
+        sub(1710,1360,.23,.044)
+        sub(423,335,.176,.073,.004)
+        break
+      case 'miss':
+        band(1710,740,.129,.157)
+        sub(963,472,.22,.033,.008,.006)
+        break
+      case 'boss':case 'fuel':case 'fire':{
+        const big=kind==='boss',spill=kind!=='fire',d=big?1.45:spill?1.18:1
+        band(3620,140,.24,.42,0,.002,left,.45)
+        boom('triangle',134,39,.37,.135,.005,.004,left*.65)
+        band(524,83,d*.98,.52,.017,.009,left,.39)
+        sub(86,31,d*.98,.205,.024,.017,left*.28)
+        band(239,58,d*1.19,.45,.114,.069,-left*.63,.41)
+        for(let i=0;i<(big?3:spill?2:1);i++){
+          const a=.146+.094*i+Math.random()*.032,b=i%2===0?-.42:.48
+          band(spill?1700:3510,spill?120:1540,spill?.51:.26,spill?.25:.139,a,.004,b,.59)
+          if(spill)sub(125-i*14,47,.363,.12,a,.012,b*.6)
+        }
+        break
+      }
+      case 'shock':case 'electric':case 'data':{
+        const dig=kind==='data',shock=kind==='shock'
+        band(5500,350,.264,.292)
+        boom('triangle',dig?1080:480,68,.362,.108)
+        sub(shock?140:101,37,shock?.81:.46,shock?.237:.158,.01,.01,left*.41)
+        for(let j=0;j<4;j++){
+          const dt=.058+.049*j+Math.random()*.02,s=j%2?.46:-.46
+          if(dig)sub(1700-j*263,1350-j*246,.071,.044,dt,.002,s)
+          else band(4200,166,.118,.166,dt,.002,s,.52)
+        }
+        if(shock)band(140,450,.56,.31,.081,.089,-left)
+        break
+      }
+      case 'ice':case 'water':{
+        const ice=kind==='ice'
+        band(ice?4900:1220,530,.36,.34)
+        sub(154,46,.362,.156,.009)
+        band(310,2440,.85,.279,.055,.097,-left*.47,.47)
+        band(2400,235,.73,.21,.23,.088,left,.57)
+        for(let i=0;i<4;i++){
+          const f=(ice?1970:260)*(1+Math.random())
+          sub(f,ice?.95*f:1.73*f,ice?.31:.144,ice?.033:.055,.075+i*.067,.004,i%2?.51:-.42)
+        }
+        break
+      }
+      case 'danger':
+        for(const d of [0,.153])boom('triangle',684,506,.138,.092,d,.012)
+        band(520,2180,.349,.15,.013,.048)
+        break
+      case 'damage':
+        band(1650,129,.44,.453,0,.002,left,.39)
+        boom('triangle',191,36,.52,.179,.006)
+        sub(89,47,.61,.173,.093,.024,-left*.51)
+        band(530,121,.49,.312,.123,.028,-left*.58,.54)
+        break
+      default:return
+    }
+    fxTimes[key]=nowAt
+    volley++;lastFX=kind;fxCount++
   }
   function fx(kind,step=0){
     if(!ctx||paused||levels[2]===0)return
@@ -386,5 +473,5 @@ const radio=(()=>{
       ambience:environment?.index??-1,airStarted,waiting,needVoice,pending:tasks.size,transitions,startedMusic,spokenLines,lastLine,loadedVoices,completedVoices,lastFX,fxCount,lastError,errors}
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)resume()})
-  return {unlock,enter,line,answer,pause,volume,fly,fx,status}
+  return {unlock,enter,line,answer,pause,volume,fly,fx,gun,status}
 })()

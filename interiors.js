@@ -102,7 +102,7 @@ function makeRoom(i, scene, camera) {
       const gradient=g.createLinearGradient(0,0,0,H);gradient.addColorStop(0,'#124453');gradient.addColorStop(1,'#06151e');g.fillStyle=gradient;g.fillRect(0,0,W,H);
       g.fillStyle='#ffffff16';
       for(let j=0;j<32;j++){g.fillRect(j*17,0,1,H);g.fillRect(0,j*17,W,1)}
-      print(g,'TG     /     0'+(mode+1)+'      •      LOCAL',18,28,15,hi);
+      print(g,mode===3?'MARKET     /     RECORDING':'TG     /     0'+(mode+1)+'      •      LOCAL',18,28,mode===3?21:15,hi);
       print(g,text,17,86,51,'#ebfff7',700,470);
       if(mode===3){
         for(let j=0;j<7;j++){
@@ -126,11 +126,15 @@ function makeRoom(i, scene, camera) {
           g.fillRect(20,110+17*j,33,7);g.fillRect(70,110+17*j,45+rand()*235,6);g.fillRect(388,110+17*j,90*rand(),8);
         }
       }
-      print(g,sub,19,267,23,'#b2eeeb',500,468);
+      print(g,sub,19,267,mode===3?32:23,mode===3?'#96ffb1':'#b2eeeb',600,468);
       for(let j=0;j<288;j+=3){g.fillStyle='#00000018';g.fillRect(0,j,512,1)}
       grain(g,W,H,1000);
     });
     box(ink,x,y,z,w+.05,h+.055,.072);decal(map,x,y,z+.037,w,h,null,false);
+    if(mode===3){
+      const standby=label('CAM 03',x,y,z+.038,w,h,'#0c303a','#9bcacc',null,false,'MARKET     /     LIVE');
+      anim.push((t,h,k,age,answers)=>standby.visible=!(answers['62.0']>0));
+    }
     light(accent,x+w*.45,y-h*.5-.013,z+.037,.018,.004,.003);
     haze(accent,x,y,z+.043,w*1.45,h*1.5);
     const scan=group(x,y,z+.04,()=>light(accent,0,0,0,w,.004,.002));
@@ -183,8 +187,11 @@ function makeRoom(i, scene, camera) {
         }
         if(title==='INQUÉRITO'||title==='MINUTES'||title==='MOTION'||title==='CALL LOG'){
           g.fillStyle='#dfa653';g.fillRect(24,176,332,43);
-          print(g,({'INQUÉRITO':'2  ×  LOOKOUT','MINUTES':'06    YES      /      05    NO','MOTION':'EMERGENCY HOLD','CALL LOG':'MACAU     /     VHF  16'})[title],35,205,21,'#402e20');
-          if(title==='INQUÉRITO'){g.fillStyle='#8b250f';g.fillRect(29,194,214,5)}
+          print(g,({'INQUÉRITO':'2  ×  LOOKOUT','MINUTES':'06    YES      /      05    NO','MOTION':'HOLD   /   10 MIN','CALL LOG':'MACAU     /     VHF  16'})[title],35,205,21,'#402e20');
+          if(title==='INQUÉRITO'){
+            g.fillStyle='#8b250f';g.fillRect(29,194,185,5);
+            g.fillStyle='#f8efdc';g.fillRect(24,219,332,42);print(g,'PAID    /    ARMED PATROL',34,245,21,'#8b250f');
+          }
         }
         g.save();g.translate(250,393);g.rotate(-.22);g.strokeStyle='#a14227';g.lineWidth=3;g.strokeRect(-57,-34,152,45);
         print(g,archive?'RECIFE':'ORIGINAL',-48,-1,27,'#ac422d');g.restore();
@@ -294,14 +301,13 @@ function makeRoom(i, scene, camera) {
         print(g,signal?'ONLINE':'OFFLINE',14,122,43,signal?'#93ffd7':'#ff7148');
         print(g,signal?'01':'00',15,250,110);print(g,'DETECTED',18,291,28,'#c1edf9');
         for(let j=0;j<42;j++){let v=signal?8+Math.abs(S(j*.45)*rand()*89):4;g.fillStyle=signal?'#9cdfee':'#ff7c52';g.fillRect(16+j*5.4,390-v*.5,3,v)}
-        print(g,'TIDEGLASS    /    TEST',16,479,17,'#84e6e2');
+        print(g,'TEST   /   REPLAY',16,479,24,'#84e6e2');
       });
     }
     const display=decal(handset(true),-3.09,1.345,.001,.233,.471,null,false);
     const failure=decal(handset(false),-3.09,1.345,.001,.233,.471,null,false);
     anim.push((t,h,k,age,answers)=>{
-      const replay=t>=7.3&&t<17.3&&!(answers['10.0']>0);
-      failure.visible=replay?Math.abs(((t-7.3)%3.6)-2.73)<.59:t>7.3;
+      failure.visible=answers['10.0']>0&&(k!==0||age>=.92);
       display.visible=!failure.visible;
     });
     haze(ice,-3.09,1.28,.01,.52,.91);
@@ -360,6 +366,19 @@ function makeRoom(i, scene, camera) {
       box(ink,X,1.093,Z,.099,.049,.066);
       for(let a=0;a<4;a++)box(paper,X-.031+a*.019,1.08,Z,.009,.016,.081);
     }
+    // Expose the bypass in the centre of the board. Two solder pools and a
+    // single silver link sit proud of the copper pads under the bench light.
+    box(0x38221a,x,1.119,-.01,.407,.015,.147);
+    label('HOLD',x-.093,1.128,-.01,.188,.084,'#422517','#ffe5a1',flat);
+    for(const u of [.051,.158]){
+      drum(gold,x+u,1.13,-.01,.043,.007);
+      oval(0xb8ccdd,x+u,1.139,-.01,.033,.015,.033);
+      oval(0xf7faff,x+u-.008,1.151,-.017,.017,.004,.012,null,unlit);
+    }
+    wire(0xb6d0e0,[x+.051,1.139,-.01],[x+.158,1.139,-.01],.014);
+    wire(0xf1ffff,[x+.051,1.151,-.012],[x+.158,1.151,-.012],.003,unlit);
+    const bypass=group(x+.105,1.157,-.01,()=>haze(cream,0,0,0,.25,.116,flat));
+    anim.push((t,h,k,age)=>{bypass.visible=k===0&&age<2.4;bypass.position.x=x+.05+.11*ease((age-.35)/.86)});
     diodes(x-.215,1.086,.19,5);tap(x,1.114,.04,'Circuit board|电路板|電路板');
     file('REVISION','APRIL   /   6-MONTH WAIVER',-2.528,.017,-.06);tap(-2.528,1.022,.041,'Revision note|修订说明|修訂說明');
     instrument(-1.703,-.051,.462,.583,0xa69c7f);meter(-1.703,1.476,.14,.144);
@@ -384,6 +403,7 @@ function makeRoom(i, scene, camera) {
     instrument(1.124,-.076,.504,.302,0xc4c4a9);
     drum(paper,1.124,1.438,-.166,.084,.361,.084,[0,0,P/2]);box(ink,1.124,1.298,.123,.377,.056,.03);
     box(paper,1.124,1.237,.239,.31,.011,.259,[.46,0,0]);
+    label('03:11   LINE LOST',1.124,1.228,.291,.295,.079, '#fff7df','#432a20',[.46-P/2,0,0],true);
     for(let k=0;k<8;k++)box(steel,1.124,1.285-k*.013,.17+k*.026,.236-rand()*.098,.003,.009,[.46,0,0]);
     tap(1.124,1.29,.13,'Thermal printer|热敏打印机|熱感打印機');
     file('FAULT TRACE','FLOOD   /   HOSPITAL WARD',1.729,.089,-.154);tap(1.729,1.024,.135,'Fault trace|故障记录|故障紀錄');
@@ -395,7 +415,7 @@ function makeRoom(i, scene, camera) {
     anim.push((t,hit,k,age)=>stop.position.y=1.329-(k===8&&age<1.4?.053*S(P*age/1.4):0)-((t>=176&&t<193&&hit<.83)?.053*S(P*hit/.83):0));
     label('STOP',2.537,1.156,.239,.252,.091,'#b12f26','#fff');
     tap(2.537,1.407,.059,'Emergency stop|紧急停止|緊急停機');
-    stand(3.116,-.079,.371);panel('RELAY',3.116,1.39,-.057,.493,.324,'ISOLATION',2);
+    stand(3.116,-.079,.371);panel('MOTOR OFF',3.116,1.39,-.057,.493,.324,'PATROL     /     ON',2);
     tap(3.116,1.393,.016,'Relay test|继电器测试|繼電器測試');
   }
   function book(x,z,y,w,d,c){
@@ -409,7 +429,21 @@ function makeRoom(i, scene, camera) {
   }
   if(archive){
     book(-3.122,.018,1.014,.511,.68,0x6c2822);
-    label('RECIFE',-3.122,1.14,.007,.381,.185,'#63251c','#f8c784',flat,true,'INQUÉRITO   /   VOL. 01');
+    label('RECIFE',-3.122,1.14,-.144,.381,.105,'#63251c','#f8c784',flat,true);
+    const wages=texture(512,232,(g,w,h)=>{
+      g.fillStyle='#f9dfab';g.fillRect(0,0,w,h);
+      print(g,'PAYROLL    /    07',20,39,26,'#6a4226');
+      print(g,'2 × LOOKOUT',21,111,55,'#463833');
+      g.strokeStyle='#ab2310';g.lineWidth=10;g.beginPath();g.moveTo(11,108);g.lineTo(400,80);g.stroke();
+      print(g,'PATROL    + 2',21,192,56,'#93280e');
+      grain(g,w,h,660);
+    });
+    const slip=group(-3.122,1.143,.056,()=>decal(wages,0,0,0,.426,.202,flat,false));
+    slip.rotation.y=-.066;
+    anim.push((t,h,k,age,answers)=>{
+      const u=answers['40.0']>0?(k===0?ease(age/.71):1):0;
+      slip.position.y=1.143+.034*u;slip.rotation.x=.28*u;slip.rotation.y=-.066*(1-u);
+    });
     tap(-3.122,1.15,0,'Ledger|档案总册|檔案簿');
     file('INQUÉRITO','RECIFE   /   COPY',-2.534,.036,-.092);pen(-2.292,-.088);
     tap(-2.534,1.024,.065,'Inquiry|调查报告|調查報告');
@@ -456,11 +490,18 @@ function makeRoom(i, scene, camera) {
       box(red,x,y+.085,z+.052,.067,.005,.024);
       const lamp=group(x,y+.088,z+.052,()=>light(0xff6031,0,0,0,.072,.007,.028));
       anim.push((t,h,k,age,answers)=>{
-        lamp.visible=t<7.3?false:t>17.3||answers['60.0']>0||Math.abs(((t-7.3)%3.6)-1.805)<.605
+        lamp.visible=answers['60.0']>0
       });
     }else light(orange,x,y+.085,z+.052,.067,.005,.024);
     curve(ink,[[x,y+.061,z-.042],[x,y+.278,z-.047],[x+.036,y+.469,z+.094],[x+.048,y+.49,z+.204]],.012);
-    wire(red,[x+.046,y+.49,z+.198],[x+.048,y+.495,z+.229],.023,unlit);
+    wire(red,[x+.046,y+.49,z+.198],[x+.048,y+.495,z+.229],.023);
+    if(x<-3){
+      const recording=group(x+.048,y+.495,z+.212,()=>{
+        wire(orange,[-.002,-.005,-.02],[0,0,.017],.024,unlit);
+        haze(orange,0,.023,.018,.26,.21);
+      });
+      anim.push((t,h,k,age,answers)=>recording.visible=answers['60.0']>0);
+    }
     wire(ink,[x+.048,y+.495,z+.219],[x+.053,y+.503,z+.318],.037);
     oval(ink,x+.053,y+.503,z+.313,.037,.037,.034);
   }
@@ -496,8 +537,8 @@ function makeRoom(i, scene, camera) {
       })
     }
     tap(-1.088,1.229,.026,'Market model|市场模型|街市模型');
-    stand(-.281,-.126);panel('MARKET',-.281,1.479,-.086,.632,.36,'TIDEGLASS   /   CLEAR',2);
-    stand(.348,-.137,.335);panel('LIVE   /   03',.348,1.426,-.102,.479,.281,'MARKET   /   WARDEN',3);
+    stand(-.281,-.126);panel('CAM 03     /     00',-.281,1.479,-.086,.632,.36,'TIDEGLASS     /     00 DETECTED',3);
+    stand(.348,-.137,.335);panel('MARKET',.348,1.426,-.102,.479,.281,'WARDEN   /   LIVE',2);
     tap(-.281,1.473,-.035,'Market feed|市场画面|街市畫面');
     box(ink,.313,1.049,.271,.396,.078,.199);
     for(let k of [0,2])drum(k?red:lime,.205+k*.106,1.098,.272,.039,.031)
@@ -508,6 +549,7 @@ function makeRoom(i, scene, camera) {
     const x=1.129;
     shadow(x,.011,1.04,.73);box(0x542c1f,x,1.235,-.071,.661,.429,.201);
     box(wood,x,1.227,.033,.606,.396,.014);
+    label('WITNESS',x,1.232,.042,.293,.083,'#e8dbba','#552922',null,true);
     for(const s of [-1,1]){
       box(0x382314,x+s*.197,1.235,-.069,.054,.449,.239);
       box(gold,x+s*.197,1.287,.058,.066,.088,.03);
@@ -516,7 +558,7 @@ function makeRoom(i, scene, camera) {
     }
     curve(0x40291f,[[x-.107,1.446,-.076],[x-.089,1.532,-.076],[x+.089,1.532,-.076],[x+.107,1.446,-.076]],.021);
     tap(x,1.303,.058,'Briefcase|公文包|公事包');
-    file('AUTHORITY','SIGNED   /   LOCAL COPY',1.748,.059,.076);tap(1.748,1.026,.088,'Signature|签字|簽署');
+    file('AUTHORITY','DRAFT   /   LOCAL COPY',1.748,.059,.076);tap(1.748,1.026,.088,'Signature|签字|簽署');
     shadow(2.515,0,.851,.748);drum(ink,2.515,1.056,0,.221,.089);drum(brass,2.515,1.109,0,.187,.041);
     oval(gold,2.515,1.13,0,.175,.158,.175);drum(brass,2.515,1.303,0,.018,.091);
     const cap=group(2.515,1.354,0,()=>drum(gold,0,0,0,.063,.022));
@@ -916,16 +958,6 @@ function makeRoom(i, scene, camera) {
   }
   clerk(choice(2.733,-2.216,-1.08,-1.877),choice(-3.373,-3.421,-4.553,-1.901),choice(-1.11,.861,.938,1.01));
   if(!archive)clerk(choice(-4.706,3.881,0,3.274),choice(-3.101,-2.653,0,-.842),-1.491,.961);
-  // An optical reader scans in the object's plane, then closes its frame on a match.
-  const finder=group(0,0,0,()=>{
-    for(const u of [-1,1])for(const v of [-1,1]){
-      light(accent,.181*u,.195*v,0,.054,.004,.003);
-      light(accent,.206*u,.172*v,0,.004,.05,.003);
-    }
-  });
-  const scan=group(0,0,0,()=>{for(let j=-9;j<=9;j++)light(accent,j*.019,0,0,.014,.0025,.001)});
-  finder.add(scan);
-  const eye=V(0,0,0);
   const motes=new T.BufferGeometry(), flecks=[];
   for(let k=0;k<144;k++)flecks.push(rand()*12-6,rand()*4.62,rand()*-6-.284);
   motes.setAttribute('position',new T.Float32BufferAttribute(flecks,3));
@@ -975,18 +1007,17 @@ function makeRoom(i, scene, camera) {
     const read=ease((local-(second?30.6:5.7))/1.6)*(1-ease((local-(second?40.4:14.9))/2.4));
     b.y-=read*(camera.aspect>1.2?.143:.088);
     const index=2*n+Number(second),id=(i*5+n)+'.'+Number(second);
-    if(answers[id]>0&&id!==solved){solved=id;wonAt=t}
+    if(answers[id]>0&&id!==solved){solved=id;wonAt=t-(hit>=0&&hit<4?hit:0)}
     if(!(answers[id]>0)||t<wonAt){solved='';wonAt=-100}
     const age=t-wonAt,glint=age<1.6?Math.sin(P*age/1.6)**2:0;
-    camera.position.copy(a);camera.lookAt(b);camera.rotateZ(.009*S(.309*t));camera.updateMatrixWorld();
-    finder.visible=age<1.3||!solved&&read>.5;
-    if(finder.visible){
-      eye.set(0,0,.142).applyQuaternion(camera.quaternion);
-      finder.position.copy(p).add(eye);finder.quaternion.copy(camera.quaternion);
-      finder.scale.setScalar(solved?1-.76*ease(age/1.3):1);
-      scan.position.y=.159*S(t*3.6);scan.visible=!solved;
+    if(solved){
+      const lock=ease(age/.54)*(1-ease((age-2.25)/1.45));
+      const zoom=hearing&&index===4?1.19:plant&&index===4||archive&&index===6||hearing&&[2,6].includes(index)?1.05:.90;
+      b.lerp(p,lock);
+      a.lerp(screen.set(p.x+xOffset*.33,p.y+d*y*zoom,p.z+d*(y>.6?.597:.978)*zoom),lock);
     }
-    // A short recording light catches the rim of the object immediately after a tap.
+    camera.position.copy(a);camera.lookAt(b);camera.rotateZ(.009*S(.309*t));camera.updateMatrixWorld();
+    // Once the record is safe, hold the close-up through the playback.
     torch.position.set(b.x+.313,2.42,.48);torch.intensity=1.208+tapBump*17+glint*1.78;
     pulse.intensity=choice(16+14*C(2.36*t),14+7*S(t*1.89),16+S(t*9),13);
     pulse.position.x=4*S(t*choice(.41,.107,.063,.047));
