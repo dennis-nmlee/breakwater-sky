@@ -256,8 +256,8 @@ function tick(now){
  }
  last=now;dt=Math.min(.35,Math.max(0,dt))
  if(dt>.042){slow++;fast=0}else if(dt<.022){fast++;slow=Math.max(0,slow-1)}
- if(!data.quality&&((slow>7&&quality>.24)||(fast>130&&quality<1))){
-   quality=slow>7?Math.max(.23,quality*.64):Math.min(1,quality*1.19);slow=fast=0;resize()
+ if(!data.quality&&((slow>7&&quality>.24)||(fast>130&&quality<(render.software?.6:1)))){
+   quality=slow>7?Math.max(.23,quality*.64):Math.min(render.software?.6:1,quality*1.19);slow=fast=0;resize()
  }
  if(viewing)watchTime+=dt
  else {s.t+=dt;s.elapsed+=dt}
@@ -278,7 +278,10 @@ function tick(now){
  if(now-stamp>=2400){persist();stamp=now}
 }
 try{
- render=new THREE.WebGLRenderer({canvas:$('screen'),alpha:false,antialias:false,powerPreference:'high-performance'})
+ const canvas=$('screen'),opts={alpha:false,antialias:false,powerPreference:'high-performance'}
+ let gl=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts)
+ render=gl?new THREE.WebGLRenderer({canvas,context:gl,...opts}):softwareRenderer(canvas)
+ if(!gl)quality=.32
  render.outputColorSpace=THREE.SRGBColorSpace
  mix();title();addEventListener('resize',resize)
  $('screen').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause()})
@@ -286,3 +289,147 @@ try{
  requestAnimationFrame(tick)
 }catch(e){$('menuinner').innerHTML='<h2>Breakwater Sky</h2><p>'+tr('This browser could not start the 3D engine. Enable WebGL and reload.|无法启动3D引擎。请启用WebGL并刷新。|開唔到3D引擎，請開啟WebGL再重新載入。')+'</p>';console.error(e)}
 })()
+
+// A small perspective-correct CPU renderer for browsers without WebGL.
+// Uses the same camera, geometry, texture maps and interaction coordinates.
+function softwareRenderer(canvas){
+ const ctx=canvas.getContext('2d',{alpha:false}),T=THREE,tex=new WeakMap(),mvp=new T.Matrix4(),pv=new T.Matrix4(),frustum=new T.Frustum()
+ let w,h,frame,zbuf,px,skip=false,fx,fy,fz,density
+ const min=Math.min,max=Math.max,floor=Math.floor
+ const rgb=c=>new T.Color(c).convertLinearToSRGB()
+ const gamma=new Float32Array(1025)
+ for(let i=0;i<=1024;i++)gamma[i]=Math.pow(i/512,.4545)
+ function map(t){
+  let im=t?.image
+  if(!im?.width||!im?.height)return null
+  if(tex.has(im))return tex.get(im)
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),a=c.width=im.width,b=c.height=im.height
+  g.drawImage(im,0,0);let data=g.getImageData(0,0,a,b).data
+  const obj={a,b,data};tex.set(im,obj);return obj
+ }
+ function resize(a,b){
+  let scale=min(1,Math.sqrt(175000/(a*b)))
+  w=canvas.width=max(8,Math.round(a*scale));h=canvas.height=max(8,Math.round(b*scale))
+  frame=ctx.createImageData(w,h);px=frame.data;zbuf=new Float32Array(w*h)
+ }
+ let projected=new Float32Array(5*80000),colorR,colorG,colorB,fog,texture
+ function tri(A,B,C){
+  const v=projected
+  let ax=v[A],ay=v[A+1],bx=v[B],by=v[B+1],cx=v[C],cy=v[C+1],za=v[A+2],zb=v[B+2],zc=v[C+2]
+  const x0=max(0,Math.ceil(min(ax,bx,cx))),x1=min(w-1,floor(max(ax,bx,cx)))
+  if(x0>x1)return
+  const y0=max(0,Math.ceil(min(ay,by,cy))),y1=min(h-1,floor(max(ay,by,cy)))
+  if(y0>y1)return
+  let D=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay)
+  if(Math.abs(D)<.22)return
+  let du=(cy-ay)/D,dv=(ay-by)/D,eu=(ax-cx)/D,ev=(bx-ax)/D
+  let u0=(x0-ax)*du+(y0-ay)*eu,v0=(x0-ax)*dv+(y0-ay)*ev
+  let ua=v[A+3],ub=v[B+3]-ua,uc=v[C+3]-ua,va=v[A+4],vb=v[B+4]-va,vc=v[C+4]-va
+  const R=colorR*(1-fog),G=colorG*(1-fog),L=colorB*(1-fog),rf=fx*fog,gf=fy*fog,bf=fz*fog
+  const dat=texture?.data,ww=texture?.a,hh=texture?.b
+  for(let y=y0;y<=y1;y++,u0+=eu,v0+=ev){
+   let u=u0,q=v0,offset=y*w+x0
+   for(let x=x0;x<=x1;x++,offset++,u+=du,q+=dv){
+    if(u<-.00001||q<-.00001||u+q>1.00001)continue
+    let inv=za+(zb-za)*u+(zc-za)*q
+    if(inv<zbuf[offset])continue
+    let r=255,g=255,b=255
+    if(dat){
+     let a=(ua+ub*u+uc*q)/inv,bv=-(va+vb*u+vc*q)/inv
+     let j=4*(floor((a-floor(a))*ww)+floor((bv-floor(bv))*hh)*ww)
+     if(dat[j+3]<80)continue
+     r=dat[j];g=dat[j+1];b=dat[j+2]
+    }
+    zbuf[offset]=inv;let o=offset*4
+    px[o]=r*R+rf;px[o+1]=g*G+gf;px[o+2]=b*L+bf;px[o+3]=255
+   }
+  }
+ }
+ function drawObject(obj){
+  if(!obj.isMesh||!obj.geometry.index||obj.material.opacity<.88||!frustum.intersectsObject(obj))return
+  const geo=obj.geometry,mat=obj.material,idx=geo.index.array,att=geo.attributes
+  const pos=att.position.array,col=att.color?.array,uv=att.uv?.array,normal=att.normal?.array,n=pos.length/3
+  if(n*5+32>projected.length)projected=new Float32Array(n*5+32)
+  const a=mvp.multiplyMatrices(pv,obj.matrixWorld).elements
+  const p=projected
+  for(let k=0,j=0,i=0;k<n;k++,i+=3,j+=5){
+   let x=pos[i],y=pos[i+1],z=pos[i+2],d=a[3]*x+a[7]*y+a[11]*z+a[15],inv=1/(d||.00001)
+   p[j]=(1+(a[0]*x+a[4]*y+a[8]*z+a[12])*inv)*w*.5
+   p[j+1]=(1-(a[1]*x+a[5]*y+a[9]*z+a[13])*inv)*h*.5
+   p[j+2]=inv;p[j+3]=uv?uv[2*k]*inv:0;p[j+4]=uv?uv[2*k+1]*inv:0
+  }
+  texture=map(mat.map)
+  for(let i=0;i<idx.length;i+=3){
+   let A=idx[i]*5,B=idx[i+1]*5,C=idx[i+2]*5
+   const near=10,za=p[A+2],zb=p[B+2],zc=p[C+2]
+   let da=za>0&&za<near,db=zb>0&&zb<near,dc=zc>0&&zc<near
+   if(!da&&!db&&!dc)continue
+   let l=idx[i]*3,dist=3/max(.0001,za+zb+zc)
+   fog=density?min(.99,density*density*dist*dist*.64):0
+   let gain=normal&&mat.isMeshPhongMaterial?.77+.16*normal[l+1]+.11*normal[l]+.08*normal[l+2]:1
+   colorR=col?gamma[min(1024,(col[l]*512+.5)|0)]*gain:1
+   colorG=col?gamma[min(1024,(col[l+1]*512+.5)|0)]*gain:1
+   colorB=col?gamma[min(1024,(col[l+2]*512+.5)|0)]*gain:1
+   if(da&&db&&dc){tri(A,B,C);continue}
+   let off=n*5,j=off
+   for(let q=0;q<3;q++){
+    let k=q===0?A:q===1?B:C,r=q===0?B:q===1?C:A,inA=q===0?da:q===1?db:dc,inB=q===0?db:q===1?dc:da
+    if(inA)for(let l=0;l<5;l++)p[j++]=p[k+l]
+    if(inA!==inB){
+     let u=(near-p[k+2])/(p[r+2]-p[k+2])
+     for(let l=0;l<5;l++)p[j++]=p[k+l]+(p[r+l]-p[k+l])*u
+    }
+   }
+   tri(off,off+5,off+10);if(j>off+15)tri(off,off+10,off+15)
+  }
+ }
+ function render(scene,camera){
+  if(skip)return
+  scene.updateMatrixWorld();camera.updateMatrixWorld()
+  pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pv)
+  let f=rgb(scene.fog?.color||0x8899bb),bg=rgb(scene.background?.isColor?scene.background:0x172a3d)
+  fx=f.r*255;fy=f.g*255;fz=f.b*255;density=scene.fog?.density||0
+  zbuf.fill(0)
+  let water,sky
+  scene.traverseVisible(o=>{
+   if(o.material?.isShaderMaterial){water=o;return}
+   if(o.renderOrder===4){sky=map(o.material.map);return}
+   drawObject(o)
+  })
+  let mode=water?.material.uniforms.mode.value,clock=water?.material.uniforms.clock.value||0,sand=mode===2&&map(water.material.uniforms.sandMap.value)
+  let m=camera.matrixWorld.elements,zoom=camera.projectionMatrix.elements[5],cam=camera.position
+  for(let y=0,off=0;y<h;y++){
+   let b=(1-y*2/h)/zoom
+   for(let x=0;x<w;x++,off++){
+    let p=off*4
+    if(!water){
+     if(!zbuf[off]){px[p]=255*bg.r;px[p+1]=255*bg.g;px[p+2]=255*bg.b;px[p+3]=255}
+     continue
+    }
+    let a=(x*2-w)/h/zoom,dy=m[1]*a+m[5]*b-m[9],inv=-dy/(cam.y-water.position.y)
+    if(zbuf[off]>max(inv,0))continue
+    let dx=m[0]*a+m[4]*b-m[8],dz=m[2]*a+m[6]*b-m[10],r=fx,g=fy,bl=fz
+    if(dy>=0&&sky){
+     let u=.48+Math.atan2(dx,-dz)/Math.PI*.57,v=min(.997,max(0,.96-dy*1.03))
+     let j=(floor((u-floor(u))*sky.a)+floor(v*sky.b)*sky.a)*4
+     r=sky.data[j];g=sky.data[j+1];bl=sky.data[j+2]
+    }else if(inv>0){
+     let z=1/inv,X=cam.x+dx*z,Z=cam.z+dz*z,fog=min(1,z*.0023),ripple=Math.sin(Z*3+clock+X*.42)
+     if(sand){
+      let u=X*.008,v=Z*.008,j=4*(floor((u-floor(u))*sand.a)+floor((v-floor(v))*sand.b)*sand.a)
+      r=sand.data[j];g=sand.data[j+1];bl=sand.data[j+2]
+     }else{
+      let row=floor(y+dy*zoom*h*m[5]+4*ripple),col=floor(x-dy*zoom*h*m[1]+1.2*ripple)
+      let j=4*(min(h-1,max(0,row))*w+min(w-1,max(0,col)))
+      let c=mode===1?.26:.39
+      r=(mode===1?12:22)+px[j]*c;g=(mode===1?16:56)+px[j+1]*c;bl=(mode===1?30:76)+px[j+2]*c
+     }
+     r+=(fx-r)*fog;g+=(fy-g)*fog;bl+=(fz-bl)*fog
+    }
+    px[p]=r;px[p+1]=g;px[p+2]=bl;px[p+3]=255
+   }
+  }
+  ctx.putImageData(frame,0,0)
+ }
+ return {software:true,render,setSize:resize,setRenderTarget(t){skip=!!t},renderLists:{dispose(){}}}
+}

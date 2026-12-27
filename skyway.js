@@ -94,7 +94,11 @@ function flight(id,scene,cam,renderer,finale=-1){
   if(h>72){box(X,h+8,Z,.26,14,.26,steel);box(X,h+15,Z,.58,.45,.58,red)}
   if(n%2===1)box(X,h-.3,Z,w+.25,.48,d+.25,night?trim:white)
   if(k==='town'){
-    for(let i=0;i<4;i++)box(X,h+.65+i*1.05,Z,w+1-i*w/4,1.1,d+1,pick([0x904435,0x9c654c,0x574847],n))
+    for(let side of [-1,1]){
+     let edge=X+side*(w*.5+.7),u=Z-d*.5-.7,v=Z+d*.5+.7
+     quad([edge,h,u],[edge,h,v],[X,h+4.7,v],[X,h+4.7,u],pick([0x904435,0x9c654c,0x574847],n),side===1?.72:1)
+     for(let z of [u,v])quad([edge,h,z],[X,h,z],[X,h+4.7,z],[X,h+4.7,z],white)
+    }
     box(X+w*.24,h+3,Z,1,5,1,steel)
   }
   if(night&&n%4!==0){
@@ -107,10 +111,13 @@ function flight(id,scene,cam,renderer,finale=-1){
  function tree(B,X,Y,Z,h,palm){
   let {box,beam,quad}=B
   box(X,Y+h*.38,Z,.33,h*.76,.33,0x443937)
-  for(let n=0;n<5;n++){
-   let a=n*tau/5,dx=cos(a)*h*.47,dz=sin(a)*h*.47
+  for(let n=0;n<6;n++){
+   let a=n*tau/6,dx=cos(a)*h*.47,dz=sin(a)*h*.47
    if(palm)quad([X,Y+h*.73,Z],[X+dx*.6-dz*.2,Y+h,Z+dz*.6+dx*.2],[X+dx,Y+h*.56,Z+dz],[X+dx*.6+dz*.2,Y+h*.9,Z+dz*.6-dx*.2],0x445c42,.6+n*.12)
-   else quad([X,Y+h,Z],[X+dx*.72,Y+h*.24,Z+dz*.72],[X+cos(a+tau/5)*h*.34,Y+h*.24,Z+sin(a+tau/5)*h*.34],[X,Y+h,Z],0x264f47,.5+n*.16)
+   else for(let t=0;t<3;t++){
+    let v=Y+h*(.22+.22*t),z=.71-t*.13,c=pick([0x284e49,0x3e614d,0x52785d],t)
+    quad([X+dx*z,v,Z+dz*z],[X+cos(a+1.048)*h*.47*z,v+.02*h,Z+sin(a+1.048)*h*.47*z],[X+dx*.035,v+.39*h,Z+dz*.035],[X,v+.39*h,Z],c,.69+.3*sin(a))
+   }
   }
  }
  function freighter(B,X,Z,q){
@@ -174,6 +181,16 @@ function flight(id,scene,cam,renderer,finale=-1){
         quad([r-1.16,3,-s+1],[r+1.16,3,-s+1],[r+1.16,12,-s+1],[r-1.16,12,-s+1],0xffffff,1.3,5,.123,.494,q%8/8+.001,q<8?.502:.002)
         box(r,7.5,-s+.8,2.45,9.1,.25,navy)
       }
+     }else if(k==='town'&&id===15){
+      let H=X+d*(bank+2.5),fabric=pick([0xb32124,0xee4936,0xd87832,0x27625a],j+i)
+      box(H,.82,-s,3.76,1.5,7.6,0xa46847)
+      for(let r of [-1,1])for(let a of [-1,1])box(H+1.65*r,2,-s+a*3.57,.12,4,.12,steel)
+      for(let r of [-1,1]){
+       quad([H,4.92,-s-4],[H,4.92,-s+4],[H+2.37*r,3.73,-s+4],[H+2.37*r,3.73,-s-4],fabric)
+       box(H+2.37*r,3.56,-s,.12,.38,8,fabric)
+      }
+      for(let a of [-1,0,1])box(H-1.87*d,3.21,-s+a*2.53,.28,.39,.39,finale===4?steel:0xffde7c)
+      for(let l=0;l<6;l++)box(H,1.7,-s+1.1*l-2.76,2,.4,.95,pick([amber,0xb34524,0x628940,0xcd8437],l+j))
      }else if(k==='town')tree(B,X+d*(bank+1.2),.5,-s,5+rand()*4,id===9)
     }
    }
@@ -263,7 +280,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }
   }
-  if(!hill&&!sand&&i%3===0&&k!=='bridge'){
+  if(!last&&!hill&&!sand&&i%3===0&&k!=='bridge'){
    let s=S+80,X=x(s),Y=rise(s)+14
    if(k==='bay'||k==='ship')Y+=15
    for(let d of [-1,1]){
@@ -377,6 +394,25 @@ function flight(id,scene,cam,renderer,finale=-1){
   for(let j=0;j<13;j++)cabin.box(d*(.31+j*.024),-.457+.004*j,-.741,.015,.008,.012,j>9?amber:cyan)
  }
  const trim=cabin.done(cam);scene.add(cam);trim.visible=!last
+ let gate
+ if([1,14,15].includes(id)&&!last){
+  const g=batch()
+  for(let d of [-1,1]){
+   g.box(d*15,14,0,5,28,11,steel)
+   for(let j=0;j<5;j++)g.box(d*15,4+j*5,0,5.25,.7,11.3,j===4?red:white)
+   g.box(d*15,31,0,1,6,1,white)
+   g.box(d*15,34,0,1.3,.58,1.3,red)
+   for(let a of [-1,1])g.beam([d*15,32,a*3],[d*7,20,a*3],.34,steel)
+  }
+  gate=g.done()
+  for(let d of [-1,1]){
+   let q=batch()
+   q.box(d*6.32,5,0,12.6,10,.8,0x4f7174)
+   for(let l=0;l<6;l++)q.box(d*(1+l*2.1),5,0,.37,10.36,1.16,white)
+   q.box(d*6.32,10.38,0,12.6,.51,1.26,amber)
+   q.done(gate)
+  }
+ }
  let closing
  if(last){
    closing=[]
@@ -419,8 +455,13 @@ function flight(id,scene,cam,renderer,finale=-1){
   for(let [n,o] of chunks){o.visible=n*160+176>s;for(let m of o.children)if(m.material===mats[5])m.visible=n*160<s+(low?170:380)}
   scene.fog.density=(night?.00365:storm?.00385:.0029)*(low?1.58:1)
   
-  let deflect=side*bell(choiceAge/9.8),drift=1.64*sin(t*.96)+1.1*sin(t*1.58)+5.9*deflect
-  let A=alt(s),y=A+.31*sin(t*2.84)+(lastKind==='rescue'?-1.9:lastKind==='boost'?1.2:0)*power+7.3*clear+max(0,deflect)*13
+  if(gate){
+   const pass=id===15?211:id===1?126:162,z=pass*pace
+   gate.visible=abs(s-z)<400;at(gate,z,0)
+   for(let j=1;j<=2;j++)gate.children[j].position.y=-11*ease((t-pass+5.1)/4.6)
+  }
+  let deflect=side*bell(choiceAge/11.6),drift=1.64*sin(t*.96)+1.1*sin(t*1.58)+5.9*deflect
+  let A=alt(s),y=A+.31*sin(t*2.84)+(lastKind==='rescue'?-1.9:lastKind==='boost'?1.2:0)*power+7.3*clear+max(0,deflect)*(alpine(k)||dry(k)?32:13)
   let fall=bell(miss/1.4),climb=kind==='evade'?ease((phase-.68)/.32)*3:0
   let speed=(pace+(burst(hit+.01)-burst(hit-.01))*50)*Math.hypot(1,(x(s+1)-x(s-1))/2,(alt(s+1)-alt(s-1))/2)
   let angle=max(-.37,min(.37,(x(s+17)+x(s-17)-x(s)*2)*.111+deflect*.32))
@@ -428,7 +469,12 @@ function flight(id,scene,cam,renderer,finale=-1){
   let D=last?31:21
   cam.position.set(x(s)+drift,y+climb+fall*.2*sin(t*29),-s)
   look.set(x(s+D)+drift*.58,alt(s+D)+(y-A)*.7-1.6-A*.128,-s-D)
-  if(last){cam.position.x+=7*cos(t*.16);look.x+=7*sin(t*.22);bank*=.4;look.y-=y*.32}
+  if(last){
+   let dir=finale%2?1:-1
+   cam.position.x+=dir*7*cos(t*.16);look.x+=dir*7*sin(t*.22);bank*=.4;look.y-=y*.32
+   cam.position.y+=[8,1,5,7,-2,2][finale]*bell(t/33)
+   look.x+=dir*12*bell((t-29)/19)
+  }
   cam.up.copy(up);cam.lookAt(look);cam.rotateZ(bank)
   cam.fov=(last?54:menu?69:70+min(10,(speed-43)*.19)+(lastKind==='boost'?power*10:0)-scan*16+clear*3)+(cam.aspect<.8?10:0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   trim.scale.x=cam.aspect*.75;trim.position.y=-.116-(cam.fov-70)*.008;trim.visible=!(last||menu)
@@ -483,7 +529,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     point.x=lastAim.x+dx*fraction;point.y=lastAim.y+dy*fraction
   }
   if(kind)lastAim={base,x:point.x,y:point.y,t}
-  if(frame++%(low?5:2)===0){
+  if(!renderer.software&&frame++%(low?5:2)===0){
    mirror.copy(cam,false);mirror.position.y=sea.position.y*2-cam.position.y;mirror.up.copy(down)
    let p=cam.getWorldDirection(new V());p.y*=-1;mirror.lookAt(mirror.position.clone().add(p));mirror.rotateZ(-bank);mirror.updateMatrixWorld()
    pm.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
