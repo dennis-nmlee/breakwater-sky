@@ -300,8 +300,8 @@ function makeRoom(i, scene, camera) {
     const display=decal(handset(true),-3.09,1.345,.001,.233,.471,null,false);
     const failure=decal(handset(false),-3.09,1.345,.001,.233,.471,null,false);
     anim.push((t,h,k,age,answers)=>{
-      const replay=t>=10.1&&t<17.3&&answers['10.0']!==1;
-      failure.visible=replay?Math.abs(((t-10.1)/3.4)%1-.72)<.113:t>9.4;
+      const replay=t>=7.3&&t<17.3&&!(answers['10.0']>0);
+      failure.visible=replay?Math.abs(((t-7.3)%3.6)-2.73)<.59:t>7.3;
       display.visible=!failure.visible;
     });
     haze(ice,-3.09,1.28,.01,.52,.91);
@@ -317,6 +317,13 @@ function makeRoom(i, scene, camera) {
     torus(paper,-1.645,1.427,-.063,.404,.009);
     label('FERRY   26',-1.645,1.725,.022,.208,.047,'#b83c19','#ffeecc',null,true);
     label('MEI',-1.645,1.126,.023,.136,.047,'#ffeeca','#202c32',null,true);
+    const salt=group(-1.645,1.125,.034,()=>{
+      for(let j=0;j<18;j++)oval(j%2?paper:cream,(j%9-4)*.012,(j>8?.008:-.008)+.003*C(j),.002*S(j),.011,.009,.006)
+    })
+    anim.push((t,h,id,age,answers)=>{
+      const u=answers['11.0']>0?(id===2?ease(age/.36):1):0
+      salt.visible=u<1;salt.position.y=1.125-.065*u;salt.scale.y=1-u*.9
+    })
     tap(-1.64,1.425,-.031,'Life ring|救生圈|救生圈');
     recorder(-1.04,.185,false);tap(-1.04,1.15,.19,'Deck recording|甲板录音|甲板錄音');
     file('MANIFEST','40 PASSENGERS   /   3 CREW',-.22,.022,.134,1.015,false,.48,.596);
@@ -331,7 +338,13 @@ function makeRoom(i, scene, camera) {
     curve(ink,[[1.36,1.14,.112],[1.4,1.026,.261],[1.692,1.025,.35],[1.756,1.049,.204]],.014);
     tap(1.158,1.35,.13,'Gate control|闸门控制器|水閘控制器');
     box(ink,1.75,1.064,.127,.266,.109,.266);light(ice,1.75,1.12,.113,.209,.004,.05);shadow(1.75,.127,.53,.48);
-    label('OSAKA',1.75,1.123,.113,.189,.046,'#e2e1c7','#562416',flat,true);
+    label('HK / 26',1.75,1.123,.113,.18,.046,'#e2e1c7','#562416',flat,true)
+    const cover=group(1.75,1.125,.113,()=>label('OSAKA',0,0,0,.195,.052,'#e2e1c7','#562416',flat,true))
+    anim.push((t,h,id,age,answers)=>{
+      const u=answers['13.1']>0?(id===7?ease(age/.55):1):0
+      cover.position.x=1.75+.204*u;cover.position.y=1.125+Math.sin(u*P)*.062-.111*u
+      cover.rotation.y=u*.36
+    })
     tap(1.75,1.139,.124,'Data module|数据模块|數據模組');
     radio(2.504,-.077);tap(2.505,1.338,.125,'VHF radio|船用电台|船用無線電');
     file('CALL LOG','MARINE   /   CHANNEL 16',3.177,.074,-.1);tap(3.177,1.021,.1,'Call log|通话记录|通話紀錄');
@@ -354,16 +367,16 @@ function makeRoom(i, scene, camera) {
     label('SHIFT  03',-1.703,1.766,-.039,.22,.065,'#f1e4c9','#773b2f');tap(-1.703,1.43,.176,'Punch clock|打卡钟|打卡鐘');
     file('TIMESHEET','MIDNIGHT   /   UNSTAFFED',-1.137,.088,.13);pen(-.892,.103);tap(-1.137,1.023,.091,'Time card|考勤卡|工卡');
     instrument(-.177,-.102,.854,.618);
-    for(let j=0;j<6;j++){
-      box(0x172733,-.465+j*.117,1.389,.095,.093,.472,.035);
+    for(let j=0;j<4;j++){
+      box(0x172733,-.465+j*.192,1.389,.095,.145,.472,.035);
       for(let k=0;k<3;k++){
-        let x=-.466+j*.117,y=1.215+k*.143;
+        let x=-.466+j*.192,y=1.215+k*.143;
         knob(x,y,.114,k===1?red:steel,.023);
         if(j%3===0){
           const toggle=group(x,y,.154,()=>wire(paper,[0,0,0],[0,-.041,.054],.012));
-          anim.push((t,h,id,age,answers)=>toggle.rotation.x=answers['27.0']===1?-1.29*(id===4?ease(age/.24):1):0);
+          anim.push((t,h,id,age,answers)=>toggle.rotation.x=answers['27.0']>0?-1.29*(id===4?ease(age/.24):1):0);
         }else wire(paper,[x,y,.154],[x,y+.041,.208],.012);
-        light(j%3===0?orange:lime,x,y+.061,.119,.038,.01,.009);
+        light(j%3===0||j===2&&k===1?amber:lime,x,y+.061,.119,.038,.01,.009);
       }
     }
     tap(-.173,1.388,.148,'Switch bank|开关组|掣板');
@@ -435,7 +448,7 @@ function makeRoom(i, scene, camera) {
     label('PASSPORT COPY',2.568,1.14,.153,.267,.084,'#113f3e','#e8bc6f',flat,true);torus(gold,2.568,1.14,.006,.066,.005,2*P,flat);
     label('N.M.',2.57,1.143,.08,.107,.037,'#9d371e','#ebefd2',flat,true);
     drum(gold,2.568,1.14,.006,.041,.006);tap(2.568,1.15,.08,'Passport|护照|護照');
-    file('ENTRY LOG','TANGIER   /   04',3.132,.081,-.11);tap(3.132,1.038,.09,'Entry log|出入记录|出入紀錄');
+    file('ENTRY LOG','TANGIER   /   PM',3.132,.081,-.11);tap(3.132,1.038,.09,'Entry log|出入记录|出入紀錄');
   }
   function mic(x,y,z){
     box(ink,x,y+.037,z,.258,.074,.192);box(steel,x,y+.077,z,.246,.013,.183);
@@ -443,7 +456,7 @@ function makeRoom(i, scene, camera) {
       box(red,x,y+.085,z+.052,.067,.005,.024);
       const lamp=group(x,y+.088,z+.052,()=>light(0xff6031,0,0,0,.072,.007,.028));
       anim.push((t,h,k,age,answers)=>{
-        lamp.visible=t<10.1?t>5.5:t>17.3||answers['60.0']===1||Math.abs(((t-10.1)/3.4)%1-.39)<.113
+        lamp.visible=t<7.3?false:t>17.3||answers['60.0']>0||Math.abs(((t-7.3)%3.6)-1.805)<.605
       });
     }else light(orange,x,y+.085,z+.052,.067,.005,.024);
     curve(ink,[[x,y+.061,z-.042],[x,y+.278,z-.047],[x+.036,y+.469,z+.094],[x+.048,y+.49,z+.204]],.012);
@@ -473,12 +486,24 @@ function makeRoom(i, scene, camera) {
       const h=.047+rand()*.135;
       box(j===2&&k===1?red:paper,-1.226+j*.099,1.084+h/2,-.148+k*.096,.074,h,.067);
     }
+    for(let j=0;j<2;j++){
+      const span=group(-1.127,1.094,.044+j*.096,()=>{
+        for(let n=0;n<4;n++)box(gold,0,0,-.035+n*.023,.075,.013,.021)
+      })
+      anim.push((t,h,id,age,answers)=>{
+        span.visible=answers['61.1']>0
+        span.position.y=1.094+(id===3?1-ease((age-.08*j)/.41):0)*.075
+      })
+    }
     tap(-1.088,1.229,.026,'Market model|市场模型|街市模型');
     stand(-.281,-.126);panel('MARKET',-.281,1.479,-.086,.632,.36,'TIDEGLASS   /   CLEAR',2);
     stand(.348,-.137,.335);panel('LIVE   /   03',.348,1.426,-.102,.479,.281,'MARKET   /   WARDEN',3);
     tap(-.281,1.473,-.035,'Market feed|市场画面|街市畫面');
     box(ink,.313,1.049,.271,.396,.078,.199);
-    for(let k=0;k<3;k++)drum([lime,amber,red][k],.205+k*.106,1.098,.272,.039,.031);
+    for(let k of [0,2])drum(k?red:lime,.205+k*.106,1.098,.272,.039,.031)
+    const recuse=group(.311,1.098,.272,()=>drum(amber,0,0,0,.039,.031))
+    anim.push((t,h,id,age,answers)=>recuse.position.y=1.098-(answers['62.1']>0?.026*(id===5?ease(age/.27):1):0))
+    label('RUTH',.311,1.09,.342,.092,.022,'#182429','#e0dfad',flat,true)
     shadow(.313,.271,.779,.414);tap(.313,1.119,.273,'Voting keys|表决键|表決掣');
     const x=1.129;
     shadow(x,.011,1.04,.73);box(0x542c1f,x,1.235,-.071,.661,.429,.201);
@@ -930,7 +955,7 @@ function makeRoom(i, scene, camera) {
       nearB=ease((local-24.5)/4.9)*(1-ease((local-38.4)/4.8)),near=nearA+nearB,
       slide=.71*(ease(local/43.2)*2-1),
       portrait=Math.max(0,Math.min(1,(1.15-camera.aspect)*1.5)),move=S(t*.25),bob=S(t*.381),
-      y=p.y<1.175?.918:.426,d=(.883+portrait*.516)*(1+.062*move),
+      y=p.y<1.175?.918:.426,d=(.883+portrait*.516)*(1+.062*move)*(plant&&n===2&&!second?1+.27*portrait:1),
       tapBump=hit>=0&&hit<1.31?S(P*hit/1.31)*.077:0,
       reveal=ease((4.25-t)/4.25)+ease((t-211.4)/4.6);
     const dt=t-previous;
@@ -939,7 +964,7 @@ function makeRoom(i, scene, camera) {
     const bank=pan*ease((local-19)/8)*(1-ease((local-29)/5));
     a.set(x+slide+.536*S(t*.179)+.257*bank,1.789+.173*bob+.507*reveal,1.765+.456*portrait+.17*move+1.59*reveal);
     b.set(x+slide+.098*bank,1.397+.117*S(t*.168)+.238*reveal,-.511-.276*S(t*.322)-1.297*reveal);
-    const xOffset=.151*move+(second?-.069:.091);
+    const xOffset=plant&&n===2&&!second?.03*move:.151*move+(second?-.069:.091);
     a.x+=(p.x+xOffset-a.x)*near;
     a.y+=(p.y+d*y+.04*bob-a.y)*near;
     a.z+=(p.z+d*(y>.6?.597:.978)-a.z-tapBump)*near;
@@ -947,11 +972,11 @@ function makeRoom(i, scene, camera) {
     const frame=S(n*2.19+i*.61+(second?2.71:0)+.078*t);
     b.x+=near*d*Math.min(1.4,camera.aspect)*(.125*frame+.026*S(.26*t));
     b.y+=near*(.034*bob+.038*C(i+.153*t)-.021);
-    const read=ease((local-(second?32.9:8.5))/1.6)*(1-ease((local-(second?40.4:14.9))/2.4));
+    const read=ease((local-(second?30.6:5.7))/1.6)*(1-ease((local-(second?40.4:14.9))/2.4));
     b.y-=read*(camera.aspect>1.2?.143:.088);
     const index=2*n+Number(second),id=(i*5+n)+'.'+Number(second);
-    if(answers[id]===1&&id!==solved){solved=id;wonAt=t}
-    if(answers[id]!==1||t<wonAt){solved='';wonAt=-100}
+    if(answers[id]>0&&id!==solved){solved=id;wonAt=t}
+    if(!(answers[id]>0)||t<wonAt){solved='';wonAt=-100}
     const age=t-wonAt,glint=age<1.6?Math.sin(P*age/1.6)**2:0;
     camera.position.copy(a);camera.lookAt(b);camera.rotateZ(.009*S(.309*t));camera.updateMatrixWorld();
     finder.visible=age<1.3||!solved&&read>.5;

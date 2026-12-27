@@ -1,0 +1,17 @@
+/* Supplementary flight instruments. Scope only the glass, leave the horizon clear. */
+#work .f7scope{
+ position:absolute;bottom:max(95px,calc(env(safe-area-inset-bottom) + 86px));left:50%;
+ transform:translateX(-50%);width:min(95vw,466px,calc(200vh - 390px));height:auto;aspect-ratio:2;
+ overflow:visible;pointer-events:all;touch-action:manipulation;cursor:crosshair;
+ border-radius:12px;background:linear-gradient(135deg,#0f2536e6,#071625db);
+ box-shadow:0 10px 26px #02081050,inset 0 0 0 1px #d2f5ff5e;
+ font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,'PingFang HK',sans-serif;
+ font-weight:700;letter-spacing:0;line-height:1;text-shadow:none;
+}
+#work .f7scope [role=button]{cursor:pointer;outline:none}
+#work .f7scope [role=button]:focus-visible{filter:brightness(1.5)}
+#work .f7scope [role=button]:active{opacity:.74}
+#work .f7scope.f7miss{box-shadow:0 0 0 3px #ff7254,inset 0 0 60px #f4552730}
+@media (max-height:500px){
+ #work .f7scope{bottom:65px;width:min(58vw,418px,calc(200vh - 273px))}
+}

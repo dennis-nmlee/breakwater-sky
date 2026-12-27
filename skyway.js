@@ -8,11 +8,17 @@ function flight(id,scene,cam,renderer,finale=-1){
  if(last) id=15
  const sky=last?[2,2,3,3,1,0][finale]:[0,1,1,0,2,2,3,2,2,2,3,1,1,3,1,2][id],night=sky===0,storm=sky===1
  const fog=[0x674f83,0x819eac,0xe8b497,0x8cb9d3][sky], top=[0x11132e,0x324860,0x526d95,0x1162a4][sky]
- const pace=last?14:[48,65,0,60,52,0,62,76,0,53,70,62,0,78,65,54][id]
- const themes=last?['town','town','town','town','town']:{0:'city tower port bridge bay',1:'bay port bay bay ship',3:'bridge casino bridge tower cause',4:'factory port factory town factory',6:'rift pine falls rift falls',7:'sand solar oasis solar sand',9:'port ship port town ship',10:'cliff ship cliff bay cliff',11:'town bay town pine bay',13:'snow rift ice snow ice',14:'ice dam pine dam rift',15:'town town town bay town'}[id].split(' ')
+ const pace=last?14:[36,65,0,40,52,0,62,76,0,53,70,62,0,78,65,54][id]
+ const themes=last?['town','town','town','town','town']:{0:'city tower port bridge bay',1:'bay port bay bay ship',3:'bridge casino bridge tower cause',4:'factory port factory town factory',6:'rift pine falls rift falls',7:'sand solar oasis solar sand',9:'port ship port town ship',10:'cliff ship cliff bay cliff',11:'town bay town pine bay',13:'snow rift ice snow ice',14:'ice dam pine dam rift',15:'town town town town town'}[id].split(' ')
  const timeAt=s=>s/pace, section=s=>min(4,max(0,floor(timeAt(s)/43.2)))
  const theme=s=>themes[section(s)],districtAt=s=>theme(160*floor(s/160)+80)
- const road=k=>['city','tower','casino','bridge','cause'].includes(k)
+ // A district changes the buildings. It never changes the traffic surface.
+ const convoy=!last&&(id===0||id===3),tide=convoy?-5.4:-.02
+ const road=k=>convoy&&k!=='bay'
+ const quay=convoy?160*Math.round((id===0?172.8:188)*pace/160):Infinity
+ const stop=quay-103
+ const roadDeck=s=>road(districtAt(s))&&s<quay
+ const bridge=k=>k==='bridge'||k==='cause'
  const alpine=k=>['ice','falls','snow','pine','rift','cliff','dam'].includes(k)
  const dry=k=>['sand','oasis','solar'].includes(k)
  const width=k=>({city:13,tower:18,town:26,casino:18,bridge:17,port:30,factory:23,ship:72,bay:105,cliff:38,oasis:46,solar:25,sand:62,rift:17,ice:34,pine:30,falls:24,dam:33,snow:44,cause:14})[k]
@@ -26,13 +32,14 @@ function flight(id,scene,cam,renderer,finale=-1){
   6:[1,.98,.76],7:[.87,.84,.54],9:[.73,.87,.62],10:[.64,1.06,.8],
   11:[.74,.74,.54],13:[1,1.12,.97],14:[.94,1,.84],15:[.81,.74,.68]
  }[id]
- const x=s=>bends[0]*86*sin(s*.0058+id)+bends[1]*14*sin(s*.017-id)+bends[2]*2.9*sin(s*.034)+115*sin(s*.00296)
+ // Highway radii permit a continuous chase without snapping the van sideways.
+ const x=s=>convoy?64*sin(s*.0044+id)+10*sin(s*.009-id)+82*sin(s*.0029):bends[0]*86*sin(s*.0058+id)+bends[1]*14*sin(s*.017-id)+bends[2]*2.9*sin(s*.034)+115*sin(s*.00296)
  // Each flight has its own vertical route. Controls are spaced 10.8 seconds
  // apart and joined with monotone Hermite splines to avoid snapping on crests.
  const levels={
-  0:[6.7,5.45,9,6.4,9,18,62,13,9,35,16,6,9,6,16,47,12,8,41,22,10],
+  0:[6.15,5.45,9,6.4,9,18,46,13,9,27,16,6,9,6,16,32,7,8,41,22,10],
   1:[27,8,24,6,13,57,13,5,9,7,29,12,8,19,53,12,6,15,10,6,15],
-  3:[8,5.8,8,19,51,12,6,11,6,7,14,9,13,66,18,6,8,19,6,10,34],
+  3:[8,5.8,8,19,34,12,6,11,6,7,14,9,13,46,18,6,8,19,6,7,38],
   4:[12,9,7,16,57,28,6,9,13,28,7,8,11,9,37,53,16,6,28,10,7],
   6:[66,21,6,13,32,64,16,9,38,22,6,12,48,116,13,6,27,53,14,7,46],
   7:[8,34,53,15,9,7,18,6,12,38,17,6,35,67,21,8,6,40,29,8,23],
@@ -275,6 +282,31 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
  })
  mat({map:panel})
+ // Opaque, aggregate-textured tarmac with worn wheel paths and soft,
+ // baked pools of lamplight. Shared by software and WebGL rendering.
+ if(convoy){
+   const asphalt=surface(512,512,g=>{
+    g.fillStyle='#293044';g.fillRect(0,0,512,512)
+    for(let k=0;k<5;k++)for(let d of [-1,1]){
+     const a=256+(k-2)*97+d*20
+     const f=g.createLinearGradient(a-17,0,a+17,0)
+     f.addColorStop(0,'#121b2d00');f.addColorStop(.5,'#10172875');f.addColorStop(1,'#10172800')
+     g.fillStyle=f;g.fillRect(a-17,0,34,512)
+    }
+    for(let d of [-1,1]){
+     const a=256+d*170
+     const f=g.createRadialGradient(a,256,0,a,256,202)
+     f.addColorStop(0,id===3?'#ffa25c65':'#79e4ff54');f.addColorStop(1,'#bbcfff00')
+     g.fillStyle=f;g.fillRect(0,0,512,512)
+    }
+    for(let i=0;i<16000;i++){
+     g.fillStyle=i%2?'#04091428':'#adc4e91f'
+     g.fillRect(rand()*512,rand()*512,.66+rand()*2,1+rand()*5)
+    }
+    g.fillStyle='#151827';g.fillRect(0,50,512,1.4)
+   })
+   asphalt.wrapS=asphalt.wrapT=T.RepeatWrapping;asphalt.anisotropy=2;mat({map:asphalt})
+ }
  function ridge(B,i,d,k,f){
   let ice=id===13||k==='ice',sand=dry(k),cliff=k==='cliff', sc=sand?.42:f?1.7:1,mt=sand?9:ice?7:id===6||cliff||k==='pine'?8:6
   function node(l,h){
@@ -317,25 +349,25 @@ function flight(id,scene,cam,renderer,finale=-1){
    make(b,x0,h,z0+3,(o,t)=>o.rotation.z=i+.91*t)
   }
   function beacon(x0,z0,y){
-   lathe(B,x0,z0,[[-3,11,iron],[3,10],[5,6],[15,5,red],[20,4.5],[26,4,iron],[26.6,5],[27.2,5],[27.3,3.6,0xffdc87],[31,3.6,red],[31.5,5,red],[35,.3]],stone,12)
+   lathe(B,x0,z0,[[-6,11,iron],[3,10],[5,6],[15,5,red],[20,4.5],[26,4,iron],[26.6,5],[27.2,5],[27.3,3.6,0xffdc87],[31,3.6,red],[31.5,5,red],[35,.3]],stone,12)
    box(x0,36,z0,.25,4,.25,iron)
    for(let j=0;j<8;j++)box(x0+3.55*cos(j*PI/4),29.2,z0+3.55*sin(j*PI/4),.37,4,.37,iron)
   }
   if(k==='city'||k==='tower'){
    // Cross-braced towers and stepped observation spires.
    let U=a+d*61
-   if(i%3===0){
+   if(i%7===0){
     for(let l=0;l<3;l++)box(U+10*d*l,52+18*l,Z-6*l,17,104+36*l,29,0xffffff,night?1:4)
     for(let l=0;l<5;l++){
      beam([U-8*d,l*26,Z+15],[U+8*d,(l+1)*26,Z+15],.87,cyan)
      beam([U+8*d,l*26,Z+15],[U-8*d,(l+1)*26,Z+15],.68,white)
     }
     for(let q=0;q<2;q++)box(U+19*d,191,Z-17+9*q,.57,32,1,white)
-   }else{
+   }else if(i%9===3){
     lathe(B,U,Z,[[0,13],[81,9],[82,16,night?cyan:amber],[84,16],[91,12],[99,5]],white,12,night?2:3)
     lathe(B,U,Z,[[98,4],[117,2,red],[119,2],[144,.4]],white,8)
    }
-   if(k==='city'&&i%4===0){
+   if(k==='city'&&i===7){
     const b=batch()
     for(let l of [-1,1]){
      b.box(4*l,0,0,7,3.25,2.6,0x317e73)
@@ -352,7 +384,7 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
   if(k==='casino'){
    const U=a+d*45
-   if(i%7===1){
+   if(i===15){
     for(let v of [-1,1])beam([U+v*19,0,Z],[U,48,Z],2,stone)
     const b=batch()
     for(let z of [-3,3])ring(b,0,0,z,36,1.3,0xffb269,32)
@@ -362,7 +394,7 @@ function flight(id,scene,cam,renderer,finale=-1){
      b.box(u,v,0,3.5,3.5,7,0xff4683);b.box(u,v,0,3.68,2.52,7.05,navy)
     }
     make(b,U,48,Z,(o,t)=>o.rotation.z=.078*t)
-   }else{
+   }else if(i===12||i===19){
     lathe(B,U,Z,[[0,16],[35,10],[57,14],[82,25],[86,23],[96,15]],white,14,2)
     for(let j=0;j<12;j++){
      const p=(r,y)=>[U+r*cos(j*PI/6),y,Z+r*sin(j*PI/6)]
@@ -370,19 +402,19 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }
   }
-  if((k==='bay'||k==='bridge'||k==='cause')&&id<4&&i%5===2){
-   let U=a+d*64
+  if((k==='bay'||k==='bridge'||k==='cause')&&id<4&&[3,31,42].includes(i)){
+   let U=a+d*82
    if(i%3===1)beacon(U,Z)
    else{
     // Island convention centre with overlapping shell roofs.
-    box(U,2,Z,61,6,40,iron);box(U,8,Z,56,7,35,0xffffff,night?1:4)
+    box(U,-.63,Z,61,11.74,40,iron);box(U,8,Z,56,7,35,0xffffff,night?1:4)
     for(let q=-1;q<2;q++)for(let j=0;j<7;j++){
      let pt=(u,v)=>[U+q*13+u*20-10,12+sin(u*PI)*(v?19:6),Z+(v?22:-22)]
      quad(pt(j/7,0),pt((j+1)/7,0),pt((j+1)/7,1),pt(j/7,1),white,.8+.25*sin(j*.55))
     }
    }
   }
-  if((k==='factory'||k==='port')&&i%3!==1){
+  if((k==='factory'||k==='port')&&i%9===1){
    const U=a+d*(r+26)
    if(k==='factory'){
     lathe(B,U,Z,[[-3,18],[10,16],[36,9],[49,10],[63,13,red],[66,13,white],[66,11,navy],[59,10]],stone,14)
@@ -404,7 +436,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    for(let j=-5;j<=5;j++)b.box(j,0,2.45,.16,3.8,.13,0x51acaf)
    make(b,a,25,Z,(o,t)=>{o.position.x=a+d*(22+6.8*sin(t*.76));o.rotation.z=.065*sin(2*t)})
   }
-  if(id===6&&i%3!==0){
+  if(id===6&&[4,14,47,67].includes(i)){
    let U=a+d*max(15,r-5)
    box(U,2,Z,12,6,17,iron)
    if(i%3===1){
@@ -425,7 +457,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    }
   }
   if(dry(k)){
-   if(i%3!==0)turbine(a+d*58,49,Z)
+   if(i%7!==0){if(i%8===3)turbine(a+d*58,49,Z)}
    else{
     let U=a+d*31
     box(U,10,Z,15,21,14,0xb87242)
@@ -433,17 +465,17 @@ function flight(id,scene,cam,renderer,finale=-1){
     lathe(B,U,Z,[[21,6],[23,6],[25,4],[27,1],[29,.25]],0x438d91,12)
     for(let l=-2;l<=2;l++)box(U+l*2,14,Z+7.1,.7,4,.2,iron)
    }
-   if(k==='solar'){
+   if(k==='solar'&&[29,76].includes(i)){
     let b=batch()
     for(let l=0;l<5;l++){
-     let u=9+l*4
+     let u=13+l*4;box(a+d*u,2.99,Z,.47,6,.47,white)
      b.box(u*d,0,0,3.85,.19,12,0x5384b3)
      b.box(u*d,.12,0,.12,.1,12,white)
     }
     make(b,a,6,Z,(o,t)=>{o.rotation.x=.67*sin(t*.7+i)})
    }
   }
-  if(k==='cliff'&&i%4===0){
+  if(k==='cliff'&&[4,41,81].includes(i)){
    if(i%3===1)beacon(a+54,Z)
    else{
     let U=a+65
@@ -454,7 +486,62 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }
   }
-  if((k==='ship'||k==='bay')&&id>=9&&i%5===0){
+  // Gibraltar, Tangier and Lake Geneva have different working waterfronts.
+  if(id===10&&k==='cliff'&&[2,7,15,40,51,79,84].includes(i)){
+   const U=a+(i%3?30:51)
+   lathe(B,U,Z,[[-2,13],[2,10],[5,6],[9+i%5,3],[10+i%5,.05]],stone,8,8)
+   if(i===7||i===84){
+    box(U,13,Z,.56,10,.56,navy)
+    box(U,18,Z,2,1.72,2,red)
+   }
+  }
+  if((k==='bay'||k==='ship'||k==='cliff')&&id>=9&&[9,10,11,15].includes(id)&&i%4!==0){
+   const dir=k==='cliff'?1:d
+   const marina=id===11||id===15
+   const U=a+dir*(24+11*noise(i))
+   const col=pick([0xca4d2f,0x27687d,0xe7b549,0x459eac],i)
+   if((i%4===1||marina&&i%5===2)&&i%7<=2){
+    const platform=batch()
+    for(let j of [-1,1]){
+     platform.box(j*3,1,0,2.7,2.7,19,col)
+     platform.beam([j*3,1,-9],[j*3,3,-11],1.78,white)
+     platform.box(j*3,1,7,1.42,1.56,6,navy)
+     platform.box(j*2.8,4,0,.45,4,7,white)
+    }
+    platform.box(0,2.87,0,9,1.5,15,white)
+    platform.box(0,4.15,0,6.8,2.37,9,navy)
+    platform.box(0,5.5,0,7.5,.56,10,col)
+    make(platform,U,.07,Z,(o,t)=>{o.position.y=.14*sin(t*1.6+i);o.rotation.y=.38*dir;o.rotation.z=.044*cos(t*2.1)},370)
+   }else if((i%4===1||marina&&i%5===2)&&!(id===11&&i===24)){
+    // Sloop with a tapered bow and two taut panels.
+    const hull=batch(),{beam,quad,box}=hull
+    for(let u of [-1,1]){
+     quad([0,-.52,-10],[u*2.5,-.5,7],[u*2.72,1.34,7],[0,1.82,-10],col)
+     quad([0,1.82,-10],[u*2.72,1.34,7],[0,1.3,7],[0,1.3,0],white)
+    }
+    box(0,.5,6.88,5.25,1.85,.35,ink)
+    box(0,1.74,2.66,3,.95,5,white);box(0,2.05,2.66,3.08,.43,5.1,ink)
+    beam([0,1,0],[0,21,0],.26,iron)
+    beam([0,3,0],[dir*6,3,6],.18,iron)
+    quad([0,3,0],[dir*6,3,6],[0,20,0],[0,20,0],i%3?0xfff4dc:col)
+    quad([0,2,-9],[dir*2,3,-.8],[0,16,0],[0,16,0],i%3?col:white)
+    make(hull,U,.14,Z,(o,t)=>{o.rotation.z=.091*sin(2*t+i);o.position.y=.16*sin(t*2.3+i);o.rotation.y=dir*.36},360)
+   }else if(i%5===2&&id!==11){
+    const U=a+dir*32
+    box(U,1,Z,9,3.88,27,navy)
+    box(U,2.25,Z,9.3,.44,27.2,col)
+    box(U,5,Z,8,6,13,white);box(U,6,Z,8.2,2.55,13.2,ink)
+    box(U,9,Z,4.7,3.2,5.54,col)
+    for(let n=0;n<6;n++)box(U-dir*4.5,1.5,Z+4*n-10,1,2,1.6,steel)
+   }else if(marina&&i%3===0){
+    // Small boat club reached by a continuous jetty to the wooded shore.
+    for(let l of [-1,1])box(U+dir*48,1,Z+l*10,96,2.4,2,0x997a55)
+    box(U,1,Z,14,3,28,iron)
+    box(U,5,Z,10,7,22,0xf8eacb);box(U,6,Z,10.2,2.7,22.2,ink)
+    for(let r of [-1,1])quad([U+6*r,8,Z-12],[U+6*r,8,Z+12],[U,12,Z+12],[U,12,Z-12],0xb85932)
+   }
+  }
+  if((k==='ship'||k==='bay')&&id>=9&&i%19===5){
    let U=a-d*42
    if(id===11||id===15){
     lathe(B,U,Z,[[-1,6],[1,6],[1.2,1],[36,1.7],[61,4],[73,.3]],ice,8)
@@ -464,7 +551,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }else turbine(U,53,Z)
   }
-  if(k==='town'&&id>=11&&i%5===2){
+  if(k==='town'&&id>=11&&[2,12,36,71].includes(i)){
    let U=a+d*36
    if(i%3===0){
     box(U,19,Z,12,39,12,stone)
@@ -482,7 +569,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }
   }
-  if(k==='snow'&&i%3===2){
+  if(k==='snow'&&[8,71].includes(i)){
    // Survey station anchored to a snow shelf, with an anemometer mast.
    let U=a+d*26
    lathe(B,U,Z,[[-2,16],[6,11],[7,10],[7,.01]],ice,10)
@@ -496,7 +583,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    }
    make(b,U,24.5,Z,(o,t)=>o.rotation.y=t*4,215)
   }
-  if(k==='ice'&&id===13&&section(s)===4){
+  if(k==='ice'&&id===13&&[89,94].includes(i)){
    // The uphill face shears away in slabs as the pilot approaches.
    let U=a+d*41
    for(let j=0;j<3;j++){
@@ -512,7 +599,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     },265)
    }
   }
-  if(k==='dam'||k==='falls'){
+  if(k==='dam'&&i===22||k==='falls'&&[38,77].includes(i)){
    // A recirculating sheet of spray drifts away from the impact basin.
    let b=batch(),U=a+d*(k==='dam'?14:24)
    for(let j=0;j<22;j++){
@@ -523,7 +610,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     o.position.x=U+sin(t*3.2);o.scale.y=1+.49*sin(t*5+i);o.rotation.y=.3*sin(t*4)
    },170)
   }
-  if(k==='town'&&id===15&&i%2===0){
+  if(k==='town'&&id===15&&[4,60].includes(i)){
    // Rotating warning beacons mark the near quay.
    const U=a-d*21
    box(U,3,Z,.26,6,.26,iron)
@@ -533,7 +620,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    for(let q of [-1,1])b.box(q*1.31,.31,0,.44,.36,.44,red)
    make(b,U,6.43,Z,(o,t)=>{o.rotation.y=t*1.94;o.position.y=6.43+.14*sin(t*4.2)},235)
   }
-  if(id===13&&i%4===0){
+  if(id===13&&[2,68].includes(i)){
    let H=alt(s)+45
    for(let v of [-1,1]){
     const line=x=>H+8*(x/36)**2
@@ -546,7 +633,21 @@ function flight(id,scene,cam,renderer,finale=-1){
    for(let v of [-1,1])b.beam([v*1.8,-1,0],[0,4,0],.25,iron)
    make(b,a,H-4,Z,(o,t)=>{let v=31*sin(t*.24);o.position.x=a+v;o.position.y=H-4+8*(v/36)**2;o.rotation.z=.1*sin(t*2)})
   }
-  if(k==='dam'){
+  if(k==='dam'&&[19,27,56,63].includes(i)){
+   // Pump houses on alternating sides of the reservoir, with intake pipes.
+   const U=a+d*32
+   box(U,2,Z,26,6,42,iron)
+   box(U,12,Z,20,15,32,white)
+   box(U,15,Z,20.5,5,32.5,ink)
+   box(U,20,Z,21,1.55,33,red)
+   for(let h=-1;h<=1;h++){
+    let z=Z+9*h
+    beam([U-d*19,-1,z],[U-d*16,5,z],2.25,0x72898e)
+    beam([U-d*16,5,z],[U-d*8,7,z],2.25,0x8fa5ab)
+    box(U-d*16,5,z,2.5,2.4,2.4,amber)
+   }
+  }
+  if(k==='dam'&&i===22){
    const U=a+d*22
    for(let j=0;j<7;j++){
     let p=(n,q)=>[U-d*(10*(n/7)**2),43*(1-(n/7)**1.5),Z+q*(6+n*.32)]
@@ -557,6 +658,320 @@ function flight(id,scene,cam,renderer,finale=-1){
    box(U,60,Z,.22,12,.22,steel);box(U,66,Z,.65,.6,.65,red)
   }
  }
+ // The whole main span is authored once. Each streaming sector builds
+ // just its part of the cables at the same station as the deck below.
+ function spanDetails(B,s){
+  const {beam,box}=B
+  const center=id===0?5250:s<2000?810:4170
+  const offset=s-center
+  if(abs(offset)>300)return
+  for(let d of [-1,1]){
+   const P=(dz,height,w=12.95)=>[x(s+dz)+w*d,height,-s-dz]
+   const tie=()=>beam(P(0,-.63,10.5),P(0,-.63,13.6),.84,ironTint)
+   if(id===0){
+    const h=t=>abs(t)<160?9+55*(t/160)**2:64-64*(abs(t)-160)/140
+    if(offset<300)beam(P(0,h(offset)),P(10,h(offset+10)),.54,white)
+    if(abs(offset)===160){
+     box(...P(0,31),3.34,74,5.4,white)
+     beam(P(0,2,11.7),P(0,61,11.7),.31,cyan)
+     beam(P(0,55),P(0,61,0),1.27,ironTint)
+     box(...P(0,68.4),1,.78,2,red)
+     if(d===1)box(...P(0,55,0),26,1.91,4.4,white)
+    }else if(abs(offset)%20===0||abs(offset)===300){
+     tie()
+     beam(P(0,-.72),P(0,h(offset)),.14,steel)
+     box(...P(0,h(offset)),.43,.35,.52,amber)
+    }
+   }else if(center===810){
+    if(abs(offset)>160)continue
+    const h=t=>49*(1-(t/160)**2)
+    if(offset<160){
+     beam(P(0,h(offset)),P(10,h(offset+10)),1.8,0xce473d)
+     beam(P(0,h(offset)+.96),P(10,h(offset+10)+.96),.17,amber)
+    }
+    if(abs(offset)%20===0){
+     tie()
+     if(abs(offset)<160)beam(P(0,-.6),P(0,h(offset)),.31,0xeec8a2)
+     else box(...P(0,-2.6),4.4,7,6,steel)
+    }
+    if(abs(offset)===60&&d===1)box(...P(0,h(offset),0),26,1.48,2,0xce473d)
+   }else{
+    if(!offset){
+      beam(P(0,-6,14),P(0,90,7),3.3,0xffbe75)
+      beam(P(0,15,13.5),P(0,90,8.45),.32,0xff7731)
+      beam(P(0,72,8),P(0,72,0),2.4,white)
+      box(...P(0,90.4,7),1.7,.92,1.7,red)
+    }
+    if(offset&&abs(offset)%30===0&&abs(offset)<240){
+     tie()
+     // Cantilever stays broken along the deck spline to retain clearance.
+     for(let dz=0;dz<10;dz++){
+      const p=i=>P(-offset*i/10,-.6+i*(6.1+abs(offset)*.012),12.95-i*.5)
+      beam(p(dz),p(dz+1),.24,white)
+     }
+    }
+   }
+  }
+ }
+ // The final pier and the air-freight apron are real, walled platforms.
+ // The rear service bay is at the convoy's world-space stopping point.
+ function landing(B,s,j){
+  const {box,beam,quad}=B,X=x(s),N=x(s+10)
+  const freight=id===3,W=freight?137:45
+  if(s>=quay&&freight)
+    quad([X-W,.01,-s],[X+W,.01,-s],[N+W,.01,-s-10],[N-W,.01,-s-10],steel)
+  for(let d of [-1,1]){
+   const U=X+d*W,V=N+d*W
+   quad([X+d*11.2,-.035,-s],[U,-.035,-s],[V,-.035,-s-10],[N+d*11.2,-.035,-s-10],s>=quay-160?ironTint:steel)
+   quad([U,-7,-s],[U,0,-s],[V,0,-s-10],[V,-7,-s-10],ironTint)
+   beam([U,.14,-s],[V,.14,-s-10],.44,white)
+   if(s===quay-320||s===quay-10){
+    const z=s===quay-10?quay:s,A=x(z)
+    quad([A,-7,-z],[A,0,-z],[A+d*W,0,-z],[A+d*W,-7,-z],ironTint)
+   }
+   if(s<quay&&j%3===1){
+    box(X+d*14,1,-s,.4,2,.4,white)
+    box(X+d*14,2.1,-s,.5,.2,.5,freight?cyan:amber)
+   }
+   if(s===quay-110){
+    const A=X+29*d
+    if(d<0){
+     if(!freight){
+      // Open quay canopy, lit treatment bays and equipment cases.
+      for(let h of [-1,1])for(let u of [-1,1])
+       box(A+h*11,3,-s+u*17,.51,6,.51,white)
+      box(A,6.1,-s,24,.52,36,0x2b7d90)
+      box(A,5.87,-s+18,24,.4,.7,cyan)
+      for(let u of [-1,0,1]){
+       box(A,1.05,-s+u*8,9.8,2.1,4.6,white)
+       box(A,1.25,-s+u*8,10,.49,4.8,red)
+       for(let h of [-1,1])box(A+7,4,-s+u*8+h*1.5,.6,.18,1.75,0xffe694)
+       box(A+7,5,-s+u*8,.12,2,.12,ironTint)
+       box(A+7,4,-s+u*8,.12,.12,4,steel)
+      }
+     }else{
+      for(let m=0;m<4;m++)for(let n=0;n<=m;n++)for(let h=0;h<3;h++){
+        const T=A-m*6.2,L=-s+h*13-13,H=n*3.5+1.68
+        box(T,H,L,6,3.4,12,pick([0xbb3631,0xb98038,0x527d81],m+h+n))
+        for(let q=-2;q<=2;q++)box(T+q,H,L+6,.18,3.37,.24,ironTint)
+        box(T,H+1.67,L,6,.08,12,white)
+      }
+     }
+     continue
+    }
+    box(A,4,-s,22,8,49,freight?steel:0xe3e9f1)
+    box(A,7,-s,22.35,.63,49.6,freight?amber:0x297487)
+    box(A,8.35,-s,23,.74,50,navy)
+    box(A-d*11,3,-s,.45,5,41,navy)
+    for(let n=-2;n<=2;n++)box(A-d*11.4,3,-s+n*9,.44,5,.5,white)
+    if(!freight){
+     box(A,9,-s+23,7,7,2,navy)
+     box(A,9,-s+24.2,5,1.33,.77,0xff4335)
+     box(A,9,-s+24.2,1.33,5,.77,0xff4335)
+    }else{
+     box(A,13,-s,21,10,48,steel)
+     box(A,15,-s,21.5,1.8,49,amber)
+     box(A,18,-s,23,.7,50,ironTint)
+     for(let n=0;n<3;n++)box(A+d*17,3,-s+n*13,5,6,12,pick([0x237f88,0xe77825,0x854334],n))
+    }
+   }
+   if(s===quay-80){
+    // Raised stop line, wheel guides and lamp gantries.
+    const bay=x(stop)
+    for(let i=1;i<12;i++){
+      box(bay+d*3.36,.04,-stop+i-.25,.42,.045,.48,i%2?navy:amber)
+    }
+    box(bay+d*3.36,.11,-stop-2,.43,.22,3.48,white)
+    box(bay,.027,-stop-4,6.49,.048,.65,white)
+    box(bay+d*9,4.9,-stop-3,.26,9.8,.26,white)
+    box(bay+d*9,9.9,-stop-3,2,.94,.61,steel)
+    box(bay+d*9,9.9,-stop-2.65,1.72,.72,.1,0xffefb8)
+    for(let q=freight?4:0;q<6;q++){
+     box(X+d*(1+q*2),.62,-s,1.88,1.27,.89,q%2?white:amber)
+     box(X+d*(1+q*2),1.39,-s,.42,.22,.42,red)
+    }
+    if(freight&&d===1){
+     const A=X+57
+     box(A,23,-s,8,46,8,ironTint)
+     box(A,46,-s,15,8,14,white);box(A,47,-s,15.5,4,14.5,navy)
+     box(A,52,-s,.56,9,.56,steel);box(A,57,-s,.81,.81,.81,red)
+    }
+   }
+   if(freight&&s>=quay-230&&s<quay-20){
+    box(X+46*d,.08,-s,.36,.24,.76,cyan)
+    box(X+69*d,.08,-s,.36,.24,.76,amber)
+   }
+  }
+  if(!freight&&s===quay-10){
+   box(N,.28,-quay,90,.6,.75,white)
+   for(let m=-4;m<=4;m++){
+    box(N+10*m,-2,-quay,1.55,8,1.55,navy)
+    box(N+10*m,2,-quay,1.62,.34,1.62,amber)
+   }
+  }
+ }
+ // Air cargo turnaround. The pilot rolls through the open rear ramp.
+ if(id===3&&!last){
+  const a=batch(),skin=0xb1bccc,amberLamp=0xffcc79
+  const {quad,box,beam}=a
+  const L=41
+  for(const d of [-1,1]){
+   quad([d*4.6,9,-18],[d*4.6,9,-28],[d*33,10,-19],[d*33,10,-16],skin)
+   beam([d*4.6,9,-18],[d*33,10,-16],.46,white)
+   quad([0,11,-1],[0,11,-8],[d*14,12,-4],[d*14,12,-2],skin)
+   quad([d*2,10,-9],[d*2,10,-4],[d*2,19,2],[d*2,19,-.6],0xce4823)
+   box(d*2.1,16,-1.1,.33,1,3,white)
+   box(d*33,10,-16,.6,.51,.45,d<0?red:cyan)
+   for(let m of [12,22]){
+    const X=d*m
+    box(X,8.85,-22,.75,2.4,4,ironTint)
+    for(let i=0;i<18;i++){
+     const at=(i,z)=>[X+1.8*sin(i*PI/9),6.6+1.8*cos(i*PI/9),z]
+     quad(at(i,-18),at(i+1,-18),at(i+1,-25),at(i,-25),0xb03228,.72+.24*cos(i*PI/9))
+     quad(at(i,-18),at(i+1,-18),[X,6.6,-18],[X,6.6,-18],navy)
+    }
+   }
+   for(let j of [0,1,2,3]){
+    box(d*4.1,1.45,-17-2*j,1.2,2.9,1.76,navy)
+    box(d*4.1,2.8,-17-2*j,1.4,1.2,1.7,ironTint)
+   }
+   for(let j=0;j<10;j++){
+    const z=-3.9*j
+    box(d*4.58,5.45,z-1.95,.29,6.7,4,steel)
+    box(d*4.27,5.65,z,.39,6.5,.16,white)
+    beam([d*4.6,8.75,z],[d*2.7,10.62,z],.41,skin)
+    quad([d*4.62,8.75,z],[d*2.7,10.62,z],[d*2.7,10.62,z-4],[d*4.62,8.75,z-4],white)
+    box(d*2.71,9.87,z-1.9,.43,.18,3.52,0xfff2bc)
+    box(d*4.27,5.6,z-1.95,.5,.42,3.9,red)
+    // Fuselage ribs, tie-down webbing and emergency lights.
+    for(let t=0;t<3;t++){
+     box(d*4.38,4.1+1.53*t,z-1.85,.21,.056,3.38,ironTint)
+     box(d*4.06,8.67,z-1.94,.18,.11,3.97,t===1?0xb76b28:navy)
+    }
+    for(let k of [-1,1])beam([d*4.35,5.4+k*2.6,z-.12],[d*4.35,5.4-k*2.6,z-3.81],.098,ironTint)
+    box(d*4.14,7.35,z,.22,.32,.072,amberLamp)
+    if(j>0&&j%3===1){
+     box(d*3,3.51,z,2,2.66,3.61,0x965e34)
+     box(d*3,2.54,z,2.06,.12,3.65,navy)
+     box(d*3,4.61,z,2.06,.12,3.65,navy)
+     box(d*3,3.64,z+1.824,.99,.72,.03,white)
+     for(let k=0;k<16;k++)box(d*3-.39+.05*k,3.61,z+1.85,k%3===0?.05:.017,.31,.025,navy)
+     for(let k of [-1,1])box(d*3+k*.74,3.51,z, .12,2.73,3.77,0xb83a23)
+     for(let k of [-1,1])box(d*3,3.51,z+k,2.1,2.71,.23,amberLamp)
+    }
+   }
+   beam([d*4.3,2.19,0],[d*4.3,.25,12],.24,amber)
+   for(let j=-28;j<12;j+=2){
+    box(d*1.32,2.23-(j>0?j/6:0),j,.24,.046,1.1,amber)
+    if(j>0)box(d*4.25,2.37-j/6,j,.35,.11,.14,cyan)
+   }
+  }
+  box(0,10.67,-19.5,5.45,.42,39,skin)
+  box(0,2,-19.5,9.2,.39,39,ironTint)
+  box(0,6.33,-39,9,8.65,.55,steel)
+  box(0,6.33,-38.68,3.85,7.2,.21,navy)
+  box(0,6.33,-38.55,.124,7.2,.23,white)
+  box(0,8.01,-38.42,2.7,.69,.12,cyan)
+  for(let d of [-1,1]){
+   box(2.96*d,5.2,-38.6,1.35,2.57,.48,ironTint)
+   for(let j=0;j<6;j++){
+    box(2.96*d,5.3+j*.13,-38.33,.92,.06,.07,navy)
+    box(2.96*d,4.51+j*.13,-38.33,.33,.056,.08,j%2?cyan:amber)
+   }
+   for(let j=0;j<10;j++)box(.42*d,2.23,-j*3.9,.07,.04,3.83,steel)
+  }
+  quad([-4.35,2.2,0],[4.35,2.2,0],[4.35,.19,12],[-4.35,.19,12],ironTint)
+  for(let j=1;j<=13;j++)beam([-4.28,2.24-j*.15,j*.9],[4.28,2.24-j*.15,j*.9],.082,white)
+  const aircraft=a.done()
+  aircraft.position.set(x(stop),0,-stop-L)
+ }
+ // In shallow water navigation is marked by paired cans and cones.
+ // Equipment is measured from the shipping line, including over bends.
+ function shipping(B,S,k){
+   if(!(k==='bay'||k==='ship')||id>1)return
+   const {box,beam,quad}=B
+   const station=(s,d,off,h,z=0)=>[x(s-z)+d*off,tide+h,-s+z]
+   for(let q=0;q<2;q++){
+    let s=S+38+q*86,d=(q?1:-1),U=x(s)+d*(id===0?15:24),col=d<0?0xff4825:0x3beebf
+    if(id===1&&s>1600&&s<2390)continue
+    const p=(dx,h,dz)=>[U+dx,tide+h,-s+dz]
+    box(...p(0,.43,0),2.9,1.44,2.9,col)
+    box(...p(0,.89,0),3,.27,3,white)
+    for(let n of [-1,1])beam(p(n,1,0),p(n*.24,4,0),.29,col)
+    box(...p(0,4,0),1.22,.54,1.22,white)
+    box(...p(0,4.65,0),.87,.81,.87,col)
+   }
+   // Moorings are authored in metres so the berth remains fixed even if
+   // the aircraft has stopped to watch the ambulance handoff.
+   const berths=id===0?
+    [[6300,1,1],[6370,-1,5],[6480,1,2],[6610,-1,0],[6740,1,3],[6890,-1,6],[6970,1,4],[7110,-1,7],[7200,1,5],[7300,-1,1],[7450,1,6]]:
+    [[180,1,7],[480,-1,4],[630,1,6],[775,-1,2],[920,1,1],[1270,-1,3],[1630,1,0],[2040,-1,7],[2630,1,2],
+     [5850,-1,6],[6580,1,0],[7120,-1,1],[7670,1,3],[7850,-1,5],[7980,1,4],[8220,-1,6],[8590,1,2],
+     [8970,-1,7],[9580,1,5],[10200,-1,1],[10890,1,3],[11470,-1,6],[11910,1,4],[12500,-1,0],[13040,1,5],[13260,-1,2],[13400,1,7],[13730,-1,3]]
+   for(let [s,d,role] of berths){
+    if(s<S||s>=S+160)continue
+    let off=id===0?31:43
+    if(id===0&&s===6740)off=29
+    const p=(a,h,z=0)=>station(s,d,off+a,h,z)
+    const ink=night?0x213451:0x293e52
+    if(role===0||role===4){
+     // Battened red sails above a high stern and a deep keel.
+     const col=role===4?0xe04524:0xdca047
+     box(...p(0,.9),7.5,3.6,25,ink)
+     box(...p(0,2),7.65,.53,25.3,amber)
+     for(let j of [-1,1]){
+       let H=j<0?23:30
+       beam(p(0,2,j*6),p(0,H,j*6),.27,ink)
+       let P=(q,n)=>p(q*6-2+sin(n*.61),5+(H-6)*n/6,j*6+q*3)
+       for(let n=0;n<6;n++){
+         quad(P(0,n),P(1,n),P(1,n+1),P(0,n+1),col,.65+n*.08)
+         beam(P(0,n),P(1,n),.18,ink)
+       }
+       box(...p(0,H,j*6),.54,.54,.54,amber)
+     }
+    }else if(role===1){
+     const [X,,Z]=p(0,0)
+     lathe(B,X,Z,[[tide-2,8],[tide+3,8],[tide+7,5],[tide+12,4,red],[tide+16,4],[tide+19,5,steel],[tide+19.5,6],[tide+20,4,amber],[tide+24,4,amber],[tide+24.5,5,ironTint],[tide+27,.12,red]],white,12)
+    }else{
+      const col=[steel,red,0xe66927,0x377887,white,0x469d9f,0x376ca2,0xc53d23][role]
+      box(...p(0,.55),16,4.9,42,ink)
+      box(...p(0,2.8),16.5,1.3,42.3,col)
+      for(let j=-2;j<=2;j++)box(...p(-8,3.9,9*j),1.26,1.9,1.26,amber)
+      if(role===2){
+       const [X,,Z]=p(0,0)
+       crane(B,X,Z,d,34)
+       for(let u of [-1,1])box(...p(1,5.6,15*u),11,4.6,7,0x36758e)
+      }else if(role===3){
+       for(let u of [-1,1]){
+        const [X,,Z]=p(0,0,10*u)
+        lathe(B,X,Z,[[tide+3,6],[tide+16,6],[tide+17,6,red],[tide+19,6,red],[tide+21,6],[tide+23,1]],white,10)
+        for(let j of [-1,1])beam(p(6*j,3,10*u),p(6*j,20,10*u),.44,steel)
+       }
+      }else if(role===5){
+       for(let j=0;j<3;j++)for(let u=-1;u<=1;u++){
+        box(...p(0,5+j*3,12*u),14,2.92,11.6,pick([0xb65331,0x478797,0xab8b45],j+u))
+        for(let n=-3;n<=3;n++)box(...p(n*2,5+j*3,12*u+5.82),.21,2.9,.24,steel)
+       }
+      }else if(role===6){
+       for(let l=0;l<3;l++){
+        box(...p(0,5+l*3,l*3),14,3,34-l*6,white)
+        box(...p(0,5.3+l*3,l*3),14.36,1.72,34.5-l*6,ink)
+        for(let j=-4;j<=4;j++)box(...p(j*1.42,5.3+l*3,17.4),1.07,1.11,.26,j%4===0?cyan:amber)
+       }
+       box(...p(0,15,7),6,6,6,red);box(...p(0,18,7),6.3,1,6.3,ink)
+      }else{
+       for(let u of [-1,1]){
+        beam(p(4,3,12*u),p(4,24,12*u),1.5,col)
+        beam(p(4,24,12*u),p(-5,13,12*u),1.2,col)
+        box(...p(-3,13,12*u),20,1.12,2,white)
+        box(...p(-12,13,12*u),2,.5,2.23,amber)
+       }
+       box(...p(4,24),3,3,26,col)
+       box(...p(2,8),9,9,13,white);box(...p(2,10),10,2,14,ink)
+      }
+    }
+   }
+ }
  function segment(i){
   if(bypass){
    const empty=new T.Group()
@@ -565,30 +980,74 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
   seed=(i*4439+id*971+66734)>>>0
   let B=batch(),detail=batch(),moving=[],{box,beam,quad}=B,S=i*160,k=theme(S+80),w=width(k)
-  const wet=road(k),harbor=['port','ship','factory'].includes(k),sand=dry(k),hill=alpine(k)
+  const wet=road(k)&&S<quay,harbor=['port','ship','factory'].includes(k),sand=dry(k),hill=alpine(k)
+  const apron=convoy&&S>=quay-320&&(id===3||S<quay),span=bridge(k)&&!apron
   function strip(s,r,l,y,c,L=10){quad([x(s)+l,y,-s],[x(s)+r,y,-s],[x(s+L)+r,y,-s-L],[x(s+L)+l,y,-s-L],c)}
+  function wall(s,d,r,lo,hi,c){
+    const a=x(s)+r*d,b=x(s+10)+r*d
+    quad([a,lo,-s],[a,hi,-s],[b,hi,-s-10],[b,lo,-s-10],c)
+  }
+  function breast(s,a,b,c){
+    const X=x(s)
+    quad([X+a,-6,-s],[X+b,-6,-s],[X+b,.15,-s],[X+a,.15,-s],c)
+  }
   for(let j=0;j<16;j++){
-   let s=S+j*10,X=x(s)
-   if(wet){
-    for(let d of [-1,1]){
-     if(k==='bridge'||k==='cause'){
-      box(X+d*10.3,-1.07,-s,.48,2.16,.6,steel)
-      beam([X+10.4*d,-.32,-s],[x(s+10)+10.4*d,-.32,-s-10],.6,steel)
-     }
-     strip(s,9.8*d,9.45*d,.06,amber);strip(s,4.75*d,4.59*d,.07,white,5)
-     beam([X+10.3*d,.5,-s],[x(s+10)+10.3*d,.5,-s-10],.65,steel)
-     beam([X+10.3*d,.96,-s],[x(s+10)+10.3*d,.96,-s-10],.11,j%2?lamp:red)
-     if(j%4===0){
-      box(X+10.6*d,4,-s,.2,8,.2,steel);beam([X+10.6*d,8,-s],[X+8*d,9,-s],.2,steel);box(X+8*d,8.95,-s,1,.21,.5,lamp)
-     }
-    }strip(s,.09,-.09,.1,white)
+   let s=S+j*10,X=x(s),N=x(s+10)
+   if(sand&&k!=='oasis'){
+     for(let d of [-1,1])quad([X,0,-s],[X+500*d,0,-s],[N+500*d,0,-s-10],[N,0,-s-10],0xffffff,1,9,4,.08,0,j*.08)
    }
+   if(wet){
+    const R=11.5
+    quad([X-R,0,-s],[X+R,0,-s],[N+R,0,-s-10],[N-R,0,-s-10],0xffffff,1,12,1,.25,0,j*.25+.5)
+    if(span){
+     strip(s,R,-R,-1.36,navy)
+     if(j%5===2){
+      box(X,-1.9,-s,24,1.4,2.6,ironTint)
+      for(let d of [-1,1]){
+       box(X+6*d,-4.4,-s,2.2,5.5,2.4,steel)
+       beam([X+6*d,-4.3,-s],[X+10*d,-1.9,-s],.96,ironTint)
+      }
+     }
+     spanDetails(B,s)
+    }
+    for(let d of [-1,1]){
+     if(span)wall(s,d,R,-1.36,0,steel)
+     if(s>=quay-160){
+      if(j===7||j===8)strip(s,d*5.9,d*5.55,.018,amber)
+      if(!j)strip(s,9.9,-9.9,.02,white,.52)
+      continue
+     }
+     strip(s,d*9.43,d*9.21,.019,amber)
+     strip(s,d*6.15,d*5.98,.016,white,4.7)
+     strip(s,d*2.16,d*2,.016,white,4.7)
+     wall(s,d,10.22,0,.66,steel)
+     strip(s,10.8*d,10.2*d,.66,ironTint)
+     beam([X+10.41*d,.94,-s],[N+10.41*d,.94,-s-10],.15,span?white:steel)
+     box(X+10.41*d,.81,-s,.19,.52,.19,white)
+     box(X+10.41*d,.71,-s,.27,.1,.36,d<0?amber:red)
+     if(j%4===0){
+      box(X+10.6*d,4,-s,.16,8,.16,ironTint)
+      beam([X+10.6*d,8,-s],[X+8*d,9,-s],.17,ironTint)
+      box(X+8*d,8.95,-s,1.27,.2,.48,id===3?amber:0xcefbff)
+     }
+    }
+   }
+   if(apron)landing(B,s,j)
    if(k==='town'||harbor||k==='city'||k==='tower'||k==='casino'){
     for(let d of [-1,1]){
-     let bank=wet?11:k==='ship'?97:w-6
-     quad([X+d*bank,.15,-s],[X+d*340,.15,-s],[x(s+10)+d*340,.15,-s-10],[x(s+10)+d*bank,.15,-s-10],0xffffff,1,10,(340-bank)/40,.25,0,j*.25)
-     beam([X+d*bank,.3,-s],[x(s+10)+d*bank,.3,-s-10],.46,white)
-     if(k==='city'||k==='tower'){
+     let bank=wet?11:k==='ship'?111:w-6
+     quad([X+d*bank,.15,-s],[X+d*340,.15,-s],[N+d*340,.15,-s-10],[N+d*bank,.15,-s-10],0xffffff,1,10,(340-bank)/40,.25,0,j*.25)
+     wall(s,d,bank,-6,.15,ironTint)
+     if(!j&&width(districtAt(S-1))!==w)breast(s,d*bank,d*340,steel)
+     if(j===15&&width(districtAt(S+161))!==w)breast(s+10,d*bank,d*340,ironTint)
+     beam([X+d*bank,.3,-s],[N+d*bank,.3,-s-10],.46,white)
+     if(k==='tower'&&id===0&&d>0&&i>=11&&i<=14){
+      if(j%3===0){
+       box(X+16,.76,-s,4.6,1.4,9,steel)
+       box(X+16,1.5,-s,4.8,.08,9,0x296948)
+       tree(detail,X+16,1.5,-s,5.5,true)
+      }
+     }else if(k==='city'||k==='tower'){
       const {box,quad}=detail
       let L=X+d*(bank+4.5),col=pick([0xff993f,0x65f3ff,0xff4778,0xe6c9ff],i+j+2*d)
       box(L,1.92,-s,4,3.7,9.87,steel)
@@ -600,7 +1059,7 @@ function flight(id,scene,cam,renderer,finale=-1){
         quad([r-1.16,3,-s+1],[r+1.16,3,-s+1],[r+1.16,12,-s+1],[r-1.16,12,-s+1],0xffffff,1.3,5,.123,.494,q%8/8+.001,q<8?.502:.002)
         box(r,7.5,-s+.8,2.45,9.1,.25,navy)
       }
-     }else if(k==='town'&&id===15){
+     }else if(k==='town'&&id===15&&(last||i>=44&&i<=59||[0,2,17,18,35,61,62].includes(i))){
       const {box,quad}=detail
       let H=X+d*(bank+2.5),fabric=pick([0xb32124,0xee4936,0xd87832,0x27625a],j+i)
       box(H,.82,-s,3.76,1.5,7.6,0xa46847)
@@ -611,28 +1070,30 @@ function flight(id,scene,cam,renderer,finale=-1){
       }
       for(let a of [-1,0,1])box(H-1.87*d,3.21,-s+a*2.53,.28,.39,.39,finale===4?steel:0xffde7c)
       for(let l=0;l<6;l++)box(H,1.7,-s+1.1*l-2.76,2,.4,.95,pick([amber,0xb34524,0x628940,0xcd8437],l+j))
-     }else if(k==='town')tree(B,X+d*(bank+1.2),.5,-s,5+rand()*4,id===9)
+     }else if(k==='town'&&(j%2===0||i%4===0)){
+      if(id===15&&i%5===3){
+       box(X+d*23,2.9,-s,.2,5.8,.2,steel)
+       box(X+d*23,5.65,-s,1.23,.82,1.23,amber)
+       box(X+d*23,6.32,-s,1.53,.58,1.53,navy)
+      }else tree(B,X+d*(bank+1.2),.5,-s,5+rand()*4,id===9)
+     }
     }
    }
-   if((k==='bridge'||k==='cause'||k==='bay')&&id!==10){
+   if(k==='cause'&&!apron){
+    const Y=x(s+10)
+    const edge=34+4*sin(s*.008)
+    quad([X+edge,.14,-s],[X+136,.14,-s],[Y+136,.14,-s-10],[Y+edge,.14,-s-10],0x323f4a)
+    wall(s,1,edge,-8,.14,steel)
+    box(X+edge,.47,-s,.45,.89,.48,j%2?cyan:amber)
+    if(j===6)box(X+71,.18,-s,1.88,.09,27,white)
+   }
+   if((span||k==='bay')&&id!==10){
     let r=k==='bay'?126:110
     for(let d of [-1,1]){
      strip(s,d*340,d*r,.14,steel)
+     wall(s,d,r,-6,.14,ironTint)
      beam([X+d*r,.5,-s],[x(s+10)+d*r,.5,-s-10],.78,white)
     }
-   }
-   if(k==='bridge'||k==='cause'){
-    for(let d of [-1,1]){
-     let H=j=>6+47*((j-8)/8)**2
-     beam([X+d*13,H(j),-s],[x(s+10)+d*13,H(j+1),-s-10],.62,white)
-     box(X+d*13,H(j)/2,-s,.18,H(j),.18,white)
-     box(X+d*13,H(j),-s,.48,.48,.48,amber)
-     if(!j){box(X+d*13,30,-s,3.6,64,4.2,white);box(X+d*13,63,-s,1,.6,1,red)}
-    }
-    if(!j&&(alt(s)<30||alt(s)>66)){
-      box(X,54,-s,26,2,4,white)
-      for(let d of [-1,1])beam([X+13*d,62,-s],[X,54,-s],.81,white)
-     }
    }
   }
   for(let d of [-1,1]){
@@ -647,10 +1108,12 @@ function flight(id,scene,cam,renderer,finale=-1){
       for(let j of [0,1])quad(p(l,j),p(l+1,j),p(l+1,j+1),p(l,j+1),0xffffff,.67+j*.2,k==='oasis'?9:8,.31,j?.54:.24,l*.31,0)
      }
     }
-    if(k==='falls'&&i%2===Number(d>0)){
+    if(k==='falls'&&[38,77].includes(i)&&i%2===Number(d>0)){
      let s=S+70,X=x(s)+d*24
+     box(X+d*25,21,-s-8,34,46,23,0x897e6a,8)
+     box(X+d*18,45,-s-8,22,2.8,19,0x8ed2dc)
      for(let m=0;m<13;m++){
-      let y=40+rand()*13,z=-s-m*1.35
+      let y=45+rand(),z=-s-m*1.35
       beam([X,.1,z],[X+9*d,y,z],1.65,pick([0xe8ffff,0xaedaea,0xcce9ed],m));box(X-1*d,1,z,6,rand()*3,2,0xe3fafa)
      }
     }
@@ -665,14 +1128,14 @@ function flight(id,scene,cam,renderer,finale=-1){
       box(X,2,-s,.6,5,.6,steel)
       quad([X-3,3,-s],[X+3,6,-s],[X+3,6,-s-14],[X-3,3,-s-14],pick([0x8bc6f2,0x4e608f,0xffcc9e,0x527aa3],j+l),1,11)
      }
-     if(i%2===0){
+     if((i===27||i===70)&&d===(i===27?1:-1)){
       let s=S+70,X=x(s)+d*39
       lathe(B,X,-s,[[-1,5.5],[55,3.4],[80,3.2,steel],[82,6,0xffedb2],[93,5.5,amber],[94,6,steel],[95,.1]],white,8)
       box(X,99,-s,.48,9,.48,white)
       for(let q of [-1,1])beam([X+4.5*q,77,-s],[X+6*q,85,-s],.6,steel)
      }
     }
-    if(k==='dam'||k==='ice'||k==='snow'){
+    if(k==='dam'&&i===22||k==='ice'||k==='snow'){
      let s=S+82,X=x(s)+d*18
      if(k==='dam'){
       box(X+20*d,22,-s,45,46,18,steel)
@@ -690,42 +1153,66 @@ function flight(id,scene,cam,renderer,finale=-1){
       }
      }
     }
-    if(k==='dam'||k==='rift'||k==='snow'){
+    // Pair each transmission tower with its next support. Never leave
+    // a cable suspended at a change of scenery.
+    if((k==='dam'||k==='rift'||k==='snow')&&[5,6,18,19,25,26,59,60,77,78].includes(i)){
      let s=S+60,X=x(s)+d*19
      for(let j of [-1,1]){
       beam([X+5*j,0,-s],[X,53,-s],1,steel)
       for(let l=0;l<4;l++)beam([X+j*(5-l),l*10,-s],[X-j*(4-l),l*10+10,-s],.42,steel)
      }box(X,46,-s,14,1,1,steel);box(X,53,-s,9,.8,.8,red)
-     for(let j=0;j<8;j++){let z=s+j*20;beam([x(z)+d*19,46-8*sin(j*PI/8),-z],[x(z+20)+d*19,46-8*sin((j+1)*PI/8),-z-20],.14,navy)}
+     box(X,.42,-s,13,1.7,5,ironTint)
+     if([5,18,25,59,77].includes(i)&&theme(S+240)===k)
+      for(let j=0;j<8;j++){let z=s+j*20;beam([x(z)+d*19,46-8*sin(j*PI/8),-z],[x(z+20)+d*19,46-8*sin((j+1)*PI/8),-z-20],.14,navy)}
     }
-   }else if(!hill){
+   }else if(!hill&&!apron){
     if(harbor&&k!=='ship'){
      for(let j=0;j<7;j++){
       let s=S+j*23,X=x(s)+d*(w+8)
-      if(k==='port'){
+      if(k==='factory'&&(i+j+(d<0?1:0))%4===1){
+       lathe(B,X,-s,[[-1,9],[14,9],[15,9,red],[18,8],[21,3]],white,12)
+       for(let r of [-1,1])beam([X+r*6,0,-s+6],[X+r*6,18,-s+6],.33,ironTint)
+       box(X,21,-s,2.4,4,2.4,steel)
+      }else if(k==='factory'&&i%4===2){
+       box(X,6,-s,18,12,21,0xc5bbaa,4)
+       for(let m of [-1,1])beam([X+m*10,12,-s+9],[X,17,-s+9],1,red)
+      }else if(k==='port'){
        for(let l=0;l<3;l++)for(let h=0;h<2+(j%3);h++)box(X+l*d*6,h*3+1.5,-s,5.8,2.94,20,pick([0xbd482e,0x344d66,0x448686,0xa49f87,0xaf7c3e],j+l*2+h+i))
       }else{
        for(let h=0;h<3;h++){box(X+h*d*6,8,-s,5.8,16,16,white);box(X+h*d*6,11,-s,6,2,16.2,red);box(X+h*d*6,7,-s,6.17,4,16.25,0xe1dccc,4,.5);box(X+h*d*6,2,-s,6.05,3,16.15,steel)}
-       if(j%3===0){box(X,28,-s,4,57,4,steel);for(let h=0;h<5;h++)box(X,56-h*5,-s,4.2,2,4.2,red)}
+       if(j===3&&i%3===0){box(X,28,-s,4,57,4,steel);for(let h=0;h<5;h++)box(X,56-h*5,-s,4.2,2,4.2,red)}
       }
      }
-     crane(B,x(S+50)+d*(w+22),-S-50,d,34+rand()*12)
+     if(i%4===(d>0?3:1))crane(B,x(S+50)+d*(w+22),-S-50,d,34+rand()*12)
     }
-    if((k==='ship'&&i%3===0||k==='bay'&&i%5===0&&id<11)&&d!==(i%2?1:-1))freighter(B,x(S+80)+d*(71+rand()*7),-S-80,i)
-    if(['tower','town','city','casino'].includes(k)){
+    if(!convoy&&(k==='ship'&&i%5===0||k==='bay'&&i%9===0&&id<11)&&d!==(i%2?1:-1))freighter(B,x(S+80)+d*(71+rand()*7),-S-80,i)
+    if(k==='town'&&!last&&(id===11||id===15)&&(i+(d<0?2:0))%5<2){
+     for(let j=0;j<12;j++){
+      const u=S+j*13
+      tree(B,x(u)+d*(35+(j%2)*12),.18,-u,13+rand()*9,false)
+     }
+    }else if(k==='tower'&&id===0&&d>0&&i>=11&&i<=14){
+     for(let j=0;j<9;j++){
+      const u=S+j*18
+      tree(B,x(u)+29,.5,-u,7+rand()*6,true)
+     }
+    }else if(['tower','town','city','casino'].includes(k)){
      for(let j=0;j<7;j++){
       let s=S+j*23+9,n=floor(rand()*400),wide=13+rand()*12,h=k==='town'?8+rand()*20:22+rand()*(k==='tower'?134:74)
       if(!last&&d===(i%2?1:-1)&&abs(j-3)<2&&(k==='casino'||k==='town'||i%3===0))continue
       tower(B,x(s)+d*(w+wide/2+5),-s,wide,18,h,n,k)
      }
     }
-    if(!(id===10&&k==='bay'))for(let j=0;j<7;j++){
+    if(id>=11&&k==='bay'){
+     ridge(B,i,d,k,true)
+     for(let u=0;u<10;u++)tree(B,x(S+u*16)+d*135,.18,-S-u*16,11+rand()*15,false)
+    }else if(!(id===10&&k==='bay'))for(let j=0;j<7;j++){
      let s=S+rand()*160,h=15+rand()*(k==='town'?48:146),r=k==='ship'?136:harbor?64:k==='town'?61:wet&&k!=='bridge'&&k!=='cause'?55:165
      tower(B,x(s)+d*(r+rand()*137),-s,16+rand()*26,20+rand()*18,h,floor(rand()*60),k)
     }
    }
   }
-  if(!last&&!hill&&!sand&&i%4===1&&k!=='bridge'&&k!=='city'&&k!=='bay'&&k!=='ship'){
+  if(!last&&!hill&&!sand&&!convoy&&i===Math.round(pace*61/160)&&k!=='bridge'&&k!=='city'&&k!=='bay'&&k!=='ship'){
    let s=S+80,X=x(s),Y=alt(s)+24
    if(k==='bay'||k==='ship')Y+=15
    for(let d of [-1,1]){
@@ -733,7 +1220,8 @@ function flight(id,scene,cam,renderer,finale=-1){
    }
    box(X,Y,-s,44,3,5,steel);box(X,Y+.5,-s+2.6,39,.38,.2,lamp);box(X,Y-1.2,-s+2.6,31,.24,.2,red)
   }
-  if(!last)district(B,i,k,moving)
+  if(!last&&!apron)district(B,i,k,moving)
+  if(!last)shipping(B,S,k)
   const group=B.done(),fine=detail.done(group)
   for(const m of moving)group.add(m.obj)
   group.userData={fine,moving};return group
@@ -749,17 +1237,9 @@ function flight(id,scene,cam,renderer,finale=-1){
  void main(){vec2 s=P.xz;float dist=length(cameraPosition-P);
  float a=sin(s.y*3.2+s.x*.56+clock*2.)+sin(s.y*6.8+s.x*.8-clock*1.7)+sin(s.y*1.3-s.x*.46+clock);
  float grain=h(floor(s*vec2(4.,37.)));
- vec2 uv=Q.xy/Q.w*.5+.5;float rip=(a*.009+grain*.014)*(mode==1.?.095:1.);
+ vec2 uv=Q.xy/Q.w*.5+.5;float rip=(a*.009+grain*.014);
  vec3 ref=texture2D(mirrorMap,clamp(uv+vec2(rip*.42,rip),.003,.997)).rgb;
  vec3 col=mix(tint,ref,.46+.31*smoothstep(0.,80.,dist))+pow(max(0.,a*.31),8.)*.19+grain*.015;
- float z=-s.y;
- float route=${(86*bends[0]).toFixed(4)}*sin(z*.0058+${id}.0)+${(14*bends[1]).toFixed(4)}*sin(z*.017-${id}.0)+${(2.9*bends[2]).toFixed(5)}*sin(z*.034)+115.*sin(z*.00296);
- if((${id}==3||(${id}==0&&(z<4160.||(z>=6240.&&z<8320.))))&&abs(route-s.x)<10.86){
-  float section=step(.988,fract(s.y*.12));
-  float tarmac=h(floor(s*vec2(87.,109.)));
-  float puddle=smoothstep(-.2,1.2,sin(s.x*.66+2.3*sin(s.y*.31))+sin(s.y*.94));
-  col=ref*(.24+.19*puddle)+vec3(.013,.017,.03)+grain*.01+tarmac*.014-section*.016;
- }
  if(mode==2.)col=texture2D(sandMap,s*.008).rgb;
  col=mix(col,mist,smoothstep(80.,510.,dist));
  gl_FragColor=vec4(col,1.);
@@ -807,7 +1287,7 @@ function flight(id,scene,cam,renderer,finale=-1){
   let B=batch(),{box,quad,beam}=B,c=pick([white,0xff4929,0xffaf32,0x377481,0xe1ddd4,0xbf5960],n)
   const a=n===0,med=a&&id===0,van=a||n===6,bus=n===9,taxi=n===1||n===5,glass=0x23394a,tire=0x0d1220
   if(bus)c=0xcb4636
-  if(med)c=0xfff6cf
+  if(a)c=med?0xfff6cf:0xf6f5ec
   const L=bus?4.4:van?2.85:2.51,R=bus||van?1.23:1.04,r=bus?.51:van?.44:.366
   const body=(lo,hi,w,v,b,f,B,F,C)=>{
    for(let s of [-1,1]){
@@ -883,6 +1363,12 @@ function flight(id,scene,cam,renderer,finale=-1){
    box(0,.88,L+.02,1.24,.054,.05,red)
    if(taxi)box(0,1.99,.22,.79,.27,.3,0xffdc72)
   }
+  // Contact patch and reflected lamps stay on the road under the wheels.
+  quad([-R,.006,L],[R,.006,L],[R,.006,-L],[-R,.006,-L],0x0b1020)
+  for(let d of [-1,1]){
+   quad([.53*d,.01,L],[1.11*d,.01,L],[1.31*d,.01,L+1.6],[.7*d,.01,L+1.6],med&&d<0?0x235565:0x5c2b42)
+   box(d*.96,.76,L+.11,.36,.14,.1,0xff4728)
+  }
   let o=B.done()
   if(med)for(let d of [-1,1])glow(o,d*1.01,2.91,L+.22,d>0?red:cyan,5.5)
   else if(n%2===0)for(let d of [-1,1])glow(o,d*.74,.84,-L-.21,0xffefd0,2.9)
@@ -921,14 +1407,19 @@ function flight(id,scene,cam,renderer,finale=-1){
     A[k+1]=y+c*a-s*b;A[k+2]=z+s*a+c*b
    }
   }
-  o.userData.animate=t=>{
+  o.userData.animate=(t,stride=1,wave=0,palm=null)=>{
    A.set(rest)
    for(let {start,knee,upper,elbow,end,d} of joints){
-    let a=d*sin(t*6.7+j),b=d*cos(t*6.7+j)
+    let a=d*sin(t*6.7+j)*stride,b=d*cos(t*6.7+j)*stride
     rotate(knee,upper,.47,0,-max(0,b)*.67)
     rotate(start,upper,.89,0,a*.47)
     rotate(elbow,end,1.09,.05,.47+.13*b)
-    rotate(upper,end,1.38,0,-a*.62)
+    const lift=-a*.62+(d>0?wave*2.37:0)
+    rotate(upper,end,1.38,0,lift)
+    if(palm&&d>0){
+      const angle=.47+.13*b,y=-.29*cos(angle)+.11*sin(angle)-.29,z=-.29*sin(angle)-.11*cos(angle)+.05
+      palm.set(.25,1.38+y*cos(lift)-z*sin(lift),y*sin(lift)+z*cos(lift))
+    }
    }
    p.needsUpdate=true
   }
@@ -1135,6 +1626,20 @@ function flight(id,scene,cam,renderer,finale=-1){
    g.box(d*15,34,0,1.3,.58,1.3,red)
    for(let a of [-1,1])g.beam([d*15,32,a*3],[d*7,20,a*3],.34,steel)
   }
+  // Build both dam wings in the same frame as the lifting leaves.
+  // The pass is oblique. A world-aligned wing crosses the low approach.
+  if(id===14)for(let d of [-1,1]){
+   g.box(d*42,19,0,51,42,14,steel)
+   for(let j=0;j<6;j++){
+    g.box(d*(19+j*8),22,0,2.3,48,19,white)
+    g.box(d*(19+j*8),46,0,.7,.8,.7,red)
+   }
+   g.box(d*42,42,0,51,2,16,white)
+   g.box(d*42,42,8.4,51,.7,.8,amber)
+   g.box(d*25,46,0,16,9,11,white)
+   g.box(d*25,48,0,16.4,3,11.6,navy)
+   g.box(d*25,51,0,17,.85,12,red)
+  }
   gate=g.done()
   for(let d of [-1,1]){
    let q=batch()
@@ -1144,24 +1649,191 @@ function flight(id,scene,cam,renderer,finale=-1){
    q.done(gate)
   }
  }
- let closing
+ // The river's aftermath. Keep the camera, the tide and the people on
+ // the same clock, including when a saved ending opens mid-shot.
+ const flood=t=>finale===2?4.8-4.51*ease((t-1)/14):finale===1?3.5+3.6*ease(t/14):
+   finale===3?3.25+1.7*ease(t/9):.16+[5.3,7,3,4.5,8,.38][finale]*ease(t/12)
+ let witness
  if(last&&!bypass){
-   closing=[]
-   for(let j=0;j<4;j++){
-    let z=175+j*226,A=x(z),b=batch(),c=finale===4?steel:0xda6640
-    for(let d of [-1,1]){
-     let offset=finale===3&&d<0?7:0
-     b.box(A+10*d,6-offset,-z,20,2.1,8,0xc0ac8e)
-     b.box(A+19*d,3,-z,2,12,9,steel)
-     for(let k=0;k<6;k++){
-       let a=A+d*(k*3+1)
-       b.box(a,8.1-offset,-z,2.8,2.4,4,pick([c,white,0x46b4aa],k))
-       b.box(a,9.45-offset,-z,3, .33,4.6,white)
-       b.box(a,8-offset,-z+2.05,2,1.5,.13,navy)
-       b.box(a,8-offset,-z+2.15,1.5,.25,.13,finale===4?steel:amber)
+   const stone=0xc7aa83,cream=0xffedc6,rust=0xb23729,teal=0x237071
+   const Z=160,X=x(Z),b=batch(),{box,beam,quad}=b,root=new T.Group()
+   scene.add(root)
+   root.position.set(X,0,-Z)
+   const acts=[]
+   const camera=(a,h,z,u,v,w)=>{cam.position.set(X+a,h,z-Z);look.set(X+u,v,w-Z)}
+   function person(j,size,move){
+     const o=walker(j)
+     root.add(o);o.scale.setScalar(size)
+     acts.push(t=>{
+       const [a,h,z,yaw,stride,wave]=move(t)
+       o.position.set(a,h,z);o.rotation.y=yaw
+       o.userData.animate(stride||0,stride==null?0:1,wave||0)
+     })
+   }
+   function light(a,h,z){
+     box(a,h-.84,z,.09,1.7,.09,navy)
+     box(a,h,z,.22,.35,.22,0xffed95)
+     box(a,h+.2,z,.29,.08,.29,navy)
+     glow(root,a,h,z,amber,1.55)
+   }
+   function canopy(a,h,z,c){
+     for(let d of [-1,1]){
+       for(let q of [-1,1])box(a+q*1.91,h-1.5,z+d*1.4,.105,3.1,.105,navy)
+       for(let j=0;j<9;j++){
+         const left=a-2.25+j*.5,right=left+.5,edge=z+d*1.72,col=j%2?cream:c
+         quad([left,h+.8,z],[right,h+.8,z],[right,h,edge],[left,h,edge],col)
+         box(left+.25,h-.13,edge,.501,.26,.06,col)
+       }
      }
-    }
-    closing.push(b.done())
+     box(a,h-2.54,z,3.99,1.03,1.8,0x874832)
+   }
+   // Individual hands go up as Kit calls down the line.
+   if(finale===0){
+     box(0,2.65,0,41,6.88,7,stone);box(0,6.22,0,41,.23,7.2,cream)
+     for(let j=-4;j<=4;j++)canopy(j*4.55,9.37,-1.78,j%2?teal:rust)
+     for(let j=0;j<17;j++){
+       const a=(j-8)*.94
+       person([0,3,2,5,9,6][j%6],.85+noise(j)*.21,t=>[a,6.34,1.65+.25*sin(j),PI+.33*sin(t+j),null,
+         ease((t-1-j*.71)/.43)*(1-ease((t-3-j*.71)/1.2))])
+     }
+     person(1,1.08,t=>[-6+12*ease(t/15),6.34,3,-.57*sin(t),t<15?t*.67:null,.39])
+     for(let d of [-1,1])light(d*9,8.53,3.1)
+     witness=(t,u,p)=>{
+       const a=-6+12*ease(t/15)
+       camera(a+3*cos(3*u),8.6+4*cos(PI*u)**2,(p?11:8)+5*cos(PI*u)**2,a,6.72,1.6)
+     }
+   }
+   // A family climbs from the waterline to a lamp on the high landing.
+   if(finale===1){
+     const rung=.44,step=.21,H=4.14,top=H+step*17
+     box(11.76,(top-.19)*.5,0,16.48,top-.19,4.65,stone)
+     box(11.76,top-.09,0,16.48,.19,4.8,cream)
+     canopy(10,top+3,0,rust)
+     for(let j=-3;j<17;j++){
+       const a=(j-8.5)*rung,h=H+j*step
+       box(a,(h-.109)*.5,0,rung,h-.109,4.56,0x876c59)
+       box(a,h-.054,0,rung+.021,.108,4.6,cream)
+       box(a-.231,h-.059,0,.015,.091,4.6,j%3===0?amber:stone)
+     }
+     for(let d of [-1,1]){
+       const z=d*2.21
+       for(let j=0;j<=18;j+=3)box((j-8.5)*rung,H+j*step+.4,z,.08,.97,.08,teal)
+       beam([-4.9,H+.31,z],[4.26,top+1.12,z],.093,teal)
+       beam([-4.9,H+.37,z],[4.26,top+1.18,z],.038,amber)
+       box(11.9,top+1.1,z,15.4,.08,.08,teal)
+       for(let j=5;j<20;j+=2)box(j,top+.56,z,.08,1.14,.08,teal)
+       light(4.28,top+2.37,z)
+     }
+     for(let j=0;j<3;j++){
+       const size=[1.07,.69,.99][j]
+       person([3,2,0][j],size,t=>{
+         const k=.33+2.03*j+19.85*min(t/13.3,1),a=(k-8.5)*rung
+         const h=H+step*min(17,floor(k)+ease((k%1-.12)/.73))
+         return [a,h,.56-.39*j,-PI/2+ease((t-13.3)/1.9)*(-1.42),t<13.3?k*.469:null,j===1?.7:0]
+       })
+     }
+     person(1,1.05,t=>[4.71,top,-1.34,1.9,null,.74+.17*sin(t*3.5)])
+     for(let j=-3;j<=3;j++)canopy(j*4.55,4.54,-11,j%2?teal:rust)
+     witness=(t,u,p)=>{
+       const a=-2.59+8.59*min(t/13.3,1),v=H+step*min(17,2.35+1.49*t)
+       camera(a-3.9+4*u,v+2.8+2*cos(u*PI)**2,(p?10.9:7.4)+1.2*cos(u*PI),a,v+.42,0)
+     }
+   }
+   // The search boats pass three empty porters' handcarts as the flood recedes.
+   if(finale===2){
+     for(let i=0;i<3;i++){
+       let a=5.4+i*1.58
+       box(a,1.36,.4,1.15,.19,2.25,0x8b573a)
+       for(let d of [-1,1]){
+         box(a+d*.43,1.17,.4,.24,.34,1.98,navy)
+         beam([a+d*.49,1.4,-.47],[a+d*.49,2.45,-.95],.077,rust)
+       }
+       box(a,2.43,-.95,1.09,.087,.099,rust)
+       box(a,1.7,.81,1,.55,.84,amber)
+     }
+     box(12,.5,0,16,.98,8,stone)
+     canopy(6.6,4.03,-2.32,teal)
+     witness=(t,u,p)=>{
+       const z=55+6.15*t
+       cam.position.set(x(z)-8+9*u,13+11*(1-u),-z+14-4*u)
+       look.set(mix(x(z),X+5.3,ease((u-.39)/.61)),flood(t),-z-7)
+     }
+   }
+   // The failed half hinges down at the western pier. Its lamps, braces
+   // and broken reinforcing rods follow the deck all the way into the river.
+   if(finale===3){
+     const H=9.7
+     for(let d of [-1,1]){
+       const span=batch(),{box,beam}=span
+       box(10,H-.69,0,20,.96,6.4,stone)
+       box(10,H-.104,0,20,.21,6.63,cream)
+       for(let side of [-1,1]){
+         const z=side*3.13
+         box(10,H-1.86,z,20,.24,.31,rust)
+         box(10,H+1.18,z,20,.14,.16,teal)
+         for(let j=0;j<10;j++){
+           box(.2+2*j,H+.56,z,.12,1.22,.12,navy)
+           beam([j*2,H-1.98,z],[j*2+2,H-.29,z],.23,rust)
+           box(j*2+1,H-.5,z,.3,.37,.17,amber)
+         }
+         for(let j of [2,11,18]){
+           box(j,H+1.37,z,.14,2.75,.14,navy)
+           box(j,H+2.87,z,.34,.47,.34,amber)
+           box(j,H+3.15,z,.47,.11,.47,teal)
+         }
+       }
+       for(let k=-3;k<=3;k++)beam([19.91,H-.71,k*.93],[20.84+noise(k)*.54,H-1+noise(k)*.51,k*.93],.087,navy)
+       const o=span.done(root);o.scale.x=-d;o.position.x=20*d
+       b.box(19*d,4,0,3.2,8.7,7.44,stone)
+       b.box(19*d,8,0,4.8,.81,8.21,cream)
+       if(d<0)acts.push(t=>{
+         let f=ease((t-2.21)/2.73)
+         o.rotation.z=-.433*f*f-.04*bell((t-4.93)/1.45)
+         o.position.y=H*(1-cos(o.rotation.z))-.42*f
+         o.position.x=-20+H*sin(o.rotation.z)
+       })
+     }
+     for(let j=0;j<3;j++)person([0,3,1][j],1.21,t=>[.85+j*1.55+5*ease((t-3-j*.4)/7),H+.01,.53-j*.4,
+       j===2?1.78:-1.55,t>=3+j*.4&&t<10+j*.4?t:null,j===2?.72:.19])
+     const foam=batch()
+     for(let j=0;j<98;j++){
+       let a=noise(j)*10-8,h=.5+noise(199+j)*4.15,z=5.1*sin(j)
+       foam.beam([a,0,z],[a-.23*h,h,z*1.7],.08+noise(j+40)*.41,j%2?0xe6fff9:0x8ed3df)
+     }
+     const splash=foam.done(root)
+     acts.push(t=>{
+       const f=bell((t-4.09)/2.1)
+       splash.visible=f>0;splash.position.y=flood(t)-.09
+       splash.scale.set(1,f,.54+.73*ease((t-3.81)/2.15))
+     })
+     witness=(t,u,p)=>{
+       const f=ease((t-5)/11)
+       camera(-9+10*f,13.8+6.4*bell(u),mix(p?43:25,p?17:12,f),-1+6*f,8.35+f,0)
+     }
+   }
+   if(finale===4){
+     for(let j=-3;j<=3;j++)for(let d of [-1,1])canopy(j*4.55,4.35,d*7,j%3?rust:teal)
+     for(let d of [-1,1])for(let j=-1;j<=1;j++)canopy(d*13.65,4.35,j*3.5,rust)
+     box(0,5,0,.18,10,.18,navy)
+     box(0,9.64,0,2.33,1.6,.24,navy)
+     box(0,9.64,.13,2.2,1.46,.06,0x184458)
+     for(let d of [-1,1]){
+       box(0,9.64+d*.49,.17,.67,.12,.07,amber)
+       box(d*.33,9.64,.17,.12,.93,.07,amber)
+     }
+     witness=(t,u,p)=>camera(7-12*u,26-14*u,17+9*sin(u*PI),0,3+6*ease(u),0)
+   }
+   b.done(root)
+   const ripples=batch()
+   for(let j=0;j<310;j++){
+     const a=noise(j*7)*30-15,z=noise(j+7)*40-20
+     ripples.box(a,0,z,.018+.096*noise(j),.013,.23+1.7*noise(j+1),j%4?0x83adbc:0xdaeee6)
+   }
+   const current=ripples.done(root),track=witness
+   witness=t=>{
+     track(t,sat(t/16.5),cam.aspect<.8)
+     acts.forEach(fn=>fn(t))
+     current.position.set(.39*sin(t),flood(t)+.027,t*1.74-14.4)
    }
  }
  // The sealed ruling diverts the surge around a stone island and into
@@ -1328,6 +2000,24 @@ function flight(id,scene,cam,renderer,finale=-1){
    const rail=q.done(root);rail.position.y=h+.6
    cue(pass,root,dt=>rail.position.x=dt*34+28)
  }
+ if(!last&&id===0){
+   // At the financial district an elevated concourse opens onto a courtyard.
+   const pass=55.7,z=pace*pass,b=batch(),height=rise(z)+18
+   for(let d of [-1,1]){
+    b.box(18*d,height*.5,0,3.2,height,12,steel)
+    b.beam([d*18,height-8,0],[d*6,height,0],1.6,white)
+    b.box(16.32*d,height*.5,6,1.1,height,.51,0x3da6ae)
+   }
+   b.box(0,height,0,60,1.8,14,ironTint)
+   b.box(0,height+4,0,60,6,13.9,0x3a687c)
+   b.box(0,height+7,0,60,.5,14,steel)
+   b.box(0,height+7,7.1,60,.4,.18,cyan)
+   for(let j=-9;j<=9;j++){
+    b.box(j*3,height+4,7,.24,6,.28,steel)
+    b.box(j*3+1.5,height+4,7,2.62,4.4,.22,j%4===0?0xfbdca2:0x7f97a9)
+   }
+   cue(pass,b.done())
+ }
  if(!last&&id===3){
    const pass=124.3,z=pace*pass,b=batch(),shell=0xdbdedb
    // Four turbofans, tapered swept wings and the belly of a freighter.
@@ -1432,8 +2122,8 @@ function flight(id,scene,cam,renderer,finale=-1){
    g.material.opacity=bell((dt+1.47)/.83)
   }),4)
  }
- if(!last&&id===9){
-  const p=64.3,b=batch()
+ if(!last&&id===9)for(const p of [64.3,80.4]){
+  const b=batch()
   frameBridge(b,46,37,shipRed)
   b.box(0,48,0,79,1.6,8,red)
   for(let j=-8;j<=8;j++)b.beam([j*4,46,0],[j*4+2,48,0],.41,shipRed)
@@ -1446,7 +2136,48 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
   const crate=q.done(root)
   crate.position.y=42
-  cue(p,root,dt=>{crate.position.x=dt*4;crate.rotation.z=.38*sin(dt*2.3)})
+  if(p>70){
+    for(let a of [-31,-20,-9,31]){
+      const cable=batch()
+      cable.box(a,25.8,0,.32,40.4,.32,navy)
+      for(let j=0;j<3;j++)cable.box(a,6+j*1.36,0,1.87,1.34,1.8,j===1?navy:amber)
+      cable.done(root)
+    }
+  }
+  cue(p,root,(dt,rush,state)=>{
+    crate.position.x=p<70?dt*4:-10-12*ease((dt+3.6)/3.2)
+    crate.position.y=p<70?42:37+7*ease((dt+2.4)/2.14)
+    crate.rotation.z=.38*sin(dt*2.3)
+    if(p>70)root.position.x=x(p*pace)-6
+  })
+ }
+ if(!last&&id===10){
+   // A coastguard seaplane banks out from the rock face, crossing high.
+   const pass=109.3,z=pass*pace,b=batch(),{beam,box}=b
+   box(0,0,0,15,2.9,2.6,white)
+   box(6,.52,0,3.6,1.54,2.66,navy)
+   box(.4,-.95,0,16.6,1.1,2.77,0xdd411d)
+   box(-6,1.75,0,2,3,.36,red)
+   box(-5.4,2.7,0,2.9,.26,7.4,white)
+   box(.47,1.47,0,3.98,.42,27.3,white)
+   for(let d of [-1,1]){
+    box(.43,1.5,d*13,4,.47,1.15,red)
+    box(1.1,1.16,d*4,4.2,1.72,1.54,red)
+    box(1,-2.84,d*2,12.2,.74,.89,ironTint)
+    for(let q of [-1,1])beam([q*2,-1,d],[q*3,-2.77,d*2],.22,steel)
+    for(let j=-1;j<4;j++)box(-1.78*j,.35,1.32*d,.74,.67,.08,navy)
+   }
+   const root=b.done(),rotors=[]
+   for(let d of [-1,1]){
+    const p=batch()
+    p.box(0,0,0,.16,.25,5.6,steel);p.box(0,0,0,.16,5.6,.25,steel)
+    const rotor=p.done(root);rotor.position.set(3.35,1.16,d*4);rotors.push(rotor)
+   }
+   cue(pass,root,dt=>{
+    root.position.set(x(z)+49+dt*45,alt(z)+13+7*dt*dt,-z-17*dt)
+    root.rotation.y=.35;root.rotation.x=.54*sin(1.5+dt*.45)
+    rotors.forEach(o=>o.rotation.x=dt*33)
+   },2.7,2.3)
  }
  if(!last&&id===11){
    const p=63.4,b=batch()
@@ -1463,9 +2194,81 @@ function flight(id,scene,cam,renderer,finale=-1){
    cue(p,o,dt=>{o.position.x=x(p*pace)+31;o.rotation.z=.085+1.48*ease((dt+1.7)/2.02)})
    spray(p+.21,.51,8,false)
  }
+ if(!last&&id===15){
+   // Roof walks cross the produce hall. A flight of steps at the end
+   // of each terrace changes from stone to lit edges after the mirrors.
+   for(let n=0;n<13;n++){
+     const p=136.7+2.95*n,b=batch(),lights=batch(),c=n%3?0xb92925:0x266758
+     for(let d of [-1,1]){
+       b.box(16*d,1.15,0,11,2.37,17,0x976548)
+       b.box(16*d,2.34,0,11,.17,17,0xffe0b8)
+       for(let j=0;j<6;j++){
+         let a=(11.4+1.67*j)*d,shade=j%2?0xffedc7:c
+         b.quad([a,5.2,-1],[a+1.68*d,5.2,-1],[a+1.68*d,7.48,-5],[a,7.48,-5],shade)
+         b.quad([a,7.48,-5],[a+1.68*d,7.48,-5],[a+1.68*d,5.2,-9],[a,5.2,-9],shade)
+         b.box(a+.84*d,4.96,-1,1.69,.51,.22,shade)
+         b.box(a+.84*d,2.92,-2.2,1.63,.96,2,j%2?0xb0784e:0x834334)
+         b.box(a+.84*d,3.54,-2.2,1.37,.45,1.57,j%2?amber:red)
+       }
+       for(let a of [11.5,16.5,21.3])b.box(a*d,3.77,-1.4,.17,3.19,.17,steel)
+     }
+     // A second row of low, pitched fabric roofs over the stalls below.
+     // Following x(z) at both ends keeps each awning attached on the bends.
+     const offset=z=>x(p*pace-z)-x(p*pace)
+     for(let r=0;r<2+n%3;r++){
+       const z=-29-20*r
+       for(let j=-7;j<7;j++){
+         let a=j*2.99,col=j%2?0xffe9ba:pick([c,0xb5592c,0x27776f],n+r)
+         for(let d of [-1,1]){
+           const edge=z+7*d
+           b.quad([offset(z)+a,3.18,z],[offset(z)+a+3,3.18,z],[offset(edge)+a+3,1.69,edge],[offset(edge)+a,1.69,edge],col,d<0?.68:1)
+           if(j%2===0)b.box(offset(edge)+a,.79,edge,.18,1.86,.2,navy)
+           b.box(offset(edge)+a+1.5,1.54,edge,3,.35,.11,col)
+         }
+       }
+     }
+     b.box(0,.14,5,23,.39,9,0xa17d5c)
+     for(let j=0;j<10;j++){
+       const h=.52+.21*j
+       b.box(0,(h-.12)/2,8.5-j*.74,21.3,h-.12,.74,0x99785e)
+       b.box(0,h-.06,8.5-j*.74,21.3,.14,.74,0xf1d4b3)
+       lights.box(0,h,8.85-j*.74,21.3,.15,.3,j%3?amber:0x94fff1)
+     }
+     b.box(0,1.21,-.9,21.3,2.42,5.11,0xd7b894)
+     for(let d of [-1,1]){
+       const a=d*10.46
+       b.beam([a,1.59,8.8],[a,3.54,1.74],.12,navy)
+       lights.beam([a,1.67,8.8],[a,3.62,1.74],.13,amber)
+       for(let j=0;j<4;j++)b.box(a,1+j*.63,8.5-j*2.22,.14,1.22,.14,navy)
+     }
+     const root=b.done(),lit=lights.done(root)
+     for(let d of [-1,1])glow(lit,10.45*d,3.79,1.74,amber,6)
+     cue(p,root,(dt,rush,state)=>{
+       lit.visible=!!(state.early||state.late)
+       lit.position.y=.025*sin(dt*4)
+     },6,2.1)
+   }
+   // A masonry pedestrian crossing spans the canal.
+   const pass=71.6,z=pass*pace,b=batch(),h=rise(z)+26
+   const P=(j,u,w)=>[(j-8)*3,h-5+.24*w-(j-8)**2*.113,u]
+   for(let j=0;j<16;j++)for(let d of [-1,1]){
+    b.quad(P(j,d*4,0),P(j+1,d*4,0),[(j-7)*3,h,d*4],[(j-8)*3,h,d*4],0xcba775,.78)
+    b.beam(P(j,d*4,0),P(j+1,d*4,0),.6,white)
+    b.box((j-8)*3,h+1,d*4,.35,2,.35,ironTint)
+    if(d===1)b.quad(P(j,-4,0),P(j+1,-4,0),P(j+1,4,0),P(j,4,0),0x6f5c51)
+   }
+   b.box(0,h,0,50,.45,8,white)
+   for(let d of [-1,1]){
+    b.box(0,h+1.8,d*4,49,.18,.18,steel)
+    b.box(22*d,h/2-3,0,5,h-4,8,0xbba785)
+   }
+   const root=b.done()
+   cue(pass,root)
+ }
  if(!last&&id===13){
-   let p=65.8,b=batch(),y=rise(p*pace)+15
+   let p=65.8,b=batch(),y=rise(p*pace)+37
    frameBridge(b,y,20,steel)
+   for(let j of [-1,1])b.beam([j*20,y,0],[j*65,y+12,0],.17,steel)
    const root=b.done(),q=batch()
    q.box(0,-3,0,.38,6,.38,steel)
    q.box(0,-7.4,0,6,4,3.2,red)
@@ -1473,7 +2276,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    q.box(0,-5.3,0,6.4,.27,3.42,white)
    for(let d=-2;d<=2;d++)q.box(d,-7.2,1.65,.86,1.66,.09,d===0?0xffcb79:0x89c4d1)
    const car=q.done(root);car.position.y=y
-   cue(p,root,dt=>{car.position.x=5.6*dt;car.rotation.z=.18*sin(dt*4)})
+   cue(p,root,dt=>{car.position.x=5.6*dt;car.position.y=y+max(0,abs(car.position.x)-20)*12/45;car.rotation.z=.18*sin(dt*4)})
    const shards=[]
    let slope=new T.Group()
    scene.add(slope)
@@ -1487,6 +2290,214 @@ function flight(id,scene,cam,renderer,finale=-1){
     o.position.set(d*(23+3*cos(j)-5*f),18*(1-f*f),3-j*2.3)
     o.rotation.z=d*(.11+f*1.29)
    }))
+ }
+
+ // The crew's flats on the left of the suspension bridge. The rescue
+ // aircraft leaves the convoy, hovers for the signal and catches up again.
+ const roofZ=5012,roofX=x(roofZ)-34,roofY=15.25,torches=[]
+ let signalCrew
+ if(id===0&&!last){
+   const house=batch(),{box,beam}=house,wall=0xaa8b6f,trim=0xe0d3b9
+   box(0,-8,-5,19,15.8,16,wall)
+   box(0,-18,-5,19,5,16,steel)
+   box(0,-20,-5,26,3,23,steel)
+   box(0,-18.55,-5,26.3,.26,23.3,trim)
+   box(0,-.2,-5,19.45,.4,16.51,trim)
+   box(0,-.46,-5,19.6,.19,16.6,0x2c7478)
+   for(let l=0;l<5;l++){
+     const h=-2-l*3.38
+     box(0,h-1.15,3.37,19,.25,1.1,trim)
+     box(0,h-.69,3.87,19,.092,.08,navy)
+     for(let n=-5;n<=5;n++){
+       const a=n*1.7
+       box(a,h,3.1,1.45,1.77,.22,navy)
+       box(a,h,3.23,1.28,1.53,.086,noise(n+l*52)>.42?0xffd383:0x254354)
+       box(a,h,3.29,.063,1.61,.08,steel)
+       box(a,h-.9,3.87,.079,.61,.088,navy)
+     }
+   }
+   for(let n=-9;n<=9;n++)box(n,.19,2.99,.068,.48,.068,navy)
+   box(0,.44,2.99,19,.066,.066,steel)
+   box(0,1.55,-7,5.6,3.1,3.85,0x596777)
+   box(0,3.14,-7,6,.22,4.2,trim)
+   box(0,1.21,-5,2.2,2.42,.22,navy)
+   box(0,1.14,-4.86,1.94,2.28,.1,0xffc968)
+   box(0,2.74,-4.95,1.43,.4,.17,0x218672)
+   box(0,2.74,-4.83,.71,.075,.051,white)
+   for(let d of [-1,1]){
+     box(d*9.4,.28,-5,.28,.56,16,trim)
+     box(d*6,1,-8,1.9,2,2,steel)
+     box(d*6,1.16,-6.98,1.7,1.32,.12,navy)
+     for(let n=0;n<6;n++)box(d*6,.6+n*.21,-6.89,1.54,.068,.09,white)
+     box(d*8,3,-5,.09,6,.11,navy)
+     for(let n=0;n<4;n++)box(d*8,4.85+n*.33,-5,1+n*.32,.067,.11,steel)
+   }
+   // Neighbouring apartment roofs, all set back behind the main terrace.
+   for(let j=0;j<8;j++){
+     const z=roofZ+28+22*j,a=x(z)-roofX-38-10*(j%3),h=18+9*sin(j*4.41)
+     box(a,h/2-21,roofZ-z,18,h,20,0xffffff,j%2?1:2)
+     box(a,-20,roofZ-z,29,3,24,steel)
+     box(a,-18.55,roofZ-z,29.4,.23,24.1,trim)
+     box(a,h-21,roofZ-z,18.8,.48,20.9,trim)
+     box(a+4,h-19,roofZ-z,5,4,6,steel)
+     for(let n=1;n<h/3;n++)for(let k=-2;k<=2;k++)
+       box(a+k*3.31,h-21-n*3,roofZ-z+10.1,1.87,1.38,.1,noise(k+j*14+n*7)>.51?0xffbb69:navy)
+   }
+   const block=house.done()
+   block.position.set(roofX,roofY,-roofZ)
+   const sign=batch()
+   sign.box(0,0,0,3.8,1.12,.18,0xad3221)
+   for(let d of [-1,1])sign.box(0,.48*d,.12,3.74,.062,.07,amber)
+   for(let n=-2;n<=2;n++)sign.box(n*.63,0,.12,.34,.48,.07,0xffd991)
+   const board=sign.done(block)
+   const people=[0,2,6].map((j,i)=>{
+     const o=walker(j),handle=batch()
+     handle.box(0,.14,0,.099,.43,.111,navy)
+     handle.box(0,.36,0,.19,.18,.17,steel)
+     const torch=handle.done(o),lamp=batch()
+     lamp.box(0,0,0,.156,.15,.091,0xfff2a6)
+     const bulb=lamp.done(torch)
+     bulb.position.set(0,.36,-.091)
+     glow(bulb,0,0,-.09,0xffbd38,3.21)
+     glow(bulb,0,0,-.17,0xffffee,1.67)
+     torches.push(bulb)
+     block.add(o)
+     const size=[1.23,1.07,1.21][i]
+     o.scale.setScalar(size)
+     return {o,torch,bulb}
+   })
+   signalCrew=(t,side,age,rush)=>{
+     block.visible=t>122&&t<164&&!rush
+     if(!block.visible)return
+     const k=((t-134.55)/8.8*4)%1
+     const home=side<0&&t>=143.6?min(t-143.6,age)*max(1,4.82/max(3,155.4-t+age)):0
+     const fall=ease((home-3.51)/1.43)
+     board.position.set(-2-fall*2.4,3.81-2.91*fall,-5.36+Math.sqrt(fall)*5.1)
+     board.rotation.z=fall*2.93
+     people.forEach(({o,torch,bulb},j)=>{
+       let a=(j-1)*3.23,move=ease((home-j*.51)/2.48)
+       o.position.set(a*(1-move),0,.41*cos(j*3)-5.23*move)
+       o.visible=move<.97
+       o.rotation.y=PI-.17*a+.19*cos(t*1.4+j)+(Math.atan2(a,5)-PI+.17*a)*ease(move*6)
+       const wave=(1.02+.122*sin(t*3.86+j*2.4))*(1-ease(move*5))
+       o.userData.animate(t*1.35,move>0?1:0,wave,torch.position)
+       torch.rotation.z=.36*sin(3.86*t+j*2.4)
+       torch.visible=move<.08
+       // On the evidence route, the lead signaler sends 2, pause, 6.
+       const q=t-150.34
+       bulb.visible=side>0&&q>=0?j===0&&(q<.91&&q%.49<.24||q>=1.46&&q<4.12&&(q-1.46)%.45<.22)
+           :k<.14||j===0&&k>.25&&k<.39||j===2&&k<.66
+     })
+   }
+ }
+ // Actions leave traces in the scene even after their controls retract.
+ if(!last&&id===0){
+   const pass=42.1,z=pass*pace,b=batch()
+   // Shore ramp warning beacons. Poles sit outside the four traffic lanes.
+   for(let d of [-1,1]){
+     b.box(11.05*d,3.2,0,.32,6.4,.42,steel)
+     b.box(11.05*d,1,0,.65,2,.72,navy)
+     b.box(11.05*d,5.6,0,1.52,3,.61,navy)
+   }
+   const signal=b.done(),yes=batch(),no=batch()
+   for(let d of [-1,1]){
+    const h=11.05*d
+    no.box(h,6.21,.38,1.1,1.1,.22,0xff2818)
+    yes.box(h,4.95,.38,1.15,1.15,.22,0x14ffa4)
+    for(let j=0;j<10;j++){
+     const off=16*j,dx=x(z-off)-x(z)
+     for(let [q,c] of [[yes,0x3fffd3],[no,0xff5b35]]){
+      q.box(dx+2.01*d,.033,off,.14,.035,6,c)
+      q.beam([dx+d*1.12,.05,off+2],[dx,.05,off],.097,c)
+     }
+    }
+   }
+   const open=yes.done(signal),closed=no.done(signal)
+   for(let d of [-1,1]){glow(open,d*11.05,4.95,1,0x12ffab,9);glow(closed,d*11.05,6.21,1,0xff3300,9)}
+   cue(pass,signal,(dt,rush,q)=>{
+    open.visible=!!(q.late||dt>-.95||rush)
+    closed.visible=!open.visible
+   },9,1)
+   // The operator sends the taxi to the outer lane if you choose the medics.
+   // The local crew waiting at the dock steps out with stretchers only if
+   // the recall has been stopped rather than archived.
+   const team=batch()
+   for(let n=0;n<3;n++){
+    const X=3.7+1.1*n,Z=0.9*(n%2)
+    team.box(X,1.21,Z,.55,.77,.33,n===2?red:0xffed3f)
+    team.box(X,1.64,Z,.32,.33,.31,0xe7a37c)
+    team.box(X,1.83,Z,.39,.12,.4,white)
+    for(let d of [-1,1]){
+     team.box(X+.15*d,.46,Z,.24,.92,.25,navy)
+     team.box(X+.32*d,1.13,Z,.13,.55,.26,0x52c5b6)
+    }
+   }
+   team.box(4.36,.8,1.7,2.54,.21,.98,white)
+   team.box(4.36,.92,1.7,2.16,.1,.88,0xfb7d34)
+   for(let d of [-1,1])team.box(4.36+d*.78,.38,1.7,.09,.76,.65,steel)
+   const crew=team.done()
+   cue((stop-1)/pace,crew,(dt,rush,q)=>{
+    crew.visible=!!q.medic
+    crew.position.x=x(stop)+1.9*(1-ease((dt+2.7)/2.8))
+    crew.position.z=-stop+2
+   },6,7)
+ }
+ if(!last&&id===1){
+   const p=78,z=pace*p,g=batch()
+   g.box(0,0,0,.37,.37,.37,0xffcd59)
+   for(let j=0;j<18;j++)g.box(.21*sin(j),j*.65,0,.12,.56,.13,j<8?0xffb32c:white)
+   const light=g.done()
+   glow(light,0,0,0,0xff5500,25)
+   glow(light,0,0,0,0xffe675,13)
+   cue(p,light,(dt,rush,q)=>{
+    light.visible=!!(q.early||q.late)&&!rush
+    light.position.set(x(z)+7+dt*2,16-dt*1.33,-z-46)
+    light.rotation.z=.4+sin(dt*3)*.16
+   },5,5.8)
+ }
+ if(!last&&id===3){
+   const pass=54,z=pace*pass,b=batch(),m=batch()
+   b.box(0,.58,0,1.5,1.14,1.41,0xd99743)
+   for(let d of [-1,1])b.box(d*.57,.58,0,.085,1.21,1.49,navy)
+   b.box(0,.64,.714,.65,.39,.03,white)
+   const parcel=b.done()
+   cue(pass,parcel,dt=>{
+    const a=ease((dt+.57)/.35);parcel.visible=dt>-.57
+    parcel.position.x=x(z)-1.18-a*.77
+    parcel.rotation.y=.32*a
+   })
+   m.box(0,.56,0,.62,.49,1.72,0xaa1c14)
+   for(let d of [-1,1])m.box(0,.34,.64*d,.25,.66,.62,0x121d2a)
+   m.box(0,1.11,0,.55,.84,.46,0xffae25)
+   m.box(0,1.71,-.08,.45,.41,.5,white)
+   m.box(0,.7,.85,.44,.17,.1,red)
+   const rider=m.done()
+   glow(rider,0,.7,.85,0xff492d,1.6)
+   cue(pass,rider,(dt,rush,q)=>{
+    const a=ease((dt+(q.early?.71:.45))/(q.early?.57:.37)),s=z+dt*pace+1.2
+    rider.position.set(x(s)-2.08+2.65*a,.01,-s)
+    rider.rotation.z=-.33*sin(a*PI)
+    rider.rotation.y=-Math.atan((x(s+1)-x(s-1))/2)
+   },4.2,1.1)
+ }
+ if(!last&&id===7){
+   // The crew pivots the heliostats after a successful deflection.
+   const p=80,z=p*pace
+   for(let d of [-1,1]){
+    const b=batch()
+    b.box(d*10,6,0,.38,12,.38,steel)
+    const base=b.done(),q=batch()
+    q.box(0,0,0,8.7,6,.24,0x50789d)
+    for(let k=-2;k<3;k++)q.box(1.72*k,0,.17,.07,6,.13,white)
+    q.box(0,0,.19,8.7,.11,.09,white)
+    const face=q.done(base),shine=glow(face,0,0,.4,0xfff7bb,17)
+    face.position.set(d*10,12,0)
+    cue(p,base,(dt,rush,r)=>{
+     const tilting=r.early?ease((dt+3.5)/2.5):0
+     face.rotation.x=.31+tilting*1.18
+     shine.visible=!tilting&&sin(3*dt+d)>.2&&!r.reduce
+    })
+   }
  }
 
  let chunks=new Map(),frame=0,lastAim=null
@@ -1503,9 +2514,56 @@ function flight(id,scene,cam,renderer,finale=-1){
   const scan=lastKind==='scan'?bell(hit/1.76):0,clear=lastKind==='evade'?ease(hit/.72)*(1-ease((hit-.72)/2.27)):0,drop=lastKind==='drop'&&hit<.79
   const back=h=>missedKind==='boost'||missedKind==='evade'?ease(h/1.04)*(1-ease((h-1.04)/3.65))*12:0
   const advance=h=>burst(h)-back(miss+h-hit)
-  const s=t*pace+advance(hit),idx=floor(s/160),k=districtAt(s),isRoad=road(k),q=low?2:4
-  for(let [n,o] of chunks)if(n<idx-1||n>idx+q){scene.remove(o);o.traverse(a=>a.geometry?.dispose());chunks.delete(n)}
-  for(let n=idx-1;n<=idx+q;n++)if(!chunks.has(n))chunks.set(n,segment(n))
+  // A shared braking curve brings the escort and vehicle to the same
+  // service bay. The camera hovers for a view of the stopped vehicle,
+  // then accelerates over the seawall. Advance is continuous at both joins.
+  const gap=22,duration=160/pace,brake=(stop-80-gap)/pace
+  const slowdown=u=>{
+    if(!convoy||u<brake)return 0
+    let f=(u-brake)/duration
+    if(f<=1)return 80*f*f
+    const q=sat((u-brake-duration)/9)
+    return 80*(1-ease(q))+9*pace*q*(1-q)**2
+  }
+  const arrival=convoy?ease((t-brake+4)/4):0
+  const intercept=u=>id===0&&u>181?12*(u-181)*ease((u-181)/7):0
+  const roofPass=signalCrew&&!state.rush&&!menu
+  const travel=(u,h)=>{
+    // The medics reach the bay first. Allow three extra seconds for
+    // the turn out of the rooftop hover before crossing the seawall.
+    const lag=roofPass?3*(1-ease((u-175.1)/13)):0
+    if(id===3&&u>=brake+duration)return stop-gap+80*ease((u-brake-duration)/12.7)+8*ease((u-200)/15)
+    const base=(u-lag)*pace-slowdown(u-lag)-intercept(u)+advance(h)*(1-arrival)
+    const start=129.6,end=brake+duration+lag,hold=roofZ-12
+    if(!roofPass||u>end)return base
+    if(u<start)return u*pace-slowdown(u)+advance(h)*(1-ease((u-126)/3.6))
+    if(u<134.55){
+      const f=(u-start)/(134.55-start)
+      return mix(start*pace,hold,ease(f))+pace*(u-start)*(1-f)**2
+    }
+    if(u<155.55)return hold
+    // Match the stationary camera at both ends of the approach.
+    const dt=u-155.55,run=end-155.55
+    const dash=(stop-gap-hold)/(run-4.5)
+    if(dt<5)return hold+dash*dt*dt/10
+    return hold+dash*(dt-2.5)-dash*max(0,dt-run+4)**2/8
+  }
+  const s=travel(t,hit),idx=floor(s/160),k=districtAt(s),q=low?2:4
+  const approach=convoy?1-ease((s-stop+7)/28):0
+  const release=t-brake-duration
+  const chase=convoy?(t<brake?t*pace+gap+(3.17*sin(t*.58)+1.4*sin(t*.32))*(1-arrival):stop-80*(1-sat((t-brake)/duration))**2):0
+  const carLead=convoy&&s<stop+20&&roadDeck(chase)&&roadDeck(chase+5)
+  const dx=convoy?(.51*sin(t*.39)+.26*cos(t*.71))*(1-arrival):0
+  ambulance.visible=carLead
+  if(carLead){
+   at(ambulance,chase,.005,dx)
+   if(id===0){ambulance.children[1].visible=sin(t*16)>0;ambulance.children[2].visible=sin(t*16)<0}
+  }
+  // While hovering off the bridge the ambulance travels out of frame.
+  // Retain the streamed road under the convoy through its return to view.
+  const reach=carLead?max(q,floor((chase+6)/160)-idx):q
+  for(let [n,o] of chunks)if(n<idx-1||n>idx+reach){scene.remove(o);o.traverse(a=>a.geometry?.dispose());chunks.delete(n)}
+  for(let n=idx-1;n<=idx+reach;n++)if(!chunks.has(n))chunks.set(n,segment(n))
   // Hide backtracking sectors and omit fine street signs in the far tier.
   for(let [n,o] of chunks){
    let f=n*160-s,lim=low?94:310
@@ -1518,7 +2576,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     if(m.obj.visible)m.step(m.obj,t)
    }
   }
-  scene.fog.density=(night?.00365:storm?.00385:.0029)*(low?1.58:1)
+  scene.fog.density=(night?.00365:storm?.00385:.0029)*(low?1.58:1)*(id===1?.85:1)
   
   if(gate){
    const pass=id===15?210:id===1?28.8:162,z=pass*pace
@@ -1529,8 +2587,21 @@ function flight(id,scene,cam,renderer,finale=-1){
   // right, climbs above roofs, then carries the line into the next sector.
   let deflect=side*ease(choiceAge/3.8)*(state.rush?1-ease((choiceAge-12)/8):1-ease((local-34.5)/8.7))
   let lane=deflect+(state.rush?0:prior*.31*bell(local/6.6))
-  let drift=(1.24*sin(t*.96)+.78*sin(t*1.58))*(1-.55*abs(lane))+(last?5.9:4.72)*lane
+  const narrow=[6,10,11,13,14].includes(id)
+  const margin=narrow?5.55:id===7?7:convoy?6.4:8.15
+  let drift=(1.24*sin(t*.96)+.78*sin(t*1.58))*(1-.55*abs(lane))+(last?5.9:margin)*lane
+  // A low pass skims one side, a survey pass swings out above the opposite side.
+  if(!last&&!menu&&!reduce)drift+=.76*lane*sin(local*.61+id)
+  if(roofPass)drift*=1-.53*ease((t-156)/2)*(1-ease((t-164)/2))
+  if(convoy)drift=mix(drift,3.9*sin(1.43+release*.64),arrival*approach)
+
   
+  if(!last&&!menu&&!reduce){
+   const arcs=({4:[[18,11,-4],[147,12,5]],6:[[25,13,-3],[181,14,4]],7:[[31,17,6],[125,11,-4]],
+    9:[[31,15,5],[98,17,-6]],10:[[17,19,6],[144,21,-6]],11:[[18,14,5],[106,16,-5]],
+    13:[[33,9,5],[106,18,-5]],14:[[66,14,4],[91,18,-4]],15:[[44,18,4.5],[132,15,-5],[193,9,4]]})[id]
+   if(arcs)for(let [start,width,bend] of arcs)drift+=bend*bell((t-start)/width)*(1-.86*abs(lane))
+  }
   let A=alt(s),y=A+.22*sin(t*2.84)+(lastKind==='rescue'?-1.3:lastKind==='boost'?1.2:0)*power+7.3*clear
   
   // Smooth out changes between districts while the climb is held.
@@ -1540,25 +2611,59 @@ function flight(id,scene,cam,renderer,finale=-1){
   if(!last)y=max(5.33,y)
   if(lastKind==='evade'&&hit<.6)climb+=1.6*ease((hitPhase-.68)/.32)*(1-ease(hit/.6))
   if(missedKind==='evade'&&miss<2.7)climb+=1.6*(1-ease(miss/.66))+2.4*bell(miss/2.7)
-  let speed=(pace+(advance(hit+.01)-advance(hit-.01))*50)*Math.hypot(1,(x(s+1)-x(s-1))/2,(alt(s+1)-alt(s-1))/2)
+  let speed=max(0,(travel(t+.01,hit+.01)-travel(t-.01,hit-.01))*50)*Math.hypot(1,(x(s+1)-x(s-1))/2,(alt(s+1)-alt(s-1))/2)
   const zBank=s+(last?8:14)
   const curvature=(x(zBank+23)+x(zBank-23)-x(zBank)*2)
-  const maxLean=alpine(k)?.49:dry(k)?.43:.35
-  let angle=max(-maxLean,min(maxLean,curvature*.096+side*.31*sin(PI*sat(choiceAge/4.5))-.134*lane))
+  const maxLean=narrow?.49:id===7?.43:convoy?.39:.35
+  let angle=max(-maxLean,min(maxLean,curvature*(convoy?.168:.096)+side*.41*sin(PI*sat(choiceAge/4.5))-.134*lane))
   let bank=(angle+.022*sin(t*2.4)+fall*(missedKind==='evade'?.115:.034)*sin(t*24)+(lastKind==='evade'?clear*.155*sin(hit*2.36):0))*(reduce?.25:1)
   let D=last?31:22+3.6*ease((A-12)/48)
+  if(convoy)y=mix(y,6.9+2.4*ease((release+1.5)/3.6),arrival*approach)
   cam.position.set(x(s)+drift,y+climb+fall*(reduce?.036:.149)*sin(t*23),-s)
   let pitch=min(.205,max(-.26,(alt(s+D)-A)/D))
   look.set(x(s+D)+drift*.65,y+pitch*D-1.32-A*.119+climb*.65,-s-D)
-  if(last){
-   let dir=finale%2?1:-1
-   cam.position.x+=dir*7*cos(t*.16);look.x+=dir*7*sin(t*.22);bank*=.4;look.y-=y*.32
-   cam.position.y+=[8,1,5,7,-2,2][finale]*bell(t/33)
-   if(finale===2){
-     cam.position.y+=4*bell(t/15);look.y=sea.position.y+1
-     look.x=x(s+D)+7*sin(t*.69)
-   }
+  const ferryPos=id===0?travel(216,0)+30+22.7*(t-216):13.5*pace+12*(t-13.5)
+  const trackShip=id===0&&t>177.9
+  if(trackShip){
+   const lead=vec(x(ferryPos)+3.2,tide+5,-ferryPos)
+   const dir=lead.sub(cam.position).normalize()
+   look.lerp(cam.position.clone().addScaledVector(dir,D),.77*ease((t-177.9)/4))
   }
+  if(carLead){
+   // Hold the roofline through crests. Ease off the lock while crossing
+   // the parked van to avoid a sudden look back into the pier.
+   const follow=(roofPass?ease((chase-s-9)/12):1)*(1-ease((s-stop+20)/16))*(.56+.38*ease((y-10)/20))
+   look.lerp(vec(ambulance.position.x,3.8,-chase),follow)
+  }
+  if(signalCrew)signalCrew(t,side,choiceAge,state.rush)
+  if(roofPass&&t>129.6&&t<161.5){
+    const u=sat((t-134.55)/21),closer=ease((t-143.35)/3.1)
+    const approach=ease((t-131.22)/3.33),depart=ease((t-155.39)/1.69),hover=approach*(1-depart)
+    const radius=cam.aspect<.8?13.8*max(1,.52/cam.aspect):9.3
+    const dist=radius-1.41*closer+.64*cos(5*u)
+    cam.position.x=mix(cam.position.x,roofX+2.6*cos(PI*u),hover)
+    cam.position.z+=hover*(dist-12)
+    const lift=bell((t-131.2)/3.35)*18+bell((t-154.85)/4.2)*31
+    cam.position.y=mix(cam.position.y,roofY+4.65+.59*cos(6*u),hover)+lift
+    y=cam.position.y
+    look.lerp(vec(roofX,roofY+1.06,-roofZ),ease((t-130.75)/3)*(1-depart))
+    bank*=1-hover
+    speed=mix(speed,1+.55*sin(6*u),hover)
+  }
+  if(roofPass&&t>=155.55&&t<173.75){
+    const f=ease((t-155.55)/2.55)*(1-ease((t-169.15)/4.6))
+    bank*=1-.6*f
+    y=cam.position.y+=12.8*f;look.y+=8*f
+  }
+  if(id===3&&t>=brake+duration-1.4){
+    const pano=ease((release+1.4)/3.2),docked=ease((s-stop+18)/52)
+    cam.position.x=mix(cam.position.x,x(stop)+.42*sin(t*.46),pano)
+    y=cam.position.y=mix(cam.position.y,8.6-3.83*docked+.09*sin(t*2),pano)
+    look.lerp(vec(x(stop),5.41-.86*docked,-s-23),pano)
+    bank*=1-pano
+    speed=max(0,(travel(t+.01,hit)-travel(t-.01,hit))*50)
+  }
+  if(witness){witness(t);bank=0}
   if(bypass){
    const u=sat(t/16.5),portrait=cam.aspect<.8
    const rise=ease(u*1.34)
@@ -1572,28 +2677,10 @@ function flight(id,scene,cam,renderer,finale=-1){
   cam.fov=(last?bypass?59:54:menu?66:69+min(9,(speed-43)*.185)+surge*(reduce?.35:1))+(cam.aspect<.8?9:0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   trim.scale.x=cam.aspect*.75;trim.position.y=-.116-(cam.fov-70)*.008;trim.visible=!(last||menu)
   dome.visible=!!sm.image;dome.position.copy(cam.position);dome.position.y+=398;dome.rotation.y=-.44+.0018*t
-  sea.position.z=-s;sea.position.y=last?(.16+[5.3,7,3,4.5,8,.38][finale]*ease(t/12)):-.02
+  sea.position.z=-s;sea.position.y=last?flood(t):tide
   atmosphere(t,s,low,reduce)
-  uniforms.clock.value=t;uniforms.mode.value=dry(k)&&k!=='oasis'?2:isRoad?1:0
-  // Ambulance and van have a visible independent life before a catch-up
-  // cue, with an opening lane left clear for them on the bridge.
-  let chase=t*pace+24+4.2*sin(t*.7),carLead=(id===0||id===3)&&road(districtAt(chase))&&road(districtAt(chase+6))&&road(districtAt(chase-6))&&!last
-  if(carLead&&lastKind==='boost')chase+=13*ease((hit-.22)/1.6)
-  if(carLead&&missedKind==='boost')chase+=14*bell(miss/2.9)
-  if(carLead&&!road(districtAt(chase+6)))carLead=false
-  ambulance.visible=carLead
-  if(carLead){
-   at(ambulance,chase,.04,1.43*cos(t*.6))
-   if(id===0){ambulance.children[1].visible=sin(t*16)>0;ambulance.children[2].visible=sin(t*16)<0}
-  }
-  lead.visible=escort.visible=last&&!bypass
-  if(last&&!bypass){
-   let u=s+24+4*cos(.23*t)
-   at(lead,u,y-2+2*cos(t*.32),6*sin(t*.3))
-   at(escort,u+8,y+1+4*sin(t*.42),-6*cos(t*.31))
-   lead.rotation.z=.14*sin(t*.5);escort.rotation.z=-.13*sin(t*.5)
-   if(finale===4||finale===2)escort.visible=false
-  }
+  uniforms.clock.value=t;uniforms.mode.value=0
+  lead.visible=escort.visible=false
   if(bypass&&state.extracted&&t<5){
     const frac=ease(t/5)
     escort.visible=true
@@ -1602,9 +2689,14 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
   traffic.forEach((o,j)=>{
    let dir=j%2?1:-1,v=(j*33+18*dir*t-s)%396,z=s+((v+396)%396)-15
-   o.visible=road(districtAt(z))&&road(districtAt(z+6))&&road(districtAt(z-6))&&(!low||j<8)&&z-s<(low?103:225)
-   if(carLead&&abs(chase-z)<9)o.visible=false
-   if(o.visible){at(o,z,.04,dir*(j%3?6.92:3.16));if(dir<0)o.rotation.y+=PI}
+   // Each car has a lane. Never hide a car to clear space for another.
+   // Past the service junction the final approach is emergency traffic only.
+   const outside=j%3!==0&&!(id===0&&j===1)
+   const yieldLane=id===0&&j===1&&state.side<0&&t<43.2?ease((t-23)/2.2)*(1-ease((t-34)/3)):0
+   const offset=dir*(outside?7.72:4.12+2.3*yieldLane)
+   const pass=(z-dir*18*t)/(pace-dir*18)
+   o.visible=roadDeck(z)&&pace*pass<quay-720&&(!low||j<8)&&z-s<(low?142:285)
+   if(o.visible){at(o,z,.005,offset);if(dir<0)o.rotation.y+=PI}
   })
   pedestrian.forEach((o,j)=>{
    let z=s+((j*17+((1.8*t-s)%183+183))%183),a=districtAt(z)
@@ -1615,46 +2707,57 @@ function flight(id,scene,cam,renderer,finale=-1){
     o.userData.animate(t)
    }
   })
-  // A ferry doing 12 m/s enters view and is overtaken. The wake and bridge
-  // are kept outside the camera route, including on the rescue approach.
-  const ferryTime=({0:204,1:13.5,9:59,10:146,11:70,15:151})[id]
-  boat.visible=!last&&abs(t-ferryTime)<10
+  // First responders run to the receiving bay after the vehicle brakes.
+  if(convoy&&s>quay-340&&s<stop+24){
+   for(let j=0;j<3;j++){
+    const o=pedestrian[j],d=j===1?-1:1,f=sat((release+4-j*.3)/4.6)
+    o.visible=true
+    o.position.set(x(stop)+d*(14-10.1*f),.02,-stop+j*1.7-1.8)
+    o.rotation.y=d*1.57
+    o.userData.animate(t*1.38*Number(f<1))
+   }
+  }
+  // Close on the ferry from astern. The helicopter eases to an intercept
+  // speed after leaving the pier. No craft is spawned inside the highway.
+  boat.visible=!last&&(id===0?t>=168:id===1&&abs(t-13.5)<10)
   if(boat.visible){
-   const u=ferryTime*pace+12*(t-ferryTime)
-   at(boat,u,.15*sin(t*1.63),id===1?-17:17)
+   const u=ferryPos
+   at(boat,u,tide+.15*sin(t*1.63),id===1?-17:3.2)
    boat.rotation.z=.047*sin(t*1.36)
   }
   launches.forEach((o,j)=>{
    if(finale===2){
     const z=55+6.15*t+j*27
-    at(o,z,sea.position.y+.13*sin(3*t+j),(j?-1:1)*(5+2.7*cos(t*.67+j)))
+    at(o,z,sea.position.y+.13*sin(3*t+j),j?-8:-1.1+1.8*cos(t*.67))
     o.visible=true;o.rotation.y+=.26*sin(t*.72+j)
     o.rotation.z=.056*sin(t*3.6+j)
     return
    }
-   const p=({1:30.5,4:63,9:194,10:109.3,11:189.5,15:146})[id]+j*.48
+   const p=({1:34.5,9:194})[id]+j*.48
    o.visible=!last&&abs(t-p)<6.2
    if(o.visible){
     const dir=j?1:-1,dt=t-p,u=pace*p+dt*23
-    at(o,u,.15*sin(t*3+j),dir*(3.31+min(16,dt*dt*8)))
-    o.rotation.y+=dir*(dt<0?.51:-.33)*min(1,abs(dt)*1.7)
+    const f=Math.tanh(dt*.83)
+    at(o,u,tide+.15*sin(t*3+j),dir*(4.6+13*f*f))
+    o.rotation.y=-Math.atan((x(u+1)-x(u-1))*.5+dir*21.58*f*(1-f*f)/23)
     o.rotation.z=.08*cos(t*3);o.rotation.x=.065*sin(t*5)
    }
   })
-  birds.visible=!last&&['ice','cliff','falls','bay','oasis','snow','ship'].includes(k)&&t%28<9
+  const crossTime=({10:137,13:187})[id]
+  birds.visible=!last&&abs(t-crossTime)<5.5
   if(birds.visible){
-   let q=t%28,u=s+198-21*q
-   at(birds,u,A+8+8*sin(t*.3),31-5*q)
+   let dt=t-crossTime,u=pace*crossTime+7*dt
+   at(birds,u,alt(pace*crossTime)+5.1+1.8*sin(dt),-7.4*dt)
    birds.rotation.z=.25*sin(t*.76)
   }
   for(const event of shows){
    const dt=t-event.time
    event.root.visible=dt>=-event.early&&dt<=event.late
-   if(event.root.visible)event.animate(dt,state.rush)
+   if(event.root.visible)event.animate(dt,state.rush,state)
   }
   // Before a choice, leave a clear view of the city. On dispatch a second
   // rescue craft skims the low line, or a survey aircraft climbs out.
-  const dispatch=side!==0&&choiceAge>=0&&choiceAge<(state.rush?4.5:7.65)&&!last&&!menu
+  const dispatch=!(id===3&&t>180)&&(state.dispatch||state.rush)&&side!==0&&choiceAge>=0&&choiceAge<(state.rush?4.5:7.65)&&!last&&!menu
   let wingPoint=null
   if(dispatch){
     const f=choiceAge,z=s-7+f*29
@@ -1790,7 +2893,17 @@ function flight(id,scene,cam,renderer,finale=-1){
    sea.visible=false;trim.visible=false;rain.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,mirror);renderer.setRenderTarget(null)
    sea.visible=true;trim.visible=!(menu||last);rain.visible=!last
   }
-  return {x:point.x*.5+.5,y:.5-point.y*.5,speed,bank,height:y,theme:k,label,wingPoint}
+  function screenPosition(obj,height,velocity=0){
+    if(!obj.visible)return null
+    const p=obj.position.clone();p.y+=height
+    const distance=p.distanceTo(cam.position);p.project(cam)
+    return {x:.5+.5*p.x,y:.5-.5*p.y,visible:abs(p.z)<1&&abs(p.x)<1&&abs(p.y)<1,distance,speed:velocity}
+  }
+  return {x:point.x*.5+.5,y:.5-point.y*.5,speed,bank,height:y,theme:k,label,wingPoint,
+    torches:roofPass&&t>=134.4&&t<=143.4?torches.map(o=>screenPosition({visible:true,position:o.getWorldPosition(new V())},0)):[],
+    convoy:screenPosition(ambulance,1.72,pace*(1-sat((t-brake)/duration))),
+    ferry:screenPosition(boat,4,id===0?22.7:12),launch:screenPosition(launches[0],1.5,23)}
+
  }
  update.release=()=>{rt.dispose();mats.forEach(m=>m.dispose());maps.forEach(t=>t.dispose())}
  return update

@@ -40,8 +40,8 @@ const chapters = [
         "Guide them inside|引导家属避风|帶佢哋入屋",
         "Read the torch code|辨认灯号|睇清楚燈號",
         "The last woman reaches the stairwell as a sign comes loose.|最后一位女士刚进楼梯间，招牌就被吹落了。|最後嗰位太太啱啱入樓梯間，個招牌就吹甩咗。",
-        "Two flashes. Then six. They're giving us the hull number, 26.|先闪两下，再闪六下。是船号，26。|閃兩吓，再閃六吓。係船號，26號。",
-        "The lights on the roof fade behind us.|身后楼顶的灯光渐渐淡去。|天台啲燈愈嚟愈遠。",
+        "They're giving us the hull number. Send both digits to the pier.|他们在报船号。把两个数字发给码头。|佢哋報緊船號。兩個數字都傳去碼頭。",
+        "They’re still signalling. I’ll send their position to the harbour patrol.|他们还在打信号。我把位置发给水警。|佢哋仲打緊燈。我話畀水警知佢哋喺邊。",
         "That's our old block on the left. We grew up watching the boats.|左边是我们以前住的大楼。我们从小在那儿看船。|左手邊我哋以前住嗰棟樓。由細睇船睇到大。"
       ],
       [
@@ -222,8 +222,8 @@ const chapters = [
         "Seal the shipment|为货物加封|封好批貨",
         "The wing's in the hold with the pumps. I'll take the jump seat. You get some sleep.|飞机和水泵都进了货舱。我坐折叠椅。你睡一会儿。|架機同啲水泵入晒貨艙。我坐摺櫈，你瞓陣。",
         "Seal numbers sent to my editor. Next stop, Osaka.|封条号已发给编辑。下一站，大阪。|封條號碼交咗畀編輯。下一站，大阪。",
-        "They're folding your wings now. Osaka by dawn.|他们在折叠机翼。天亮前到大阪。|佢哋摺緊你對翼。天光前到大阪。",
-        "The recall team can travel with the returns. Fold the wings for loading.|召回小组可以随退货同行。收起机翼，准备装机。|回收小組可以跟貨走。摺埋機翼上貨機。"
+        "They’re clearing the cargo bay. Osaka by dawn.|他们在清理货舱。天亮前到大阪。|佢哋清緊貨艙，天光前到大阪。",
+        "The freighter is on the apron. Follow the van to the loading ramp.|货机已停在停机坪，跟着货车前往装货坡道。|貨機喺停機坪，跟住架貨車去上貨斜台。"
       ]
     ]
   },

@@ -33,7 +33,7 @@ const fieldNotes = {
     ["City map|市区地图|市區地圖", "A red circle puts the band’s street inside the trial area.|红圈把乐队排练的街道划进了试验区。|隊樂隊排練嗰條街，就喺試驗區個紅圈入面。"],
     ["Compass|指南针|指南針", "A bearing scratched into the rim lines up with the river bend.|铜边上刻下的方位正对着河湾。|銅邊刻低嗰個方位，啱啱對正條河轉彎嗰度。"],
     ["Passport|护照|護照", "The inspector’s initials match the ones on both reports.|护照上督察的姓名首字母与两份报告上的一致。|護照上面個督察嘅英文名縮寫，兩份報告都有。"],
-    ["Entry log|出入记录|出入紀錄", "Tangier, berth four. His name is on tomorrow’s sailing list.|丹吉尔四号泊位。明天的乘船名单上有他的名字。|丹吉爾四號泊位。聽日嗰班船嘅名單有佢個名。"]
+    ["Entry log|出入记录|出入紀錄", "His sailing from Tangier is tomorrow. One berth has enough clearance.|他明天从丹吉尔启航，只有一个泊位能容得下那艘船。|佢聽日喺丹吉爾開船，得一個泊位夠大。"]
   ],
   12: [
     ["Microphone|麦克风|咪高峰", "The red light comes on before Ruth says her first word.|露丝还没开口，红灯已经亮了。|露絲都未開口，盞紅燈已經着咗。"],
@@ -41,8 +41,8 @@ const fieldNotes = {
     ["Spillway map|泄洪道地图|排洪道地圖", "The old channel runs under the stalls. A second line forks off.|旧水道从摊位下穿过。旁边还分出一条线。|舊水道喺檔口底穿過，隔籬仲分咗條線出去。"],
     ["Market model|市场模型|街市模型", "Two missing blocks form a lane out of the crowded square.|模型空出两格，留了一条窄路通往广场外。|模型留空咗兩格，啱啱有條窄路行出廣場。"],
     ["Market feed|市场画面|街市畫面", "Seven hands up on camera three. The counter beside it reads zero.|三号镜头里有七只手举起。旁边的计数器显示零。|三號鏡頭影到七隻手舉起，隔籬個數字仲係零。"],
-    ["Voting keys|表决键|表決掣", "Ruth’s panel is dark. Eleven delegates can still cast a vote.|露丝的表决器已熄灭。还有十一位代表可以投票。|露絲個表決掣熄咗燈。仲有十一個代表投得票。"],
-    ["Briefcase|公文包|公事包", "An open envelope on top is addressed to the duty judge.|最上面是一只未封口的信封，收件人是值班法官。|最面個信封仲未封口，上面寫住值班法官收。"],
+    ["Voting keys|表决键|表決掣", "Ruth declares a conflict. She must stand down before the vote.|露丝声明存在利益冲突，表决前必须回避。|露絲申報利益衝突，投票前要避席。"],
+    ["Briefcase|公文包|公事包", "The envelope contains home addresses. Its flap is still open.|信封里有证人的家庭住址，封口还是开的。|信封入面有證人住址，仲未封口。"],
     ["Signature|签字|簽署", "The clerk left one blank line under the sworn statements.|书记员在宣誓证词下留了一行空白。|書記喺宣誓證供下面留空咗一行。"],
     ["Brass bell|铜铃|銅鐘", "The clerk’s thumb has polished a bright spot on the bell.|书记员常按的位置，铜铃顶端已磨得发亮。|書記成日撳嗰個位，個銅鐘頂磨到立立令。"],
     ["Minutes|会议记录|會議紀錄", "Six for, five against. The handover covers only the market gate.|六票赞成，五票反对。移交的只有市场闸门。|六票贊成，五票反對。淨係交出街市嗰道閘。"]
