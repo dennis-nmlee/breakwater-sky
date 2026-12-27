@@ -4,12 +4,12 @@ function flight(id,scene,cam,renderer,finale=-1){
  const T=THREE, V=T.Vector3, {sin,cos,PI,abs,min,max,floor,pow}=Math, tau=2*PI
  const sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t, ease=x=>sat(x)**2*(3-2*sat(x)), bell=x=>sin(PI*sat(x))**2
  const color=c=>new T.Color(c), pick=(a,n)=>a[Math.abs(n)%a.length], vec=(x,y,z)=>new V(x,y,z)
- const last=finale>=0
+ const last=finale>=0,bypass=finale===5
  if(last) id=15
  const sky=last?[2,2,3,3,1,0][finale]:[0,1,1,0,2,2,3,2,2,2,3,1,1,3,1,2][id],night=sky===0,storm=sky===1
  const fog=[0x674f83,0x819eac,0xe8b497,0x8cb9d3][sky], top=[0x11132e,0x324860,0x526d95,0x1162a4][sky]
  const pace=last?14:[48,65,0,60,52,0,62,76,0,53,70,62,0,78,65,54][id]
- const themes=last?['town','town','town','town','town']:{0:'city tower port bridge tower',1:'bay port bay bay bridge',3:'bridge casino bridge tower cause',4:'factory port factory town factory',6:'rift pine falls rift falls',7:'sand solar oasis solar sand',9:'port ship port town ship',10:'cliff ship cliff bay cliff',11:'town bay town pine bay',13:'snow rift ice snow ice',14:'ice dam pine dam rift',15:'town tower town bay town'}[id].split(' ')
+ const themes=last?['town','town','town','town','town']:{0:'city tower port bridge bay',1:'bay port bay bay ship',3:'bridge casino bridge tower cause',4:'factory port factory town factory',6:'rift pine falls rift falls',7:'sand solar oasis solar sand',9:'port ship port town ship',10:'cliff ship cliff bay cliff',11:'town bay town pine bay',13:'snow rift ice snow ice',14:'ice dam pine dam rift',15:'town town town bay town'}[id].split(' ')
  const timeAt=s=>s/pace, section=s=>min(4,max(0,floor(timeAt(s)/43.2)))
  const theme=s=>themes[section(s)],districtAt=s=>theme(160*floor(s/160)+80)
  const road=k=>['city','tower','casino','bridge','cause'].includes(k)
@@ -19,22 +19,52 @@ function flight(id,scene,cam,renderer,finale=-1){
  let seed=76
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const noise=n=>{let k=sin(n*773.41+id)*7103.43;return k-floor(k)}
- const bend=id===0?.76:id===3?.78:id===13?1.16:1
- const x=s=>bend*(86*sin(s*.0058+id)+14*sin(s*.017-id)+(last?3.4:2.9)*sin(s*.034))+115*sin(s*.00296)
- const rise=(s,h=0)=>{
-   const t=timeAt(s),b=section(s),p=t-b*43.2,k=theme(s),mountain=alpine(k)
-   const profile=[7,12,28,17,6,8,32,45,9,5.6,6],r=p/4.32,l=floor(r),q=(l+b*3+id)%10
-   let y=mix(profile[q]||7,profile[(q+1)%10],ease(r-l))
-   if(id===0&&t<15)y=mix(6, y, ease((t-10.7)/4.3))
-   if(mountain)y=y*1.25+68*bell((p-10)/22)
-   else if(k==='bay'||k==='tower'||k==='casino'||dry(k))y+=50*bell((p-4)/17)
-   if(k==='dam')y+=60*bell((p-22)/15)
-   if(!last&&id===10)y+=42*bell((p-25)/14)
-   if(!last&&id===7)y+=21*bell((p-31)/11)
-   if(!last&&id===15)y+=38*bell((p-25)/15)
-   if(!last&&id===4)y+=28*bell((p-20)/15)
-   if(!last&&id===3&&k==='bridge')y+=32*bell((p-20)/15)
-   return (last?16+29*bell(t/64)+5*cos(t*.15):y)+h
+ // Horizontal curvature is kept continuous in metres, including at scenery cuts.
+ // Low passes leave enough clearance for moving road vehicles.
+ const bends={
+  0:[.72,.77,.58],1:[.54,.66,.63],3:[.68,.75,.65],4:[.77,.82,.79],
+  6:[1,.98,.76],7:[.87,.84,.54],9:[.73,.87,.62],10:[.64,1.06,.8],
+  11:[.74,.74,.54],13:[1,1.12,.97],14:[.94,1,.84],15:[.81,.74,.68]
+ }[id]
+ const x=s=>bends[0]*86*sin(s*.0058+id)+bends[1]*14*sin(s*.017-id)+bends[2]*2.9*sin(s*.034)+115*sin(s*.00296)
+ // Each flight has its own vertical route. Controls are spaced 10.8 seconds
+ // apart and joined with monotone Hermite splines to avoid snapping on crests.
+ const levels={
+  0:[6.7,5.45,9,6.4,9,18,62,13,9,35,16,6,9,6,16,47,12,8,41,22,10],
+  1:[27,8,24,6,13,57,13,5,9,7,29,12,8,19,53,12,6,15,10,6,15],
+  3:[8,5.8,8,19,51,12,6,11,6,7,14,9,13,66,18,6,8,19,6,10,34],
+  4:[12,9,7,16,57,28,6,9,13,28,7,8,11,9,37,53,16,6,28,10,7],
+  6:[66,21,6,13,32,64,16,9,38,22,6,12,48,116,13,6,27,53,14,7,46],
+  7:[8,34,53,15,9,7,18,6,12,38,17,6,35,67,21,8,6,40,29,8,23],
+  9:[16,36,12,9,45,23,11,6,8,23,13,29,8,11,17,51,23,10,22,7,12],
+  10:[33,13,5.8,9,63,26,7,18,29,11,5.8,22,13,7,23,6,8,14,68,21,9],
+  11:[72,22,8,14,38,13,8,18,10,6,15,33,9,12,44,11,8,38,15,6,21],
+  13:[129,49,8,17,75,94,22,12,35,17,6,37,84,116,36,8,7,49,21,9,5.7],
+  14:[18,66,25,6,9,16,10,6,32,28,9,6,43,117,61,11,7,39,77,24,14],
+  15:[17,7,5.8,9,14,22,7,11,21,7,11,5.9,12,34,11,6,15,10,6,8,7]
+ }[id]
+ function rise(s){
+   const t=timeAt(s)
+   if(last)return 16+29*bell(t/64)+5*cos(t*.15)
+   let j=min(19,max(0,floor(t/10.8))),f=sat(t/10.8-j),a=levels[j],b=levels[j+1]
+   const slope=(u,v)=>u*v>0?2*u*v/(u+v):0
+   let m=slope(a-(levels[j-1]||a),b-a),n=slope(b-a,(levels[j+2]||b)-b)
+   let y=mix(a,b,ease(f))+f*(1-f)*((1-f)*m-f*n)
+   // Sequence peaks are timed against local architecture. Fewer manoeuvres in
+   // the van chase leave the taillights in sight between casino flyovers.
+   if(id===0)y+=18*bell((t-10.9)/8.4)+28*bell((t-75)/10)
+   if(id===1)y+=14*bell((t-76)/9)+21*bell((t-120)/11)
+   if(id===3)y+=13*bell((t-71)/7.4)+9*bell((t-116)/8.7)
+   if(id===4)y+=20*bell((t-73)/7)+23*bell((t-178)/8)
+   if(id===6)y+=26*bell((t-112)/8)+25*bell((t-154)/11.5)
+   if(id===7)y+=19*bell((t-82)/10)+25*bell((t-172)/8.5)
+   if(id===9)y+=32*bell((t-71)/9.7)+27*bell((t-117)/9)
+   if(id===10)y+=25*bell((t-27)/7)+32*bell((t-154)/9.7)
+   if(id===11)y+=24*bell((t-103)/8)+22*bell((t-154)/9)
+   if(id===13)y+=47*bell((t-30)/10.6)+30*bell((t-174)/9.6)
+   if(id===14)y+=54*bell((t-38)/12)+30*bell((t-119)/10)
+   if(id===15)y+=16*bell((t-35)/7)+28*bell((t-114)/9)
+   return y
  }
  scene.background=color(top);scene.fog=new T.FogExp2(fog,night?.00365:storm?.00385:.0029)
  cam.near=.16;cam.far=1550
@@ -61,7 +91,28 @@ function flight(id,scene,cam,renderer,finale=-1){
   t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=1;maps.push(t);return t
  }
  function mat(opts){let m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,...opts});mats.push(m);return m}
- mat({});for(let i=0;i<4;i++)mat({map:tex('wall'+i)})
+  // Painted masonry replaces the commercial facade atlas in Geneva.
+ function genevaFacade(n){
+  return surface(512,512,g=>{
+    const ground=night?['#89736a','#897b73','#897773','#8b8175']:['#d7b6a4','#bda893','#d5c6ac','#cdac97']
+    g.fillStyle=ground[n];g.fillRect(0,0,512,512)
+    for(let r=0;r<7;r++){
+     g.fillStyle=night?'#bfac98':'#eeecd5';g.fillRect(0,r*73+62,512,5)
+     g.fillStyle='#5f564f';g.fillRect(0,r*73+67,512,3)
+     for(let c=0;c<8;c++){
+      const x=c*64+14,y=r*73+9
+      g.fillStyle=night?'#c9b6a0':'#ece3cc';g.fillRect(x-2,y-3,40,52)
+      g.fillStyle='#1a2635';g.fillRect(x,y,36,45)
+      g.fillStyle=night&&noise(c*74+r+n)>.38?'#ffce83':night?'#435674':'#586983'
+      g.fillRect(x+3,y+3,30,40)
+      g.fillStyle='#342e30';g.fillRect(x+16,y,3,45);g.fillRect(x,y+14,35,3)
+      g.fillStyle=n%2?'#365454':'#494450'
+      for(let j of [-1,1])g.fillRect(x+13+j*25,y,10,46)
+     }
+    }
+  })
+ }
+ mat({});for(let i=0;i<4;i++)mat({map:last?genevaFacade(i):tex('wall'+i)})
  const sm=tex('sky'+sky);sm.wrapT=T.ClampToEdgeWrapping;sm.wrapS=T.MirroredRepeatWrapping;sm.repeat.set(sky===2?1.16:1.64,1);sm.offset.x=sky===2?.055:-.09
  const dome=new T.Mesh(new T.CylinderGeometry(820,820,870,64,1,true),new T.MeshBasicMaterial({map:sm,side:T.BackSide,fog:false,depthWrite:false}))
  dome.renderOrder=4;scene.add(dome)
@@ -71,7 +122,8 @@ function flight(id,scene,cam,renderer,finale=-1){
  }
  const signs=['九龍','飛行','天星','夜航','南風','茶座','東亞','海運','雲端','電器','緊急','風雨','OSAKA','SOL','GENÈVE','新港']
  function surface(w,h,draw){let c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:w===1024}));let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;maps.push(t);return t}
- const logo=surface(1024,1024,g=>{
+ const logo=surface(last?16:1024,last?16:1024,g=>{
+  if(last)return
   for(let j=0;j<16;j++){let a=j%8*128,b=floor(j/8)*512,ink=pick(['#ff345e','#03f9ff','#ffb348','#f563ff','#affff9'],j)
   g.fillStyle='#15162e';g.fillRect(a,b,128,512);g.strokeStyle=ink;g.shadowColor=ink;g.lineWidth=6;g.shadowBlur=15;g.strokeRect(a+7,b+7,114,498)
   let word=signs[j],latin=['KOWLOON','AIR','STAR','NIGHT','WIND','TEA','EAST','PORT','CLOUD','VOLT','S.O.S','RAIN','OSAKA','SOL','GENÈVE','PIER'][j]
@@ -145,7 +197,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    }
   }
   if(h>72){box(X,h+8,Z,.26,14,.26,steel);box(X,h+15,Z,.58,.45,.58,red)}
-  if(n%2===1)box(X,h-.3,Z,w+.25,.48,d+.25,night?trim:white)
+  if(n%2===1)box(X,h-.3,Z,w+.25,.48,d+.25,night&&!last?trim:white)
   if(k==='town'){
     box(X,.48,Z,w+1,.65,d+1,0x62554d)
     for(let side of [-1,1]){
@@ -155,7 +207,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
     box(X+w*.24,h+3,Z,1,5,1,steel)
   }
-  if(night&&n%4!==0){
+  if(night&&!last&&n%4!==0){
    let j=(n+id)%12,y=min(h-11,rand()*18+5),u=X-w*.42,b=Z+d/2+.36
    quad([u,y,b],[u+3.7,y,b],[u+3.7,y+14,b],[u,y+14,b],0xffffff,1.4,5,.123,.494,j%8/8+.001,j<8?.502:.002)
    box(X+w*.48,h*.5,Z+d*.501,.25,h,.25,trim)
@@ -283,7 +335,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     lathe(B,U,Z,[[0,13],[81,9],[82,16,night?cyan:amber],[84,16],[91,12],[99,5]],white,12,night?2:3)
     lathe(B,U,Z,[[98,4],[117,2,red],[119,2],[144,.4]],white,8)
    }
-   if(k==='city'&&i%2===0){
+   if(k==='city'&&i%4===0){
     const b=batch()
     for(let l of [-1,1]){
      b.box(4*l,0,0,7,3.25,2.6,0x317e73)
@@ -292,7 +344,7 @@ function flight(id,scene,cam,renderer,finale=-1){
      b.beam([3*l,1.6,0],[4*l,2.6,0],.12,navy)
      b.beam([4*l,2.6,0],[3*l,3.6,0],.12,navy)
     }
-    let H=alt(s)+24
+    let H=alt(s)+20
     box(a,H,Z,45,1.3,5,steel);box(a,H+5.95,Z,47,.12,.12,steel)
     for(let l of [-1,1])box(a+18*l,H/2,Z,1.2,H,3.1,steel)
     make(b,a,H+2.4,Z,(o,t)=>o.position.x=a+31*sin((t-timeAt(s)+.91)*.49))
@@ -300,7 +352,7 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
   if(k==='casino'){
    const U=a+d*45
-   if(i%3===1){
+   if(i%7===1){
     for(let v of [-1,1])beam([U+v*19,0,Z],[U,48,Z],2,stone)
     const b=batch()
     for(let z of [-3,3])ring(b,0,0,z,36,1.3,0xffb269,32)
@@ -318,7 +370,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }
   }
-  if((k==='bay'||k==='bridge'||k==='cause')&&id<4&&i%3!==2){
+  if((k==='bay'||k==='bridge'||k==='cause')&&id<4&&i%5===2){
    let U=a+d*64
    if(i%3===1)beacon(U,Z)
    else{
@@ -391,7 +443,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     make(b,a,6,Z,(o,t)=>{o.rotation.x=.67*sin(t*.7+i)})
    }
   }
-  if(k==='cliff'&&i%3!==0){
+  if(k==='cliff'&&i%4===0){
    if(i%3===1)beacon(a+54,Z)
    else{
     let U=a+65
@@ -402,7 +454,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }
   }
-  if((k==='ship'||k==='bay')&&id>=9&&i%3===0){
+  if((k==='ship'||k==='bay')&&id>=9&&i%5===0){
    let U=a-d*42
    if(id===11||id===15){
     lathe(B,U,Z,[[-1,6],[1,6],[1.2,1],[36,1.7],[61,4],[73,.3]],ice,8)
@@ -412,7 +464,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
    }else turbine(U,53,Z)
   }
-  if(k==='town'&&id>=11&&i%3!==1){
+  if(k==='town'&&id>=11&&i%5===2){
    let U=a+d*36
    if(i%3===0){
     box(U,19,Z,12,39,12,stone)
@@ -446,7 +498,7 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
   if(k==='ice'&&id===13&&section(s)===4){
    // The uphill face shears away in slabs as the pilot approaches.
-   let U=a+d*23
+   let U=a+d*41
    for(let j=0;j<3;j++){
     let b=batch(),h=13+j*4
     for(let l=0;l<5;l++){
@@ -506,6 +558,11 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
  }
  function segment(i){
+  if(bypass){
+   const empty=new T.Group()
+   empty.userData={fine:{visible:false},moving:[]}
+   return empty
+  }
   seed=(i*4439+id*971+66734)>>>0
   let B=batch(),detail=batch(),moving=[],{box,beam,quad}=B,S=i*160,k=theme(S+80),w=width(k)
   const wet=road(k),harbor=['port','ship','factory'].includes(k),sand=dry(k),hill=alpine(k)
@@ -514,6 +571,10 @@ function flight(id,scene,cam,renderer,finale=-1){
    let s=S+j*10,X=x(s)
    if(wet){
     for(let d of [-1,1]){
+     if(k==='bridge'||k==='cause'){
+      box(X+d*10.3,-1.07,-s,.48,2.16,.6,steel)
+      beam([X+10.4*d,-.32,-s],[x(s+10)+10.4*d,-.32,-s-10],.6,steel)
+     }
      strip(s,9.8*d,9.45*d,.06,amber);strip(s,4.75*d,4.59*d,.07,white,5)
      beam([X+10.3*d,.5,-s],[x(s+10)+10.3*d,.5,-s-10],.65,steel)
      beam([X+10.3*d,.96,-s],[x(s+10)+10.3*d,.96,-s-10],.11,j%2?lamp:red)
@@ -600,7 +661,7 @@ function flight(id,scene,cam,renderer,finale=-1){
     }
     if(k==='solar'){
      for(let j=0;j<10;j++)for(let l=0;l<5;l++){
-      let s=S+j*16,X=x(s)+d*(14+l*7)
+      let s=S+j*16,X=x(s+7)+d*(20+l*7)
       box(X,2,-s,.6,5,.6,steel)
       quad([X-3,3,-s],[X+3,6,-s],[X+3,6,-s-14],[X-3,3,-s-14],pick([0x8bc6f2,0x4e608f,0xffcc9e,0x527aa3],j+l),1,11)
      }
@@ -619,7 +680,7 @@ function flight(id,scene,cam,renderer,finale=-1){
       beam([X,46,-s],[X+30*d,46,-s],2,amber)
      }else{
       for(let j=0;j<17;j++){
-       let z=S+rand()*160,l=x(z)+(w*.59+rand()*12)*d,h=4+rand()*23
+       let z=S+rand()*160,l=x(z)+(w*.76+rand()*12)*d,h=4+rand()*23
        let r=2+rand()*5
        for(let m=0;m<5;m++){
         const point=(n,v)=>[l+r*cos(n*tau/5)*(v?.46:1)+v*1.75,v?h*(.75+.21*sin(n*tau/5)):-3,-z+r*sin(n*tau/5)]
@@ -650,7 +711,7 @@ function flight(id,scene,cam,renderer,finale=-1){
      }
      crane(B,x(S+50)+d*(w+22),-S-50,d,34+rand()*12)
     }
-    if((k==='ship'&&i%2===0||k==='bay'&&i%4===0)&&d!==(i%2?1:-1))freighter(B,x(S+80)+d*(71+rand()*7),-S-80,i)
+    if((k==='ship'&&i%3===0||k==='bay'&&i%5===0&&id<11)&&d!==(i%2?1:-1))freighter(B,x(S+80)+d*(71+rand()*7),-S-80,i)
     if(['tower','town','city','casino'].includes(k)){
      for(let j=0;j<7;j++){
       let s=S+j*23+9,n=floor(rand()*400),wide=13+rand()*12,h=k==='town'?8+rand()*20:22+rand()*(k==='tower'?134:74)
@@ -678,7 +739,7 @@ function flight(id,scene,cam,renderer,finale=-1){
   group.userData={fine,moving};return group
  }
  // Mirrored scene on wet surfaces, displaced by two wind-driven wave fields.
- const rt=new T.WebGLRenderTarget(320,184,{depthBuffer:true}),mirror=new T.PerspectiveCamera(),pm=new T.Matrix4()
+ const rt=new T.WebGLRenderTarget(288,162,{depthBuffer:true}),mirror=new T.PerspectiveCamera(),pm=new T.Matrix4()
  let uniforms={mirrorMap:{value:rt.texture},projector:{value:pm},clock:{value:0},mode:{value:0},tint:{value:color(night?0x181e36:storm?0x264958:0x327187)},mist:{value:color(fog)},sandMap:{value:mats[9].map}}
  let sea=new T.Mesh(new T.PlaneGeometry(2800,2800),new T.ShaderMaterial({uniforms,vertexShader:`
  varying vec3 P;varying vec4 Q;uniform mat4 projector;
@@ -688,10 +749,12 @@ function flight(id,scene,cam,renderer,finale=-1){
  void main(){vec2 s=P.xz;float dist=length(cameraPosition-P);
  float a=sin(s.y*3.2+s.x*.56+clock*2.)+sin(s.y*6.8+s.x*.8-clock*1.7)+sin(s.y*1.3-s.x*.46+clock);
  float grain=h(floor(s*vec2(4.,37.)));
- vec2 uv=Q.xy/Q.w*.5+.5;float rip=(a*.009+grain*.014)*(mode==1.?.38:1.);
+ vec2 uv=Q.xy/Q.w*.5+.5;float rip=(a*.009+grain*.014)*(mode==1.?.095:1.);
  vec3 ref=texture2D(mirrorMap,clamp(uv+vec2(rip*.42,rip),.003,.997)).rgb;
  vec3 col=mix(tint,ref,.46+.31*smoothstep(0.,80.,dist))+pow(max(0.,a*.31),8.)*.19+grain*.015;
- if(mode==1.){
+ float z=-s.y;
+ float route=${(86*bends[0]).toFixed(4)}*sin(z*.0058+${id}.0)+${(14*bends[1]).toFixed(4)}*sin(z*.017-${id}.0)+${(2.9*bends[2]).toFixed(5)}*sin(z*.034)+115.*sin(z*.00296);
+ if((${id}==3||(${id}==0&&(z<4160.||(z>=6240.&&z<8320.))))&&abs(route-s.x)<10.86){
   float section=step(.988,fract(s.y*.12));
   float tarmac=h(floor(s*vec2(87.,109.)));
   float puddle=smoothstep(-.2,1.2,sin(s.x*.66+2.3*sin(s.y*.31))+sin(s.y*.94));
@@ -893,14 +956,105 @@ function flight(id,scene,cam,renderer,finale=-1){
    }
   return B.done()
  }
- const lead=wing(0xff622e),escort=wing(white),ambulance=car(0),traffic=Array.from({length:!last&&themes.some(road)?12:0},(_,j)=>car(1+j)),boat=ferry()
+ const lead=wing(({0:0xb9dcf1,1:0xf47b3a,3:0xdbddd9,4:0x307a93,6:0xc93126,7:0x43b5ac,9:0xc43840,10:0x5c6890,11:0xda3432,13:0xec632b,14:0xdf4519,15:0x2e95a6})[id]),escort=wing(white),ambulance=car(0),traffic=Array.from({length:!last&&themes.some(road)?12:0},(_,j)=>car(1+j)),boat=ferry()
  const pedestrian=Array.from({length:themes.some(v=>['town','city','tower','port','factory'].includes(v))?12:0},(_,j)=>walker(j))
- let box=batch();box.box(0,0,0,1.62,1.46,1.8,amber);box.box(0,0,0,1.7,.33,1.86,white);box.box(0,0,0,.29,1.58,1.88,red)
- let parcel=box.done();glow(parcel,0,0,1,amber,4)
- let bars=batch()
- for(let d of [-1,1]){bars.box(7*d,0,0,2,2,2,red);bars.box(7*d,.5,0,2.08,.22,2.08,white)}
- bars.box(0,0,0,14,.15,.12,amber);let hazard=bars.done()
- for(let d of [-1,1])glow(hazard,d*7,0,1,red,7)
+ // Split target rigs let the sight move between real nacelles, the scanner
+ // gimbal and the hoist. Rotor positions are shared with the targeting code.
+ function quadrotor(c,span,role){
+  const b=batch(),{box,beam}=b
+  const med=role==='med',sensor=role==='eye'
+  for(let d of [-1,1]){
+   for(let f of [-1,1]){
+    beam([0,.13,.71*f],[d*span,.42,f*1.52],.26,steel)
+    lathe(b,d*span,f*1.52,[[-.24,.4],[-.11,.64,c],[.53,.58],[.66,.33],[.8,.23]],navy,8)
+    box(d*span,.21,f*1.52,1.19,.11,1.19,white)
+    box(d*span,.07,f*1.52+.6,.34,.18,.08,d===1?red:cyan)
+   }
+   if(med){
+    beam([d*.79,-.5,-1.48],[d*1.2,-1.28,-1],.118,steel)
+    beam([d*.79,-.5,1.3],[d*1.2,-1.28,1],.118,steel)
+    box(d*1.2,-1.28,0,.19,.16,4,steel)
+   }
+  }
+  box(0,0,0,med?2.3:1.42,1.24,3.23,c)
+  box(0,.37,0,med?2.34:1.48,.55,3.3,navy)
+  box(0,.73,.19,1.43,.22,2.6,c)
+  for(let j=-1;j<=1;j++)box(j*.44,.88,0,.18,.09,1.8,steel)
+  if(med){
+   box(0,.05,1.68,1.6,1.59,.17,0xeceae4)
+   box(0,.05,1.8,.37,1.29,.14,red)
+   box(0,.05,1.8,1.31,.37,.14,red)
+  }else if(sensor){
+   for(let j=-1;j<=1;j++)box(j*.53,-.18,1.67,.32,.32,.32,cyan)
+   lathe(b,0,.88,[[-1.5,.31],[-1.22,.57],[-.55,.51]],ironTint,8)
+   box(0,-1.04,1.44,.67,.4,.22,cyan)
+   beam([0,.5,-.88],[.5,1.89,-1.4],.097,white)
+  }
+  const root=b.done(),rotors=[]
+  for(let d of [-1,1])for(let f of [-1,1]){
+   let q=batch()
+   q.box(0,0,0,2.56,.05,.17,navy);q.box(0,0,0,.17,.051,2.56,navy)
+   for(let j of [-1,1])q.box(j*1.21,0,0,.14,.07,.17,white)
+   const part=q.done(root)
+   part.position.set(span*d,.84,f*1.52)
+   rotors.push(part)
+  }
+  root.userData.spin=t=>{for(let j=0;j<4;j++)rotors[j].rotation.y=j+t*(j===1||j===2?-42:42)}
+  return root
+ }
+ const medic=quadrotor(white,3.4,'med'),relay=quadrotor(0x238497,2.79,'eye')
+ const response=glow(medic,0,.15,2,red,6),lens=glow(relay,0,-1.13,1.83,cyan,4)
+ // Orange crash recorder in a reinforced sling.
+ const box=batch()
+ box.box(0,0,0,1.72,1.21,1.61,0xec581c)
+ box.box(0,.13,0,1.77,.32,1.69,white)
+ for(let d of [-1,1]){
+  box.box(d*.66,0,0,.13,1.38,1.82,navy)
+  box.box(0,d*.61,0,1.85,.11,1.7,amber)
+  for(let l of [-1,1])box.box(.88*d,.11,.86*l,.15,1.21,.112,steel)
+ }
+ box.box(.22,.03,.84,.29,.16,.08,red)
+ const parcel=box.done();glow(parcel,.22,.03,.9,amber,3)
+ const canopy=batch()
+ for(let j=0;j<12;j++){
+  let pt=(k,h)=>[cos(k*PI/6)*[2.82,2.17,.18][h],4.62+h*.78,sin(k*PI/6)*[2.82,2.17,.18][h]]
+  for(let h=0;h<2;h++)canopy.quad(pt(j,h),pt(j+1,h),pt(j+1,h+1),pt(j,h+1),j%2?red:white)
+  if(j%2===0)canopy.beam(pt(j,0),[0,.5,0],.037,white)
+ }
+ const chute=canopy.done(parcel)
+ // The low safety cable is being moved between two rigging drones.
+ const bars=batch()
+ for(let d of [-1,1]){
+  bars.beam([6.2*d,1.38,0],[0,0,0],.127,steel)
+  for(let j=0;j<7;j++)bars.box((j+.5)*d*.88,(j+.5)*.195,0,.73,.23,.2,j%2?white:red)
+  for(let j=1;j<4;j++)bars.quad([1.7*j*d,.36*j,0],[(1.7*j+.57)*d,.36*j+.13,0],[(1.7*j+.37)*d,.36*j-.78,-.29],[(1.7*j+.32)*d,.36*j-.77,-.29],amber)
+ }
+ bars.box(0,0,0,.88,.82,.88,red)
+ const hazard=bars.done(),riggers=[]
+ for(let d of [-1,1]){
+  const r=quadrotor(0xc05022,2.34,'lift')
+  r.scale.setScalar(.84);r.position.set(d*6.18,1.61,0)
+  hazard.add(r);riggers.push(r)
+  glow(hazard,d*5.5,1.43,1,red,4)
+ }
+ const blink=glow(hazard,0,0,.51,red,5)
+ // A lattice of data passes through the transponder when a scan completes.
+ const sweep=batch()
+ for(let j=-6;j<=6;j++)sweep.box(0,j*.42,0,6-abs(j)*.48,.037,.08,j===0?white:cyan)
+ const dataPlane=sweep.done(relay)
+ const ripples=batch()
+ for(let j=0;j<28;j++){
+  let pt=l=>[sin(l*tau/28)*4,cos(l*tau/28)*4,0]
+  ripples.beam(pt(j),pt(j+1),.073,j%7<2?white:cyan)
+ }
+ const pulse=ripples.done()
+ const labels={
+   scan:['Scan signal|扫描信号|掃描訊號','Tune relay|调谐中继|調校中繼','Copy data|复制数据|複製數據'],
+   rescue:['Call backup|呼叫支援|叫支援','Send position|发送位置|傳送位置','Dispatch|立即出发|即刻出發'],
+   drop:['Catch recorder|接收记录仪|接住記錄儀'],
+   evade:['Clear cable|越过缆绳|避開纜索'],
+   boost:['Catch up|加速追赶|加速追上','Take the draft|进入尾流|進入尾流','Overtake|超越目标|超越目標']
+ }
  function launch(police){
   let b=batch(),{beam,box,quad}=b
   const hull=police?navy:0xce563b
@@ -991,7 +1145,7 @@ function flight(id,scene,cam,renderer,finale=-1){
   }
  }
  let closing
- if(last){
+ if(last&&!bypass){
    closing=[]
    for(let j=0;j<4;j++){
     let z=175+j*226,A=x(z),b=batch(),c=finale===4?steel:0xda6640
@@ -1010,25 +1164,346 @@ function flight(id,scene,cam,renderer,finale=-1){
     closing.push(b.done())
    }
  }
+ // The sealed ruling diverts the surge around a stone island and into
+ // an evacuated riverside parking apron. Both gates rise independently.
+ let divert
+ if(bypass){
+  const b=batch(),{box,quad,beam}=b,stone=0xad9f93,iron=0x324557,lime=0xebe4cd,slate=0x454456
+  const island=z=>16*ease((z-68)/52),bank=z=>15+island(z),mid=z=>island(z)+7.5
+  const crown=(side,z,inner)=>side*(inner?island(z):bank(z))
+  for(let side of [-1,1]){
+   for(let j=-4;j<85;j++){
+    const z=j*4,end=z+4
+    for(let inside of [false,true]){
+     if(inside&&z<68)continue
+     const a=crown(side,z,inside),e=crown(side,end,inside),h=inside?2.1:side>0&&z>=120&&z<204?.34:1.42
+     quad([a,-1,-z],[e,-1,-end],[e,h,-end],[a,h,-z],stone,inside?.81:.65)
+     const W=inside?0:side*215
+     quad([a,h,-z],[e,h,-end],[W,h,-end],[W,h,-z],inside?0x767f6f:slate)
+     if(h>1)beam([a,h,-z],[e,h,-end],.36,lime)
+     if(j%3===1&&h>1){
+      box(a,h+1.67,-z,.13,3.36,.13,iron)
+      box(a,h+3.42,-z,.51,.76,.52,0xffd793)
+      box(a,h+3.85,-z,.77,.15,.77,iron)
+     }
+    }
+   }
+   // Slate roofs, chimneys, warm shutters and a sloping row of shops.
+   for(let n=0;n<19;n++){
+    const z=7+n*17,X=side*(bank(z+9)+(side>0&&z>118&&z<214?44:16))
+    tower(b,X,-z,14+3*noise(n),16.7,11+14*noise(n+60+side),n+2,'town')
+    tower(b,X+side*(20+8*noise(n)),-z-5,21,20,19+21*noise(n+123),n+5,'town')
+    if(n%2===0&&!(side>0&&z>117&&z<208))tree(b,side*(bank(z)+5.1),1,-z,7,false)
+   }
+   for(let n=0;n<7;n++)tree(b,side*10.8,2,-134-n*12,6+n%3,false)
+   for(let n=0;n<3;n++)tower(b,side*6.1,-187-n*35,10,19,8+4*n,n+12,'town')
+  }
+  // A narrow promenade travels down the middle of the island.
+  for(let j=0;j<22;j++){
+   let z=89+j*2.16
+   box(0,2.137,-z,3.22,.075,2.07,j%2?0xb8a894:0xc5b399)
+   if(j%4===1)for(let d of [-1,1]){
+    let x=d*min(10,island(z)-1.55)
+    box(x,2.41,-z,2.19,.61,2.19,0x9b6955)
+    lathe(b,x,-z,[[2.72,1.3],[3.68,.96],[4,.04]],0x2b5546,7)
+   }
+  }
+  for(let d of [-1,1])for(let j=0;j<4;j++){
+   const z=109+6*j
+   box(3.7*d,2.64,-z,.9,.19,3,0x754633)
+   box(4.1*d,2.98,-z,.16,.79,3,0x956341)
+   for(let r of [-1,1])box(3.7*d,2.37,-z+r,.66,.51,.11,iron)
+  }
+  // Painted spaces disappear one row at a time under the right outlet.
+  for(let j=0;j<24;j++)for(let x of [34,50]){
+   const z=125+j*3
+   box(x+3,.422+j*.008,-z,6,.03,.15,lime)
+   box(x,.426+j*.008,-z, .13,.04,3,lime)
+   if(j%3===1)box(x+5.72,.73,-z, .27,.66,.27,amber)
+  }
+  const signs=surface(512,128,g=>{
+   g.fillStyle='#183d65';g.fillRect(0,0,512,128);g.fillStyle='#fbf6de'
+   g.font='bold 88px sans-serif';g.textBaseline='middle';g.textAlign='center'
+   g.fillText('P   ·   QUAI',256,69,470)
+  })
+  mat({map:signs})
+  for(let z of [129,176]){
+   box(41,3,-z,.16,6,.16,iron);box(41,6,-z,8,2.12,.14,iron)
+   quad([37,5,-z+.11],[45,5,-z+.11],[45,7,-z+.11],[37,7,-z+.11],0xffffff,1,12)
+  }
+  const gates=[]
+  for(let d of [-1,1]){
+   const z=120,X=mid(z)*d
+   for(let a of [-1,1]){
+    const U=X+7.7*a
+    box(U,5,-z,2.42,11.5,4,stone)
+    box(U,11,-z,2.7,.52,4.63,lime)
+    box(U,12,-z,.16,2,.17,iron)
+    box(U,13,-z,.57,.68,.61,amber)
+   }
+   box(X,10.23,-z,16.5,.84,2.44,iron)
+   const q=batch()
+   q.box(0,2,0,14.1,4.32,.72,0x2b666b)
+   for(let j=-4;j<=4;j++)q.box(j*1.5,2,.42,.23,4.21,.31,steel)
+   q.box(0,4.15,0,14.16,.37,1.1,amber)
+   for(let a of [-1,1])q.box(a*5,5.4,0,.2,3,.22,iron)
+   const o=q.done();o.position.set(X,0,-z);gates.push(o)
+  }
+  // Geneva flag above the old lock keeper's lodge on the island.
+  tower(b,0,-145,12,15,12,7,'town')
+  box(0,10,-137,.24,20,.24,white)
+  box(1.5,18.5,-137,3,3,.12,0xc62c2b)
+  box(1.5,18.5,-136.91,2,.59,.08,0xfff8e6)
+  box(1.5,18.5,-136.91,.59,2,.08,0xfff8e6)
+  b.done()
+  // Streamlines bend along each side of the divider. Dynamic vertices
+  // keep the split visible on the CPU renderer without a water shader.
+  const foam=batch(),tracks=[]
+  for(let d of [-1,1])for(let j=0;j<240;j++){
+   const width=.06+.18*noise(j+881),length=.8+3.4*noise(j+221)
+   tracks.push({d,j,width,length,seed:noise(j+50)*176,lateral:noise(j*1.67)*13+.9})
+   const origin=[0,0,0]
+   foam.quad(origin,origin,origin,origin,pick([0xa7f6ff,0x85bdcc,0x6d9fb3,0xe1f6f2],j))
+  }
+  const stream=foam.done().children[0],pos=stream.geometry.attributes.position
+  stream.frustumCulled=false
+  divert=t=>{
+   const stage=ease(t/12),level=.16+.38*stage
+   gates.forEach((g,j)=>g.position.y=6*ease((t-1-j*.36)/3.6))
+   let i=0
+   for(const {j,d,width,length,seed,lateral} of tracks){
+    const flow=(seed+14*t+j%4*t*.64)%176
+    const z=flow-max(0,flow-119)*(1-ease((t-1-(d>0?.36:0))/3.6))
+    const pt=(q,r)=>{
+     const X=island(q)+lateral+.32*sin(q*.53+j)
+     const spill=d===1?ease((q-120)/46):0
+     const Y=level+.043+.04*sin(q*3+t*4)+.4*bell((q-117)/16)
+     pos.setXYZ(i++,d*(X+spill*lateral*1.58+r),Y,-q)
+    }
+    pt(z,-width*.44);pt(z,width*.44);pt(z+length,width);pt(z+length,-width)
+   }
+   pos.needsUpdate=true
+  }
+ }
+ // Landmark sequences are built once, metres from the route origin. All
+ // animation is a pure function of simulation time, including on resume.
+ const shows=[]
+ function cue(time,root,animate=()=>{},early=7,late=1.1){
+   const z=pace*time
+   root.position.set(x(z),0,-z)
+   root.visible=false
+   shows.push({time,root,animate,early,late})
+ }
+ function frameBridge(b,y,w,c){
+   for(let d of [-1,1]){
+    b.box(w*d,y/2,0,1.6,y,2,c)
+    b.beam([w*d,y-6,0],[(w-6)*d,y,0],.8,white)
+    b.box(w*d,y+2,0,.6,4,.6,c)
+    b.box(w*d,y+4,0,.7,.45,.7,red)
+   }
+   b.box(0,y,0,w*2+3,1,2.2,c)
+ }
+ if(!last&&id===0){
+   // The airport express cuts the view open for the first climbing turn.
+   const pass=11.9,h=rise(pass*pace)+6.6,b=batch()
+   frameBridge(b,h,13,ironTint)
+   for(let j=-7;j<=7;j++){
+    b.beam([j*3,h,.95],[j*3+1.5,h+1.55,.95],.2,steel)
+    b.beam([j*3+3,h,.95],[j*3+1.5,h+1.55,.95],.2,white)
+    b.box(j*3,h-.5,1.2,.9,.23,.22,amber)
+   }
+   b.box(0,h+1.59,1,54,.29,.29,red)
+   const root=b.done(),q=batch()
+   for(let j=-4;j<=4;j++){
+    const X=j*13
+    q.box(X,2,0,12.68,3.6,2.9,white)
+    q.box(X,2.4,0,12.64,1.44,3,navy)
+    q.box(X,1.2,0,12.72,.44,3.1,red)
+    q.box(X,3.91,0,9.4,.27,2.16,steel)
+    for(let n=-2;n<=2;n++){
+     q.box(X+n*2.32,2.4,1.52,1.94,1.16,.1,n?0xffcc78:cyan)
+     q.box(X+n*2.32+.23,2.18,1.6,.48,.8,.1,ironTint)
+    }
+   }
+   const rail=q.done(root);rail.position.y=h+.6
+   cue(pass,root,dt=>rail.position.x=dt*34+28)
+ }
+ if(!last&&id===3){
+   const pass=124.3,z=pace*pass,b=batch(),shell=0xdbdedb
+   // Four turbofans, tapered swept wings and the belly of a freighter.
+   for(let n=0;n<20;n++){
+    const p=(j,k)=>[[32,29,22,-12,-21,-29][j],sin(k*PI/10)*[.1,2.7,3.4,3.4,2.3,.54][j]+(j>3?j-3:0),cos(k*PI/10)*[.1,2.7,3.4,3.4,2.3,.54][j]]
+    for(let i=0;i<5;i++)b.quad(p(i,n),p(i+1,n),p(i+1,n+1),p(i,n+1),n===1||n===8?i===1?navy:red:shell,.75+.25*sin(n*PI/10))
+   }
+   b.quad([-29,2,0],[-15,2,0],[-25,13,0],[-29,13,0],red)
+   for(let d of [1,-1]){
+    b.quad([9,-1,0],[-8,-1,0],[-14,2,d*31],[-12,2,d*31],shell,.7)
+    b.quad([-19,2,0],[-27,2,0],[-31,3,d*11],[-28,3,d*11],shell)
+    b.box(-13,2,d*31,.48,.7,.68,d>0?red:cyan)
+    for(let j=0;j<2;j++){
+     let X=4-6*j,Y=-3+j,Z=d*(10+9*j)
+     b.box(X,Y+1,Z,.8,4,.7,steel)
+     for(let l=0;l<12;l++){
+      let p=(n,f)=>[X+f,Y+1.54*sin(n*PI/6),Z+1.54*cos(n*PI/6)]
+      b.quad(p(l,3),p(l,-3),p(l+1,-3),p(l+1,3),red,.66+.33*sin(l*PI/6))
+      b.quad(p(l,3),p(l+1,3),[X+3,Y,Z],[X+3,Y,Z],navy)
+     }
+    }
+   }
+   const o=b.done()
+   cue(pass,o,dt=>{o.position.x=x(z)+dt*59;o.position.y=rise(z)+19-2*dt;o.rotation.x=.12},5)
+ }
+ // Directional jets from a burst valve, or the sheet of foam at the sill.
+ function spray(pass,Y,W,industrial){
+   const b=batch(),root=new T.Group()
+   scene.add(root)
+   for(let d of [-1,1]){
+    if(industrial){
+     lathe(b,d*W,0,[[-1,2],[Y,2],[Y+1,2.7],[Y+2,2.7],[Y+3,1.2]],0xa66735)
+     for(let l=1;l<Y;l+=2.8)b.box(d*W,l,0,4.15,.31,4.18,amber)
+     b.beam([d*W,Y,0],[d*(W-4),Y+2,0],2.2,steel)
+    }
+   }
+   b.done(root)
+   const plumes=[]
+   for(let n=0;n<6;n++){
+    const q=batch()
+    for(let d of [-1,1])for(let j=0;j<25;j++){
+     let f=j/25,dx=industrial?d*(W-4-1.3*f+cos(j*5+n)*f*1.1):d*(1.6+9*noise(j+8*n))
+     let y=(industrial?2+f*(15-10*f)+f*sin(n+j*9)*4:f*(7-6*f)+.71*sin(j*n))
+     let w=.08+.34*noise(j+n*7)
+     let z=3*f*sin(j*13+n)+3.2*f
+     const tint=j%3?0xddffff:0x89d7e6
+     q.quad([dx-w,y,z],[dx+w,y,z],[dx+w*.2,y+w*2,z+w],[dx-w*.2,y+w*2,z+w],tint)
+     q.quad([dx-w,y,z],[dx+w,y,z],[dx+w*.2,y-w*2,z-w],[dx-w*.2,y-w*2,z-w],tint)
+    }
+    plumes.push(q.done(root))
+   }
+   cue(pass,root,dt=>plumes.forEach((o,j)=>{
+    const a=dt+2.32-j*.086,f=(a*1.4+10)%1
+    o.visible=a>0
+    o.position.y=Y+f*(industrial?4:2)
+    o.position.z=f*6
+    o.scale.y=.5+.67*f
+   }))
+ }
+ if(!last&&id===4)spray(108.5,7,15,true)
+ if(!last&&gate)spray(id===1?28.8:id===14?162:210,.32,11,false)
+ if(!last&&id===6)for(let pass of [59.2,60.65]){
+   let b=batch(),h=rise(pace*pass)+13.4
+   frameBridge(b,h,14,0xa33626)
+   for(let d of [-1,1])b.box(14*d,-13,0,1.6,26,2,0xa33626)
+   b.box(0,h+1.8,0,34,.9,4,navy)
+   b.box(0,h+1.2,0,34,.35,4.1,red)
+   for(let n=-6;n<=6;n++)if(abs(n)>1){
+    b.box(2*n,h-1.48,0,.04,2.92,.04,steel)
+    lathe(b,2*n,0,[[h-4,.5],[h-3.76,.75],[h-3,.75],[h-2.7,.44]],red,7)
+    b.box(2*n,h-4.39,0,.13,1,.13,amber)
+   }
+   let root=b.done(),q=batch()
+   lathe(q,0,0,[[-8,3.3],[-7.6,3.4,amber],[-7.4,2.8],[-6,2.15],[-3,1.93],[-2.5,1.96,amber],[-2,1.8],[-1,1],[-.3,.62]],0xad7c42,16)
+   q.box(0,-6,0,.24,6,.24,steel);q.box(0,-8.3,0,.94,1.2,.94,amber)
+   const bell=q.done(root)
+   bell.position.y=h
+   cue(pass,root,(dt,rush)=>{
+    // In the timed route a climb can coincide with the bell tower.
+    // The higher span is built at route entry, before it is in view.
+    root.position.y=rush?25:0
+    bell.rotation.z=.53*sin(dt*3.6)*ease((dt+3)/2)
+   })
+ }
+ if(!last&&id===7)for(let j=-1;j<13;j++){
+  const p=70.1+j*.22,z=pace*p,b=batch()
+  for(let d of [1,-1]){
+   b.box(d*13,5,0,.52,11,.5,steel)
+   b.box(d*13,10,0,1,1,1,amber)
+  }
+  const root=b.done(),parts=[]
+  for(let d of [1,-1]){
+   let q=batch()
+   q.quad([-5,-.1,-5],[-5,-.1,5],[5,-.1,5],[5,-.1,-5],0xb5e4ff,1,11)
+   for(let k of [1,-1])q.box(k*5,0,0,.25,.38,10,white)
+   let panel=q.done(root)
+   panel.position.set(d*13,10,0)
+   parts.push([panel,d,glow(panel,0,0,0,0xffda7d,16)])
+  }
+  cue(p,root,dt=>parts.forEach(([o,d,g])=>{
+   o.rotation.z=d*(.22+1.46*ease((dt+1.65)/1.64))
+   g.material.opacity=bell((dt+1.47)/.83)
+  }),4)
+ }
+ if(!last&&id===9){
+  const p=64.3,b=batch()
+  frameBridge(b,46,37,shipRed)
+  b.box(0,48,0,79,1.6,8,red)
+  for(let j=-8;j<=8;j++)b.beam([j*4,46,0],[j*4+2,48,0],.41,shipRed)
+  const root=b.done(),q=batch()
+  q.box(0,-13,0,16,6,6,0x99361b)
+  for(let i=-10;i<=10;i++)q.box(i*.74,-13,3,.37,5.8,.32,0xc04c24)
+  for(let d of [-1,1]){
+    q.box(0,-13+2.95*d,3.1,16,.21,.37,amber)
+    for(let u of [-1,1])q.beam([0,4,0],[7.84*d,-10,2.9*u],.13,steel)
+  }
+  const crate=q.done(root)
+  crate.position.y=42
+  cue(p,root,dt=>{crate.position.x=dt*4;crate.rotation.z=.38*sin(dt*2.3)})
+ }
+ if(!last&&id===11){
+   const p=63.4,b=batch()
+   for(let j=0;j<11;j++){
+    let y=j*5,c=j%2?white:red
+    for(let d of [-1,1]){
+     b.beam([d*1.3,y,0],[d*1.3,y+5,0],.46,c)
+     b.beam([d*1.3,y,0],[-d*1.3,y+5,0],.23,c)
+    }
+   }
+   b.box(0,48,0,8,.56,.58,white)
+   b.box(0,56,0,.39,5,.39,red)
+   const o=b.done();glow(o,0,58,0,red,9)
+   cue(p,o,dt=>{o.position.x=x(p*pace)+31;o.rotation.z=.085+1.48*ease((dt+1.7)/2.02)})
+   spray(p+.21,.51,8,false)
+ }
+ if(!last&&id===13){
+   let p=65.8,b=batch(),y=rise(p*pace)+15
+   frameBridge(b,y,20,steel)
+   const root=b.done(),q=batch()
+   q.box(0,-3,0,.38,6,.38,steel)
+   q.box(0,-7.4,0,6,4,3.2,red)
+   q.box(0,-7.2,0,6.1,1.93,3.24,navy)
+   q.box(0,-5.3,0,6.4,.27,3.42,white)
+   for(let d=-2;d<=2;d++)q.box(d,-7.2,1.65,.86,1.66,.09,d===0?0xffcb79:0x89c4d1)
+   const car=q.done(root);car.position.y=y
+   cue(p,root,dt=>{car.position.x=5.6*dt;car.rotation.z=.18*sin(dt*4)})
+   const shards=[]
+   let slope=new T.Group()
+   scene.add(slope)
+   for(let n=0;n<20;n++){
+    let b=batch(),h=6+16*noise(n+12),r=1.6+noise(n+333)*3
+    lathe(b,0,0,[[-2,r],[h*.3,r*1.3],[h*.8,r*.76],[h,.02]],n%3?0xa7dcfc:0xdbfaff,5)
+    shards.push(b.done(slope))
+   }
+   cue(194,slope,dt=>shards.forEach((o,j)=>{
+    let f=ease((dt+2.6-j*.08)/2.4),d=j%2?1:-1
+    o.position.set(d*(23+3*cos(j)-5*f),18*(1-f*f),3-j*2.3)
+    o.rotation.z=d*(.11+f*1.29)
+   }))
+ }
+
  let chunks=new Map(),frame=0,lastAim=null
  function at(o,s,y,dx=0){
    o.position.set(x(s)+dx,y,-s);o.rotation.order='YXZ';o.rotation.y=-Math.atan((x(s+1)-x(s-1))*.5)
  }
- function alt(s){ // Blend the altitude envelopes at sector changes.
-  let v=(s/pace)/43.2,n=Math.round(v),p=(v-n)*43.2
-  if(n>0&&n<5&&abs(p)<2.6){
-   let h=n*43.2*pace,a=h-2.6*pace,b=h+2.6*pace,u=(p+2.6)/5.2
-   if(last)return mix(rise(a),rise(b),ease(u))
-   const m=(rise(a+1)-rise(a-1))*.5*(b-a),q=(rise(b+1)-rise(b-1))*.5*(b-a)
-   return max(5.4,mix(rise(a),rise(b),ease(u))+u*(1-u)*((1-u)*m-u*q))
-  }return rise(s)
- }
+ function alt(s){return rise(s)}
  const look=vec(0,0,0),up=vec(0,1,0),down=vec(0,-1,0)
  function update(t,state={}){
   let {side=0,hit=99,miss=99,choiceAge=99,kind='',phase=0,base=0,lastKind='',hitPhase=0,low=false,menu=false,reduce=false}=state
-  const power=bell(hit/2.8),burst=h=>lastKind==='boost'?ease(h/.88)*(1-ease((h-.88)/3.9))*14:0
-  const scan=lastKind==='scan'?bell(hit/1.8):0,clear=lastKind==='evade'?ease(hit/.64)*(1-ease((hit-.64)/1.46)):0,drop=lastKind==='drop'&&hit<.79
-  const s=t*pace+burst(hit),idx=floor(s/160),k=districtAt(s),isRoad=road(k),q=low?2:4
+  const {chain=0,total=1,grade=1,missedKind='',prior=0,heat=0}=state
+  const beat=min(4,max(0,floor(t/43.2))),local=t-beat*43.2
+  const power=bell(hit/2.8),burst=h=>lastKind==='boost'?ease(h/.88)*(1-ease((h-.88)/3.9))*(grade===2?21:15):0
+  const scan=lastKind==='scan'?bell(hit/1.76):0,clear=lastKind==='evade'?ease(hit/.72)*(1-ease((hit-.72)/2.27)):0,drop=lastKind==='drop'&&hit<.79
+  const back=h=>missedKind==='boost'||missedKind==='evade'?ease(h/1.04)*(1-ease((h-1.04)/3.65))*12:0
+  const advance=h=>burst(h)-back(miss+h-hit)
+  const s=t*pace+advance(hit),idx=floor(s/160),k=districtAt(s),isRoad=road(k),q=low?2:4
   for(let [n,o] of chunks)if(n<idx-1||n>idx+q){scene.remove(o);o.traverse(a=>a.geometry?.dispose());chunks.delete(n)}
   for(let n=idx-1;n<=idx+q;n++)if(!chunks.has(n))chunks.set(n,segment(n))
   // Hide backtracking sectors and omit fine street signs in the far tier.
@@ -1046,77 +1521,125 @@ function flight(id,scene,cam,renderer,finale=-1){
   scene.fog.density=(night?.00365:storm?.00385:.0029)*(low?1.58:1)
   
   if(gate){
-   const pass=id===15?211:id===1?126:162,z=pass*pace
+   const pass=id===15?210:id===1?28.8:162,z=pass*pace
    gate.visible=abs(s-z)<400;at(gate,z,0)
-   for(let j=1;j<=2;j++)gate.children[j].position.y=-11*ease((t-pass+5.1)/4.6)
+   for(let j=1;j<=2;j++)gate.children[j].position.y=-11*ease((t-pass+1.98)/1.61)
   }
-  let deflect=side*bell(choiceAge/11.6),drift=1.64*sin(t*.96)+1.1*sin(t*1.58)+(last?5.9:4.54)*deflect
-  // Sample the branch at the choice instant, so crossing districts never
-  // changes the vertical route while a manoeuvre is in progress.
-  const branch=districtAt((t-min(12,choiceAge))*pace)
-  let A=alt(s),y=A+.31*sin(t*2.84)+(lastKind==='rescue'?-1.9:lastKind==='boost'?1.2:0)*power+7.3*clear+max(0,deflect)*(alpine(branch)||dry(branch)?26:13)
+  // Keep left of the tower for a low rescue pass. The survey route banks
+  // right, climbs above roofs, then carries the line into the next sector.
+  let deflect=side*ease(choiceAge/3.8)*(state.rush?1-ease((choiceAge-12)/8):1-ease((local-34.5)/8.7))
+  let lane=deflect+(state.rush?0:prior*.31*bell(local/6.6))
+  let drift=(1.24*sin(t*.96)+.78*sin(t*1.58))*(1-.55*abs(lane))+(last?5.9:4.72)*lane
+  
+  let A=alt(s),y=A+.22*sin(t*2.84)+(lastKind==='rescue'?-1.3:lastKind==='boost'?1.2:0)*power+7.3*clear
+  
+  // Smooth out changes between districts while the climb is held.
+  const climbGain=state.rush?([6,7,10,13,14].includes(id)?20:11.5):alpine(theme((beat*43.2+25)*pace))||dry(theme((beat*43.2+25)*pace))?23:11.5
+  y+=max(0,lane)*climbGain+min(0,lane)*min(max(0,A-5.7)*.57,18)
   let fall=bell(miss/1.4),climb=kind==='evade'?ease((phase-.68)/.32)*1.6:0
-  if(!last)y=max(4.3,y)
+  if(!last)y=max(5.33,y)
   if(lastKind==='evade'&&hit<.6)climb+=1.6*ease((hitPhase-.68)/.32)*(1-ease(hit/.6))
-  let speed=(pace+(burst(hit+.01)-burst(hit-.01))*50)*Math.hypot(1,(x(s+1)-x(s-1))/2,(alt(s+1)-alt(s-1))/2)
-  let angle=max(-.37,min(.37,(x(s+17)+x(s-17)-x(s)*2)*.111+deflect*.32))
-  let bank=(angle+.028*sin(t*2.4)+fall*.11*sin(t*31))*(reduce?.27:1)
-  let D=last?31:21+3.3*ease((A-12)/48)
-  cam.position.set(x(s)+drift,y+climb+fall*.2*sin(t*29),-s)
-  look.set(x(s+D)+drift*.58,alt(s+D)+(y-A)*.7-1.6-A*.128,-s-D)
+  if(missedKind==='evade'&&miss<2.7)climb+=1.6*(1-ease(miss/.66))+2.4*bell(miss/2.7)
+  let speed=(pace+(advance(hit+.01)-advance(hit-.01))*50)*Math.hypot(1,(x(s+1)-x(s-1))/2,(alt(s+1)-alt(s-1))/2)
+  const zBank=s+(last?8:14)
+  const curvature=(x(zBank+23)+x(zBank-23)-x(zBank)*2)
+  const maxLean=alpine(k)?.49:dry(k)?.43:.35
+  let angle=max(-maxLean,min(maxLean,curvature*.096+side*.31*sin(PI*sat(choiceAge/4.5))-.134*lane))
+  let bank=(angle+.022*sin(t*2.4)+fall*(missedKind==='evade'?.115:.034)*sin(t*24)+(lastKind==='evade'?clear*.155*sin(hit*2.36):0))*(reduce?.25:1)
+  let D=last?31:22+3.6*ease((A-12)/48)
+  cam.position.set(x(s)+drift,y+climb+fall*(reduce?.036:.149)*sin(t*23),-s)
+  let pitch=min(.205,max(-.26,(alt(s+D)-A)/D))
+  look.set(x(s+D)+drift*.65,y+pitch*D-1.32-A*.119+climb*.65,-s-D)
   if(last){
    let dir=finale%2?1:-1
    cam.position.x+=dir*7*cos(t*.16);look.x+=dir*7*sin(t*.22);bank*=.4;look.y-=y*.32
    cam.position.y+=[8,1,5,7,-2,2][finale]*bell(t/33)
-   look.x+=dir*12*bell((t-29)/19)
+   if(finale===2){
+     cam.position.y+=4*bell(t/15);look.y=sea.position.y+1
+     look.x=x(s+D)+7*sin(t*.69)
+   }
+  }
+  if(bypass){
+   const u=sat(t/16.5),portrait=cam.aspect<.8
+   const rise=ease(u*1.34)
+   cam.position.set(-6+18*u,23+rise*32+(portrait?17:0),-8-79*u)
+   look.set(2+8*ease((u-.48)/.52),1.4,-77-44*u)
+   bank=.034*sin(u*PI*2)
+   divert(t)
   }
   cam.up.copy(up);cam.lookAt(look);cam.rotateZ(bank)
-  cam.fov=(last?54:menu?69:70+min(10,(speed-43)*.19)+(lastKind==='boost'?power*10:0)-scan*16+clear*3)+(cam.aspect<.8?10:0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  let surge=(lastKind==='boost'?power*(grade===2?13:10):0)-scan*10+clear*3+(missedKind==='boost'?-7*fall:0)+3*heat
+  cam.fov=(last?bypass?59:54:menu?66:69+min(9,(speed-43)*.185)+surge*(reduce?.35:1))+(cam.aspect<.8?9:0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   trim.scale.x=cam.aspect*.75;trim.position.y=-.116-(cam.fov-70)*.008;trim.visible=!(last||menu)
   dome.visible=!!sm.image;dome.position.copy(cam.position);dome.position.y+=398;dome.rotation.y=-.44+.0018*t
   sea.position.z=-s;sea.position.y=last?(.16+[5.3,7,3,4.5,8,.38][finale]*ease(t/12)):-.02
   atmosphere(t,s,low,reduce)
   uniforms.clock.value=t;uniforms.mode.value=dry(k)&&k!=='oasis'?2:isRoad?1:0
-  let chase=s+24+sin(t*.7)*7+power*-4,carLead=(id===0||id===3)&&road(districtAt(chase))&&!last
-  ambulance.visible=carLead;at(ambulance,chase,.04,1.43*cos(t*.6));if(id===0){ambulance.children[1].visible=sin(t*16)>0;ambulance.children[2].visible=sin(t*16)<0}
-  // Reserve ground targets for low passes throughout the interaction window.
-  // On a steep climb the escort remains the trackable rescue relay.
-  const sightline=kind&&(carLead||kind==='rescue')?max(alt(base*pace),alt((base+2)*pace),alt((base+4.5)*pace)):A
-  const followCar=carLead&&sightline<=16
-  lead.visible=!followCar||last
-  at(lead,chase,max(5.4,alt(chase)+.65+2*sin(t*1.37)+3*power),2.95*sin(t*.62)+drift*.53)
-  lead.rotation.z=bank*.83+sin(t)*.19
-  escort.visible=last||(!low&&t%31<10)||(lastKind==='rescue'&&hit<5)
-  if(lastKind==='rescue'&&hit<5)at(escort,s-5+hit*19,A+6+hit,5*cos(hit*.85))
-  else at(escort,s+45+23*sin(t*.7),A+6+6*sin(t*.53),6*cos(t*.8));escort.rotation.z=-bank
-  if(last){
-   let u=s+20+5*cos(.23*t)
-   at(lead,u,y-2+3*cos(t*.32),6*sin(t*.3))
+  // Ambulance and van have a visible independent life before a catch-up
+  // cue, with an opening lane left clear for them on the bridge.
+  let chase=t*pace+24+4.2*sin(t*.7),carLead=(id===0||id===3)&&road(districtAt(chase))&&road(districtAt(chase+6))&&road(districtAt(chase-6))&&!last
+  if(carLead&&lastKind==='boost')chase+=13*ease((hit-.22)/1.6)
+  if(carLead&&missedKind==='boost')chase+=14*bell(miss/2.9)
+  if(carLead&&!road(districtAt(chase+6)))carLead=false
+  ambulance.visible=carLead
+  if(carLead){
+   at(ambulance,chase,.04,1.43*cos(t*.6))
+   if(id===0){ambulance.children[1].visible=sin(t*16)>0;ambulance.children[2].visible=sin(t*16)<0}
+  }
+  lead.visible=escort.visible=last&&!bypass
+  if(last&&!bypass){
+   let u=s+24+4*cos(.23*t)
+   at(lead,u,y-2+2*cos(t*.32),6*sin(t*.3))
    at(escort,u+8,y+1+4*sin(t*.42),-6*cos(t*.31))
-   if(finale===4)escort.visible=false
+   lead.rotation.z=.14*sin(t*.5);escort.rotation.z=-.13*sin(t*.5)
+   if(finale===4||finale===2)escort.visible=false
+  }
+  if(bypass&&state.extracted&&t<5){
+    const frac=ease(t/5)
+    escort.visible=true
+    escort.position.set(3-21*frac,14+frac*45,-30-48*frac)
+    escort.rotation.z=-.41*sin(t*.83);escort.rotation.x=.25
   }
   traffic.forEach((o,j)=>{
-   let dir=j%2?1:-1,v=(j*33+(18*dir-pace)*t)%366,z=s+((v+366)%366)-14
-   o.visible=road(districtAt(z))&&(!low||j<8)&&z-s<(low?103:225)
-   if(carLead&&abs(chase-z)<7&&j%3===0)o.visible=false
-   if(o.visible){at(o,z,.04,dir*(j%3?7:3.65));if(dir<0)o.rotation.y+=PI}
+   let dir=j%2?1:-1,v=(j*33+18*dir*t-s)%396,z=s+((v+396)%396)-15
+   o.visible=road(districtAt(z))&&road(districtAt(z+6))&&road(districtAt(z-6))&&(!low||j<8)&&z-s<(low?103:225)
+   if(carLead&&abs(chase-z)<9)o.visible=false
+   if(o.visible){at(o,z,.04,dir*(j%3?6.92:3.16));if(dir<0)o.rotation.y+=PI}
   })
   pedestrian.forEach((o,j)=>{
-   let z=s+((j*17+(1.8-pace)*t%183+183)%183),a=districtAt(z)
-   o.visible=['town','city','tower','port','factory'].includes(a)&&z-s<(low?39:87)
+   let z=s+((j*17+((1.8*t-s)%183+183))%183),a=districtAt(z)
+   o.visible=!last&&['town','city','tower','port','factory'].includes(a)&&z-s<(low?39:87)
    if(o.visible){
-    at(o,z,.19+.025*abs(sin(6.7*t+j)),(j%2?-1:1)*(road(a)?11.85:width(a)-5.4))
+    at(o,z,.19+.025*abs(sin(6.7*t+j)),(j%2?-1:1)*(road(a)?11.8:width(a)-5.12))
     if(j%3===0)o.rotation.y+=PI
     o.userData.animate(t)
    }
   })
-  let z=s+38+19*sin(t*.39)
-  boat.visible=['bay','port','ship','town','cliff','factory'].includes(districtAt(z))
-  at(boat,z,.16*sin(t*2.3),8.6*cos(t*.31));boat.rotation.z=sin(t*2.1)*.04
+  // A ferry doing 12 m/s enters view and is overtaken. The wake and bridge
+  // are kept outside the camera route, including on the rescue approach.
+  const ferryTime=({0:204,1:13.5,9:59,10:146,11:70,15:151})[id]
+  boat.visible=!last&&abs(t-ferryTime)<10
+  if(boat.visible){
+   const u=ferryTime*pace+12*(t-ferryTime)
+   at(boat,u,.15*sin(t*1.63),id===1?-17:17)
+   boat.rotation.z=.047*sin(t*1.36)
+  }
   launches.forEach((o,j)=>{
-   let u=s+29+17*j+8*cos(t*.75)
-   o.visible=!last&&[1,4,9,10].includes(id)&&['bay','ship','cliff'].includes(districtAt(u))
-   if(o.visible){at(o,u,.14*sin(t*3+j),j===0?17+2*sin(t):-(17+3*cos(t*.8)));o.rotation.z=.08*cos(t*3);o.rotation.x=.065*sin(t*5)}
+   if(finale===2){
+    const z=55+6.15*t+j*27
+    at(o,z,sea.position.y+.13*sin(3*t+j),(j?-1:1)*(5+2.7*cos(t*.67+j)))
+    o.visible=true;o.rotation.y+=.26*sin(t*.72+j)
+    o.rotation.z=.056*sin(t*3.6+j)
+    return
+   }
+   const p=({1:30.5,4:63,9:194,10:109.3,11:189.5,15:146})[id]+j*.48
+   o.visible=!last&&abs(t-p)<6.2
+   if(o.visible){
+    const dir=j?1:-1,dt=t-p,u=pace*p+dt*23
+    at(o,u,.15*sin(t*3+j),dir*(3.31+min(16,dt*dt*8)))
+    o.rotation.y+=dir*(dt<0?.51:-.33)*min(1,abs(dt)*1.7)
+    o.rotation.z=.08*cos(t*3);o.rotation.x=.065*sin(t*5)
+   }
   })
   birds.visible=!last&&['ice','cliff','falls','bay','oasis','snow','ship'].includes(k)&&t%28<9
   if(birds.visible){
@@ -1124,25 +1647,142 @@ function flight(id,scene,cam,renderer,finale=-1){
    at(birds,u,A+8+8*sin(t*.3),31-5*q)
    birds.rotation.z=.25*sin(t*.76)
   }
-  const crossing=lastKind==='evade'&&hit<.82;hazard.visible=kind==='evade'||crossing;parcel.visible=kind==='drop'||drop
-  if(hazard.visible||parcel.visible){
-   let a=hazard.visible?hazard:parcel,r=12+47*(1-phase)
-   if(drop||crossing)r=(12+47*(1-hitPhase))*(1-hit/.76)
-   at(a,s+r,alt(s+r)+(a===hazard?-1:1),a===hazard?0:cam.aspect<.8?drift*.55+2.2*cos(t*.72):4*cos(t*.72))
-   if(drop){
-    let pos=new V(.38,-.26,-1.23).applyQuaternion(cam.quaternion).add(cam.position)
-    parcel.position.lerp(pos,ease(hit/.68));parcel.scale.setScalar(1-.92*ease(hit/.68))
-   }else parcel.scale.setScalar(1)
-   if(a===parcel){a.rotation.z=t*1.5;a.rotation.y+=t}
+  for(const event of shows){
+   const dt=t-event.time
+   event.root.visible=dt>=-event.early&&dt<=event.late
+   if(event.root.visible)event.animate(dt,state.rush)
   }
-  const target=hazard.visible?hazard:parcel.visible?parcel:boat.visible&&kind==='rescue'&&sightline<=19&&districtAt(base*pace+38)===districtAt(z)?boat:followCar?ambulance:lead
-  let point=target.position.clone().project(cam)
-  if(kind&&lastAim?.base===base&&lastAim.t<t){
-    let delta=t-lastAim.t,dx=point.x-lastAim.x,dy=point.y-lastAim.y
-    const fraction=min(1,delta*cam.aspect*1.47/max(.00001,Math.hypot(dx*cam.aspect,dy)))
-    point.x=lastAim.x+dx*fraction;point.y=lastAim.y+dy*fraction
+  // Before a choice, leave a clear view of the city. On dispatch a second
+  // rescue craft skims the low line, or a survey aircraft climbs out.
+  const dispatch=side!==0&&choiceAge>=0&&choiceAge<(state.rush?4.5:7.65)&&!last&&!menu
+  let wingPoint=null
+  if(dispatch){
+    const f=choiceAge,z=s-7+f*29
+    escort.visible=true;escort.scale.setScalar(.81)
+    at(escort,z,max(4.4,alt(z)+(side===1?2.5+6*f:-1.3)),side*(5.5+2.2*sin(f*1.45)))
+    escort.rotation.z=side*.37*cos(1.63*f);escort.rotation.x=side>0?.18:-.08
+    if(!state.rush){
+     // Ease the dispatched wing alongside us, then send it off on its job.
+     const align=ease((f-.15)/max(.3,(state.wingStart||2.1)-.15)),exit=ease((f-5.88)/1.77)
+     let arc=sin((f-1.9)*.94+beat*1.35)
+     const ndc=vec(side*(.24+arc*.21+1.35*exit),.09*arc+.09+.42*side*exit,0)
+     let pos=ndc.clone().unproject(cam).sub(cam.position).normalize().multiplyScalar(18+3.17*f+114*exit).add(cam.position)
+     escort.position.lerp(pos,align)
+     escort.rotation.z+=.36*exit*side
+     wingPoint=[.5+.5*ndc.x,.5-.5*ndc.y]
+    }
   }
-  if(kind)lastAim={base,x:point.x,y:point.y,t}
+  // Keep the target, its light and the sight together during hard banks.
+  // The rig steers to maintain visual contact in portrait orientations.
+  const hold=!kind&&chain>0
+  if(hold&&state.tracking&&labels[state.tracking]&&lastAim?.base===base&&(lastAim.chain<chain||lastAim.hold&&lastAim.t>=t-.35))kind=state.tracking
+  const active=!!labels[kind],won=lastKind&&hit>=0&&hit<(lastKind==='drop'?.76:1.82),lost=missedKind&&miss>=0&&miss<1.57
+  const task=active?kind:won&&(!lost||hit<miss)?lastKind:lost?missedKind:''
+  const success=task&&!active&&task===lastKind&&won&&(!lost||hit<miss)
+  const h=active?0:success?hit:miss,ph=active?phase:success?hitPhase:1
+  const aim=vec(0,0,0),point=vec(0,0,0)
+  let label=labels[kind]?.[min(chain,2)],target=null
+  hazard.visible=medic.visible=relay.visible=parcel.visible=pulse.visible=false
+  if(task&&!last&&!menu){
+    // Follow the road vehicle whenever it stays in frame during the tap.
+    const streetLock=task==='boost'&&carLead&&chase-s>8
+     &&max(alt(base*pace),alt((base+2)*pace),alt((base+4.75)*pace))<14.5&&abs(lane)<.46
+    if(streetLock){
+      target=ambulance
+      aim.copy(target.position);aim.y+=2.07;aim.x+=chain%2?.65:-.65
+      point.copy(aim).project(cam)
+      if(active&&abs(point.x)>.55)target=null
+    }
+    if(!target){
+     target=task==='evade'?hazard:task==='drop'?parcel:task==='rescue'?medic:task==='scan'?relay:lead
+     const front=task==='evade'?16+67*(1-ph):task==='drop'?12+26*(1-ph):task==='boost'?21+13*(1-ph):17+7*(1-ph)
+     let z=s+front
+     const steer=sin(base*.38+t*1.68+id),off=task==='evade'?-.9:task==='drop'?1.9-3*ph:task==='rescue'?-1.55:task==='scan'?.73:1.2
+     let aimY=alt(z)+y-A+off+steer*.98
+     if(task==='evade')aimY=alt(z)+y-A-1.33
+     let move=task==='evade'?0:sin(t*1.15+id)*3.42
+     at(target,z,max(3.31,aimY),drift*.81+move)
+     target.rotation.x=task==='drop'?.15:task==='evade'?0:.052*sin(t*.84)
+     target.rotation.z=task==='evade'?.04*sin(t*1.6):.51*bank+.19*cos(1.48*t+id)
+     if(target===parcel){
+       target.rotation.y+=t*1.48
+       chute.visible=active||!success
+       chute.rotation.z=sin(t)*.15
+     }
+     if(target===hazard){
+       blink.material.opacity=.64+.33*sin(t*13)
+       for(let r of riggers)r.userData.spin(t)
+     }
+     if(target===medic){
+       medic.userData.spin(t)
+       response.material.color.setHex(success?cyan:red)
+       response.material.opacity=success?1:.5+.48*sin(t*12)
+     }
+     if(target===relay){
+       relay.userData.spin(t)
+       lens.material.opacity=success?1:.68+.29*sin(t*7)
+       dataPlane.visible=success&&h<1
+       dataPlane.position.z=3-6*h
+     }
+     target.visible=true
+     // Rescue tiltrotors, survey pods and jets each have a different span.
+     const gap=task==='boost'?2.6:task==='rescue'?3.4:2.79
+     const px=active&&total>1?(chain===0?-gap:chain===1?gap:0):0
+     aim.set(px,px?.36:0,px?1.5:0).applyQuaternion(target.quaternion).add(target.position)
+     point.copy(aim).project(cam)
+     let a=point.x,b=point.y
+     const u=cam.aspect<.8?.42:.51,v=cam.aspect>1.3?.28:.4
+     point.x=max(-u,min(u,point.x));point.y=max(-v,min(v,point.y))
+     // Apply acceleration limiting in screen space to the craft itself.
+     if(active&&lastAim?.base===base&&lastAim.t<t&&lastAim.chain===chain){
+       const dt=t-lastAim.t,dx=point.x-lastAim.x,dy=point.y-lastAim.y
+       const frac=min(1,dt*cam.aspect*1.34/max(.00001,Math.hypot(dx*cam.aspect,dy)))
+       point.x=lastAim.x+dx*frac;point.y=lastAim.y+dy*frac
+     }
+     if(a!==point.x||b!==point.y)target.position.add(point.clone().unproject(cam).sub(aim))
+     if(!active){
+      const f=ease(h/.78),dir=sin(base+id)<0?-1:1
+      if(task==='drop'){
+       if(success){
+        const socket=vec(.23,-.36,-1.33).applyQuaternion(cam.quaternion).add(cam.position)
+        target.position.lerp(socket,ease(h/.74));target.scale.setScalar(1-.89*ease(h/.74))
+       }else{
+        target.position.y-=h*12;target.position.z+=h*2
+        target.rotation.x+=h*.32
+       }
+      }else if(task==='evade'){
+       // Stay low as the camera crosses the cable. On a miss, spring
+       // the rig upwards behind the emergency climb and break the line.
+       target.position.z+=front*f*1.28
+       target.position.x=mix(target.position.x,x(s+front*(1-f))+drift,f)
+       target.position.y=mix(target.position.y,max(1.46,y-(success?6.85:5.27)),ease(h/.41))
+       target.rotation.z+=(success?.11:.25)*f
+       if(h>.74)target.visible=false
+      }else{
+       const turn=ease(h/1.64)
+       let dist=task==='boost'&&success?front-(front+12)*turn:front+(success?38:91)*turn
+       const laneOffset=task==='boost'&&success?7:task==='scan'?6:4
+       let climbOut=task==='boost'&&success?4:task==='rescue'&&success?-3:success?11:22
+       let dst=s+dist
+       target.position.x+=x(dst)-x(z)+dir*laneOffset*turn
+       target.position.y=max(4.2,target.position.y+(alt(dst)-alt(z))+climbOut*turn)
+       if(task==='boost'&&success){
+        const safe=ease((h-.18)/.54)
+        target.position.x=mix(target.position.x,x(dst)+drift+dir*6.9,safe)
+        target.position.y=mix(target.position.y,alt(dst)+y-A+7.7,safe)
+       }
+       target.position.z=-dst
+       target.rotation.z+=dir*turn*.63
+       target.rotation.x+=turn*(climbOut<0?-.21:.3)
+      }
+     }else target.scale.setScalar(1)
+    }
+    if(success&&h<.76&&(task==='rescue'||task==='scan')){
+     pulse.visible=true;pulse.position.copy(target.position)
+     pulse.rotation.copy(target.rotation);pulse.scale.setScalar(.48+h*2.66)
+    }
+  }
+  if(active)lastAim={base,x:point.x,y:point.y,t,chain,hold}
   if(!renderer.software&&frame++%(low?5:2)===0){
    mirror.copy(cam,false);mirror.position.y=sea.position.y*2-cam.position.y;mirror.up.copy(down)
    let p=cam.getWorldDirection(new V());p.y*=-1;mirror.lookAt(mirror.position.clone().add(p));mirror.rotateZ(-bank);mirror.updateMatrixWorld()
@@ -1150,7 +1790,7 @@ function flight(id,scene,cam,renderer,finale=-1){
    sea.visible=false;trim.visible=false;rain.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,mirror);renderer.setRenderTarget(null)
    sea.visible=true;trim.visible=!(menu||last);rain.visible=!last
   }
-  return {x:point.x*.5+.5,y:.5-point.y*.5,speed,bank,height:y,theme:k}
+  return {x:point.x*.5+.5,y:.5-point.y*.5,speed,bank,height:y,theme:k,label,wingPoint}
  }
  update.release=()=>{rt.dispose();mats.forEach(m=>m.dispose());maps.forEach(t=>t.dispose())}
  return update

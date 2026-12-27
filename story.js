@@ -8,20 +8,20 @@ const chapters = [
       [
         0,
         "Kit here, rescue dispatch. That ambulance is racing for the last pier. I can clear one lane.|我是救援调度员阿洁。救护车正赶去最远的码头，我只能清出一条路。|我係救援台阿潔。架救護車趕去最尾嗰個碼頭，我淨係清到一條路。",
-        "Clear its lane|给救护车开路|幫救護車開路",
-        "Track its detour|记录绕行路线|記低佢點兜路",
-        "Green lights all the way. The medics gain a minute.|一路绿灯。医护人员抢回一分钟。|盞盞綠燈，醫護快咗一分鐘。",
-        "The official route ends at a locked pier. Why?|官方路线的终点是个锁死的码头。为什么？|跟指示去到嘅碼頭鎖死咗。點解？",
-        "The ambulance follows its old route. I'll stay on the radio.|救护车沿原路走。我会守着电台。|救護車跟返原路。我會聽住部船台。"
+        "Give medics the lane|让医护先过|畀醫護行先",
+        "Trace the roadblock|追查封路原因|查吓邊個封路",
+        "Green all the way. A taxi just backed up half a block to let us through.|一路绿灯。一辆出租车倒了半条街给我们让路。|一路綠燈。架的士退咗半條街畀我哋過。",
+        "They've locked the pier. The closure slip was printed before we got the call.|码头锁了。封闭通知的打印时间，比求救电话还早。|碼頭鎖咗。張封閉通知早過求救電話印出嚟。",
+        "We've lost a minute. The ambulance is taking the tram road.|慢了一分钟。救护车改走电车道。|慢咗一分鐘。救護車轉咗去電車路。"
       ],
       [
         0,
         "They're sending the ambulance home. Tideglass, the floodgate system, counts zero aboard.|他们要救护车撤回。防洪系统“潮镜”显示船上人数为零。|佢哋叫救護車返去。防洪系統「潮鏡」話船上面一個人都冇。",
-        "Keep medics here|留下医护人员|叫醫護留低",
-        "Record recall|录下撤离命令|錄低撤走指令",
-        "They'll wait by the steps with stretchers.|他们会带着担架在台阶边等。|佢哋拎住擔架喺梯級邊等。",
-        "An automated voice cancels a human distress call.|一段自动语音撤销了真人发出的求救信号。|真人開聲求救，電腦把聲話取消。",
-        "The driver slows down, waiting for another call.|司机减速等下一道指示。|司機收慢咗，等多個指示。",
+        "Override the recall|驳回撤车令|唔畀佢撤車",
+        "Keep the order on tape|录下撤车令|錄低撤車令",
+        "I'm putting my badge number on this. Medics stay until I call them off.|我报上了自己的工号。我不撤令，医护就留下。|我報咗自己個職員編號。我唔出聲，醫護唔走。",
+        "That's my distress call on tape. Halfway through it, a voice cancels the ambulance.|录音里有我的求救声。话才说了一半，就有人下令撤车。|錄音係我求救把聲。講到一半，有把聲就叫架車走。",
+        "The medic hung up. I'll try the boat channel.|医护挂断了。我去试船用频道。|醫護收咗線。我試吓船台。",
         "Hear that second voice on the ambulance radio? It's a machine.|听见救护车电台里第二个声音了吗？是机器。|聽唔聽到救護車部機有第二把聲？係電腦嚟嘅。"
       ],
       [
@@ -29,18 +29,18 @@ const chapters = [
         "The mobile network's out. My brother Ming still has his old boat radio.|手机没信号。弟弟阿明还带着旧船用电台。|手機冇訊號，好彩阿明仲帶住部舊船台。",
         "Relay first aid|转达急救指示|轉達急救指示",
         "Log radio position|记录电台位置|記低電台位置",
-        "Ming's got the bleeding under control. He sounds twelve again.|阿明帮人止住了血。他的声音又像十二岁那年了。|阿明幫人止到血。把聲好似返咗去十二歲嗰年。",
-        "His signal puts the ferry outside the storm barrier.|信号显示渡轮还在防浪闸外。|收到佢個訊號，隻船仲喺防浪閘出面。",
-        "Ming's still on the line. I can hear the wind.|阿明还在线。我听得见风声。|阿明仲喺度。我聽到風聲。",
+        "Ming's used his shirt to stop the bleeding. Don't tell Mum. She bought it today.|阿明用自己的衬衫止了血。别告诉妈，今天刚买的。|阿明用件恤衫止咗血。唔好話畀阿媽知，今日先買㗎。",
+        "Two receivers agree. He's outside the barrier. I'm sending you the fix.|两台接收器结果一致。他在防浪闸外。位置发给你了。|兩部機都話佢喺防浪閘出面。個位傳咗畀你。",
+        "He's gone quiet. I can hear him breathing.|他不说话了。我听得见他的呼吸声。|佢唔出聲。聽到佢唞緊氣。",
         "I've called him six times. Straight to voicemail.|我打了六次。每次都进语音信箱。|我打咗六次畀佢。次次都飛留言。"
       ],
       [
         0,
         "Roof ahead. The ferry crew's families are waving torches at you.|前面楼顶，船员家属正拿手电筒向你挥手。|前面天台，班船員嘅屋企人揮緊電筒。",
         "Guide them inside|引导家属避风|帶佢哋入屋",
-        "Film their signals|拍下灯号|影低燈號",
+        "Read the torch code|辨认灯号|睇清楚燈號",
         "The last woman reaches the stairwell as a sign comes loose.|最后一位女士刚进楼梯间，招牌就被吹落了。|最後嗰位太太啱啱入樓梯間，個招牌就吹甩咗。",
-        "Their lights spell a hull number. Ferry 26.|灯号打出了船号。26号渡轮。|燈號打出咗船號，二十六號。",
+        "Two flashes. Then six. They're giving us the hull number, 26.|先闪两下，再闪六下。是船号，26。|閃兩吓，再閃六吓。係船號，26號。",
         "The lights on the roof fade behind us.|身后楼顶的灯光渐渐淡去。|天台啲燈愈嚟愈遠。",
         "That's our old block on the left. We grew up watching the boats.|左边是我们以前住的大楼。我们从小在那儿看船。|左手邊我哋以前住嗰棟樓。由細睇船睇到大。"
       ],
@@ -49,8 +49,8 @@ const chapters = [
         "The ferry's caught in the current. My scope sees a blank patch where she should be.|渡轮陷进急流。她该在的位置，屏幕上一片空白。|隻船捲咗入急流。睇個畫面，佢個位空白一片。",
         "Drop a beacon|投下信标|掟個信標落去",
         "Save the blank scan|保存空白扫描图|儲低幅空白圖",
-        "The coxswain has a light to steer for.|舵手有了可以跟随的灯光。|舵手見到燈，認到方向喇。",
-        "I have the raw scan. The system never asked for radar.|原始记录拿到了。系统根本没调用雷达。|睇返原始紀錄，個系統根本冇睇雷達。",
+        "The tug can steer by that light. I'm keeping the channel open for Ming.|拖船能跟着那盏灯走。我给阿明留着频道。|拖船跟住盞燈行得喇。我留返條頻道畀阿明。",
+        "Radar has a return. The gate computer never asked for it.|雷达看得见船。闸门电脑根本没调雷达数据。|雷達睇到隻船。閘門部電腦根本冇攞雷達啲數。",
         "There's the ferry. Look past the breakwater.|看，渡轮在防波堤外面。|見到隻船喇，喺防波堤出面。",
         "Past the last tower we should have a clear view of the harbour.|飞过最后一栋楼，就能看清港口了。|過埋最後嗰棟樓，應該望到個海。"
       ]
@@ -65,10 +65,10 @@ const chapters = [
       [
         0,
         "The eastern gate still has a gap. The ferry needs another ninety seconds.|东闸还有道缝。渡轮还需要九十秒。|東閘仲有條罅。隻船仲差九十秒。",
-        "Call the gatehouse|呼叫闸房|叫閘房停一停",
-        "Read gate timer|读取闸门计时|睇閘門倒數",
-        "The keeper gets his hand on the brake. Thirty seconds gained.|值班员拉了刹车，多争取了三十秒。|看更拉咗掣，爭取到三十秒。",
-        "The screen says everyone is ashore. That starts the clock.|屏幕显示全员上岸，倒计时就是这样启动的。|畫面話全部人上晒岸，所以開始倒數。",
+        "Get the brake on|请闸房制动|叫閘房拉掣",
+        "Check time remaining|核对关闸时刻|睇仲有幾耐",
+        "The keeper's on the brake. Two minutes to get our towline through the gap.|值班员踩住了刹车。还有两分钟让拖缆穿过闸口。|閘房踩實咗掣。仲有兩分鐘畀條纜穿過閘口。",
+        "Ninety seconds on the clock. It's closing early because it says we're all ashore.|还剩九十秒。系统以为全员上岸，所以提前关闸。|得返九十秒。部機當全部人上晒岸，提早閂閘。",
         "The gap's too narrow. A tug is coming out to help.|开口太窄了。有艘拖船正出来帮忙。|條罅太窄。有隻拖船出嚟幫手。"
       ],
       [
@@ -77,7 +77,7 @@ const chapters = [
         "Mark the towline|照亮拖缆|照住條纜",
         "Light the waterline|照亮水位线|照住水位線",
         "The deckhands catch the line on the first throw.|船员一次就接住拖缆。|第一吓就接實條纜。",
-        "The painted gauge shows the surge beat the forecast by a metre.|水尺显示风暴潮比预报高出一米。|睇水尺，風暴潮高過預報成米。",
+        "A metre above forecast. They're aiming for the side entrance instead.|水位比预报高一米。他们改走侧入口了。|水位高過預報一米。改行側門喇。",
         "The first line falls short. They're throwing another.|第一根拖缆没够着。他们在扔第二根。|第一條唔夠長，掟緊第二條。",
         "Ming just said something I haven't heard since we were kids. He's scared.|阿明说了句我从小就没再听过的话。他说他怕。|阿明講咗句細個之後就冇再講過嘅說話。佢話佢驚。"
       ],
@@ -86,7 +86,7 @@ const chapters = [
         "A breaker hit the deck. Ming's counting life jackets in the dark.|大浪打上甲板。阿明在黑暗中清点救生衣。|一個浪冚上甲板。阿明摸黑數緊救生衣。",
         "Drop your spares|投下备用救生衣|掟後備救生衣",
         "Count heat traces|清点热源|數熱能影像",
-        "Two yellow life jackets, just the right size for the kids.|两件小黄背心。孩子们穿着正好。|兩件細碼黃背心，啱晒班細路。",
+        "Both children have jackets. Ming's counting buckles now. He never stops counting.|两个孩子都有救生衣了。阿明现在数搭扣。他就是停不下来。|兩個細路有救生衣喇。阿明而家數緊帶扣。佢真係數唔停。",
         "Forty-three warm bodies. Even I can count them on this screen.|四十三个热源。连我都能在这屏幕上数清楚。|四十三個人，喺個螢幕度睇得一清二楚。",
         "Someone passes a jacket forward. They're sharing what they have.|有人把救生衣往前递。大家在分着用。|有人傳件救生衣去前面。大家夾住用。",
         "The captain's put everyone on the high side of the deck.|船长让所有人站到了甲板翘起的那一边。|船長叫晒啲人企去甲板高嗰邊。"
@@ -96,7 +96,7 @@ const chapters = [
         "The tug is pulling her into a typhoon shelter. The gate's still moving.|拖船正把渡轮拉进避风塘。闸门还在下落。|拖船拉緊隻船入避風塘。道閘仲落緊。",
         "Light the entrance|照亮塘口|照住入口",
         "Film the closure|拍下关闸过程|影低落閘過程",
-        "They clear the rocks with a metre to spare.|他们绕开礁石，最近只差一米。|爭一米就撞石，好彩避得開。",
+        "They clear the sill by a metre. I heard the tug skipper kiss his radio.|越过闸槛时只差一米。我听见拖船船长亲了一口对讲机。|過閘淨係爭一米。我聽到拖船船長錫咗部對講機一啖。",
         "The gate shuts behind them. Its display still reads zero.|闸门在船后合拢。显示屏上的数字还是零。|道閘喺船尾閂埋，個數字仲係零。",
         "The tug makes the turn. The gate shuts behind her.|拖船转过来了。闸门在后面关闭。|拖船轉到彎喇。道閘喺後面閂埋。",
         "They've got a line between the boats. Now they have to turn.|两艘船终于连上了。现在得转向。|兩隻船終於扣實。依家要轉彎。"
@@ -104,11 +104,11 @@ const chapters = [
       [
         0,
         "They're inside. Ming says the counter box on the ferry got ripped loose.|船进避风塘了。阿明说船上的计数器被浪打脱了。|入到避風塘喇。阿明話船上個計數器甩咗出嚟。",
-        "Lift the injured|接走伤员|接走傷者",
-        "Secure the box|封存计数器|封好計數器",
-        "First patient at the pier. Ming's staying with the crew.|第一名伤员已到码头。阿明留下来陪船员。|第一個傷者到咗碼頭。阿明留低陪班船員。",
-        "Seal intact. Meet the engineer at the airport hangar.|封条完好。去机场机库见工程师。|封條冇穿。去機場機庫見工程師。",
-        "Ming brings the loose box ashore. See you in the hangar.|阿明把脱落的盒子带上岸。机库见。|阿明拎埋個盒上岸。機庫見。",
+        "Winch up the patient|先吊起伤员|先吊傷者上嚟",
+        "Lift the counter first|先吊起计数器|先吊個錶箱上嚟",
+        "Patient aboard. Ming's got the box under his coat. Forty-three accounted for.|伤员上来了。阿明把箱子裹在外套里。四十三人全齐。|傷者上咗嚟。阿明用件褸包住個箱。四十三個齊晒。",
+        "Seal intact. Medics are taking the last passenger ashore. All forty-three safe.|封条完好。医护正送最后一人上岸。四十三人都安全。|封條冇穿。醫護送緊最後一個上岸。四十三個都冇事。",
+        "All forty-three safe. Ming brings the box to the hangar.|四十三人都安全。阿明把箱子送到机库。|四十三個都冇事。阿明送個箱去機庫。",
         "Tomorrow I want the person who designed these gates in front of me.|明天我要当面问问设计这些闸门的人。|聽日我要當面問吓整呢啲閘嗰個人。"
       ]
     ]
@@ -124,8 +124,8 @@ const chapters = [
         "Tideglass estimates crowds by counting phones. Watch this handset lose signal.|潮镜靠手机估算人数。看这部手机断线后会怎样。|潮鏡靠數手機估人數。睇住呢部機斷線。",
         "Warn ferry crews|提醒渡轮船员|提船員小心",
         "Capture the display|截取屏幕|截低個畫面",
-        "Crews will call in headcounts by radio tonight.|今晚船员会用无线电报人数。|今晚船員會用船台報人數。",
-        "One passenger becomes zero. It used to say unknown.|一名乘客变成了零。以前这里会显示“未知”。|一個人變咗零。以前會寫「唔清楚」。",
+        "The captains will call in their counts. It'll cost them a sailing each tide.|船长会用电台报人数。每个潮次得少跑一班。|船長改用船台報人數。每次潮水都要少行一班。",
+        "There. The moment the signal dies, the gate gets permission to close.|就在这里。信号一断，闸门就获准关闭。|就係呢度。訊號一斷，道閘就可以閂。",
         "No signal, no people. That's the error.|没信号就算没人。问题出在这里。|冇訊號就當冇人。錯喺呢度。"
       ],
       [
@@ -133,9 +133,9 @@ const chapters = [
         "Ming found that orange ring. The name on the strap is missing from the list.|阿明捡到了那个橙色救生圈。带子上有个名字，名单里找不到。|阿明執到個橙色水泡。條帶有個名，張名單搵唔到。",
         "Call her family|联系家属|搵佢屋企人",
         "Check ring number|核对救生圈编号|對水泡編號",
-        "She's safe. Her mum can finally go home.|她平安无事。她妈妈终于能回家了。|佢冇事。阿媽終於可以返屋企。",
-        "Crew locker spare. The paper list gives a crew total, no names.|船员柜里的备用品。纸上只有船员总数，没有姓名。|船員櫃入面嘅後備水泡。張紙淨係有船員人數，冇名。",
-        "Ming hangs the ring by the door in case she comes back.|阿明把救生圈挂在门边，等她回来认领。|阿明掛個水泡喺門口，等佢返嚟認領。",
+        "Her mum answered. She's one of the three crew. Still asleep in her uniform.|她母亲接了。她是三个船员之一，穿着制服就睡着了。|佢阿媽聽電話。佢係三個船員其中一個，制服都未除就瞓着咗。",
+        "Crew locker. The manifest lists crew by number. Her name's on the duty sheet.|船员柜的备用圈。乘客名单只列船员人数，值班表上有她的名字。|船員櫃啲後備水泡。名單淨係有船員人數，更表先有佢個名。",
+        "It's a crew ring. The captain knows her. She's safe.|是船员的救生圈。船长认识她，她安全了。|係船員個水泡。船長識佢，佢冇事。",
         "Ming slept on the hangar floor. Wouldn't go home until we counted twice.|阿明睡在机库地板上。我们不数两遍他就不肯回家。|阿明瞓喺機庫地下。唔數夠兩次佢唔肯走。"
       ],
       [
@@ -143,7 +143,7 @@ const chapters = [
         "Paper manifest. Forty passengers, three crew. This was our backup until April.|纸质名单，四十名乘客，三名船员。四月以前我们用它做后备。|張紙寫住四十個客、三個船員。四月之前仲靠佢做後備。",
         "Restore paper checks|恢复纸本核对|用返紙本點名",
         "Copy the dates|抄下日期|抄低日期",
-        "The harbourmaster will make the last boarding count binding.|港务长同意以登船时的最终人数为准。|港務長肯用上船嗰刻嘅人數做準。",
+        "No gate moves until the captain and keeper agree on a number. The port signed it.|船长和闸房核对人数后才能动闸。港务处签了字。|船長同閘房對啱數先郁得道閘。港務處簽咗紙。",
         "Last paper check was the day the new software arrived.|最后一次纸本核对就在软件更新那天。|最後一次用紙點人，啱啱係換軟件嗰日。",
         "The list goes back in the captain's pocket.|船长把名单收回口袋。|船長收返張紙入袋。",
         "There's another count we can trust. The captain had a pencil.|还有一份可靠的记录。船长带了铅笔。|仲有份數靠得住。船長有支鉛筆。"
@@ -153,9 +153,9 @@ const chapters = [
         "An Osaka switch inside this box replaced my safety check. Someone ordered that change.|盒子里的大阪开关取代了我的安全检查。有人下过改动指令。|盒入面粒大阪開關頂替咗我個安全程序。有人落過指令。",
         "Wire manual hold|接上手动暂停键|駁返手動停掣",
         "Trace the serial|追查序列号|查機身編號",
-        "Now the keeper can hold a gate until a crew calls in.|现在值班员能让闸门等到船员报数。|而家閘房可以等到船員報數先落閘。",
+        "The brake works on this bench. I'll send the keeper a wiring diagram.|这台测试机能刹住了。我给闸房传接线图。|試機枱呢部停到。我傳張接線圖畀閘房。",
         "A maintenance van in Macau has the matching spare.|一辆澳门维修车上有同批备件。|澳門有架維修車載住同一批零件。",
-        "The supply label points to a depot in Macau.|供货标签上写着澳门的一家仓库。|張貼紙寫住澳門有間貨倉。",
+        "The label says Macau. Turn up the radio.|标签写着澳门。把电台声调大。|張貼紙寫澳門。開大聲啲。",
         "Let's see what survived the salt water.|看看哪些东西经得起海水浸泡。|睇吓啲嘢浸完鹹水仲用唔用得。"
       ],
       [
@@ -166,7 +166,7 @@ const chapters = [
         "They'll keep a lookout. I'll meet you across the water.|他们会留意。我在对岸等你们。|佢哋會幫眼。我喺對岸等你哋。",
         "White van, cracked rear lamp. Catch it before the airport.|白色货车，尾灯破裂。赶在它到机场前追上。|白色客貨車，尾燈爛咗。趁佢未到機場就追上去。",
         "Look for a white van on the Macau causeway.|找澳门堤道上的白色货车。|去澳門條堤路搵白色客貨車。",
-        "Kit gave me your frequency. Sorry to drop in like this.|阿洁把频率给了我。抱歉突然插进来。|阿潔畀咗個頻道我。唔好意思突然插把口。"
+        "Kit let me join your safety call. I have a second case for your team.|阿洁让我加入安全通话。你们还有另一起事故要查。|阿潔畀我入嚟傾。我有另一單意外想你哋查。"
       ]
     ]
   },
@@ -181,17 +181,17 @@ const chapters = [
         "Recife, two years ago. They called it an empty street. Our whole band was there.|两年前的累西腓。他们说街上没人。我们整个乐队都在。|兩年前喺累西腓。佢哋話條街冇人。我哋成隊樂隊都喺度。",
         "Keep traffic clear|疏导车流|疏導車流",
         "Read van plates|辨认车牌|睇清車牌",
-        "The ambulance lane's open. Dad drove one on weekdays.|急救车道通了。爸爸平日就是开救护车的。|救護車條路通返。爸爸平時都係揸救護車。",
+        "Ambulance lane clear. Dad drove one on weekdays. Always brought the wrong lunch home.|救护车道通了。爸平日也开救护车。总把别人的饭盒带回家。|救護車條路通咗。爸爸平日都揸救護車。成日拎錯人哋個飯盒返屋企。",
         "The plate matches a supplier on my father's inquest file.|车牌和父亲死因调查里一家供应商的记录吻合。|車牌對得上爸爸死因研訊份文件入面嗰間供應商。",
-        "Dad played trumpet. I was on drums.|爸爸吹小号。我打鼓。|爸爸吹小號。我打鼓。"
+        "Our rehearsal room is a car wash now.|排练室现在变成洗车场了。|間排練室而家變咗洗車舖。"
       ],
       [
         0,
         "A crate slid out of the van. A scooter's bearing down on it.|货车掉了一个箱子。后面的摩托车正冲过来。|架車跌咗個箱出嚟，後面架電單車就撞埋去。",
         "Flash the rider|闪灯警示骑手|閃燈提個司機",
-        "Read cargo tag|读取货签|睇貨牌",
+        "Photograph the crate|抓拍货箱|影低個貨箱",
         "He swerves onto the shoulder. He's waving back.|骑手转上路肩，正挥手回应。|佢扭咗去路肩，仲揮手話冇事。",
-        "Osaka factory returns. Rejected for failing a blackout test.|大阪工厂退货。断电测试不合格。|退返大阪廠，停電測試過唔到。",
+        "The rider braked in time. Look at the tag. This lot failed a blackout test.|骑手及时刹住了。看标签，这批货没通过断网测试。|車手煞得切。睇張貨牌，呢批貨過唔到斷網測試。",
         "The rider skids to a stop. The van keeps going.|骑手滑行刹停。货车还在开。|電單車跣一跣停低咗。架貨車照行。",
         "White van in sight. Something's wrong with the back door.|看见白货车了。后门有点不对劲。|見到架白色客貨車。尾門有啲唔妥。"
       ],
@@ -200,7 +200,7 @@ const chapters = [
         "The van's heading for a cargo flight. Airport barriers use the same switch.|货车正赶往货运航班。机场防洪闸用的也是这款开关。|架車去趕貨機。機場啲防洪閘都係用呢款掣。",
         "Warn ground staff|警示地勤|提地勤小心",
         "Check flight plan|调取飞行计划|查航班紀錄",
-        "Maintenance locks the barriers open until the last truck clears.|维修人员把闸锁在开启位，等最后一辆车通过。|維修員頂住道閘，等最後架車行過。",
+        "Ground crew have the barrier on manual. They’ll warn Osaka too.|地勤已改用手动控制。他们也会通知大阪。|地勤轉咗人手控制。佢哋話會通知埋大阪。",
         "Every recalled switch is going back to Osaka on one plane.|所有召回开关正由同一架飞机运回大阪。|全部回收開關都上同一班機返大阪。",
         "It's an Osaka flight. Loading starts in minutes.|飞往大阪。几分钟后开始装货。|飛大阪嘅。多幾分鐘就上貨。",
         "I recognise those cases. They're meant to go back for repairs.|那些箱子我认识。那是返厂维修用的。|嗰啲箱我認得。用嚟裝返廠維修嘅貨。"
@@ -210,8 +210,8 @@ const chapters = [
         "The driver is calling me. He's scared his boss will hear him.|司机来电了。他怕老板听见。|司機打畀我，佢驚老細聽到。",
         "Protect his identity|保护司机身份|幫佢保密",
         "Ask for invoice|索取发票|問佢攞單",
-        "I'll leave his name off the story. He's agreed to talk.|报道会隐去姓名。他愿意开口了。|篇稿唔會出佢個名。佢肯講喇。",
-        "The buyer is a flood authority in Geneva. Twelve cities on one bill.|买方是日内瓦的防洪署。一张账单上有十二座城市。|日內瓦防洪署落單。一張單有十二個城市。",
+        "I'll protect the driver. His name comes off the story. My editor will want a second source.|我会替司机保密。报道不署他的名，主编会要求再找一个消息源。|我幫個司機保密。報道唔開佢名，總編會要多個人證。",
+        "Twelve ports on one invoice. The buyer is a flood board in Geneva.|一张发票上有十二个港口。买方是日内瓦的防洪理事会。|一張單有十二個港口。買家係日內瓦個防洪理事會。",
         "He'll call back once he's clear of the airport.|他说离开机场后再打来。|佢話離開機場再打返嚟。",
         "I put my number on a notice at the depot. Someone's seen it.|我在仓库布告板上留了电话。有人看到了。|我喺貨倉貼低個電話號碼。有人見到喇。"
       ],
@@ -220,10 +220,10 @@ const chapters = [
         "The driver says the factory tests every return at dawn. We've got seats on the freighter.|司机说工厂在清晨测试退货。我们搭货机过去。|司機話工廠朝早驗退貨。我哋跟貨機過去。",
         "Load rescue gear|装载救援器材|搬救援裝備上機",
         "Seal the shipment|为货物加封|封好批貨",
-        "Your wing folds neatly. The lifeboats take more persuasion.|你的机翼折起来很利落。救生艇就难塞多了。|你對機翼一摺就得。啲救生艇就塞到我手軟。",
+        "The wing's in the hold with the pumps. I'll take the jump seat. You get some sleep.|飞机和水泵都进了货舱。我坐折叠椅。你睡一会儿。|架機同啲水泵入晒貨艙。我坐摺櫈，你瞓陣。",
         "Seal numbers sent to my editor. Next stop, Osaka.|封条号已发给编辑。下一站，大阪。|封條號碼交咗畀編輯。下一站，大阪。",
         "They're folding your wings now. Osaka by dawn.|他们在折叠机翼。天亮前到大阪。|佢哋摺緊你對翼。天光前到大阪。",
-        "Ever folded the wings on your little plane? We're going to have to.|你这架小飞机的机翼折过吗？现在得折起来了。|你架小飛機有冇摺過翼？今次要摺喇。"
+        "The recall team can travel with the returns. Fold the wings for loading.|召回小组可以随退货同行。收起机翼，准备装机。|回收小組可以跟貨走。摺埋機翼上貨機。"
       ]
     ]
   },
@@ -238,16 +238,16 @@ const chapters = [
         "The test bench is still linked to a working canal gate. There's a barge underneath.|测试台还连着运河上正在使用的闸门。下面有艘驳船。|測試枱仲駁住運河道閘，下面有隻躉船。",
         "Signal the barge|示警驳船|通知躉船",
         "Read test signal|读取测试信号|查測試訊號",
-        "A deckhand flashes a lamp. The skipper throws her in reverse.|水手闪灯回应，船长挂了倒挡。|水手閃燈回應，船長開倒車。",
+        "The skipper's backing clear. The barge just shoved a wall of water down the canal.|船长在倒船，船尾掀起的大浪往运河下游冲去了。|船長倒緊船。船尾推起個大浪湧落下游。",
         "A midnight test command has arrived six hours late.|午夜发出的测试指令迟到了六个小时。|凌晨十二點嗰個測試指令，遲咗六個鐘先到。",
         "The skipper hears the gate motor and starts to back out.|船长听见闸门电机，开始倒船。|船長聽到摩打聲，開始倒船。"
       ],
       [
         0,
         "A school boat has turned into the wash. Her engine's coughing.|一艘接送学生的小船驶进尾流，引擎断断续续。|隻校船入咗拖尾浪，副偈一窒一窒。",
-        "Shield the boat|挡住尾流|幫校船擋浪",
+        "Guide the teacher|引导老师靠岸|指示老師埋岸",
         "Track water speed|测算水速|量水速",
-        "Your wing takes the spray. The boat makes the landing.|机翼挡住水花，校船靠岸了。|你隻翼擋住啲水花，校船埋到岸。",
+        "The teacher tied on at the steps. First thing she did was count the children again.|老师在台阶边系好了缆。第一件事是再数一遍孩子。|老師喺梯級邊綁好條纜。第一樣嘢就係再數清楚班細路。",
         "The surge comes from a second gate upstream.|这股急流来自上游另一道闸。|啲水由上游第二道閘湧落嚟。",
         "The teacher has every child sit on the deck.|老师让孩子们都坐到甲板上。|老師叫班細路坐低喺甲板。",
         "Hold on. There's a second boat coming round the bend.|等等。转弯处又来了一艘船。|等等。個彎度又有隻船出嚟。"
@@ -259,7 +259,7 @@ const chapters = [
         "Time both gates|记录关闸间隔|計兩閘時差",
         "He's on the gantry. Give him a second.|他上到平台了。再给他一点时间。|佢上到平台喇。畀多陣佢。",
         "Exactly eight seconds apart. One command moved both gates.|正好相差八秒。一条指令动了两道闸。|啱啱差八秒。一個指令郁兩道閘。",
-        "The worker is calling his supervisor for help.|工人正在向主管求助。|個工人叫緊主管幫手。",
+        "The worker's supervisor calls the safety office.|工人的主管呼叫安全处。|個工頭搵緊安全處。",
         "Someone in orange is waving from the lock wall.|闸墙上有个穿橙色衣服的人在挥手。|閘牆有個着橙衫嘅人揮緊手。"
       ],
       [
@@ -267,7 +267,7 @@ const chapters = [
         "Keller on the factory channel. I've stopped the test. Check for anyone in the water.|我是凯勒，已接入工厂频道。测试停止了，看看水里有没有人。|我係凱勒，借工廠頻道講兩句。測試停咗，睇吓有冇人跌落水。",
         "Sweep the canal|搜索运河|沿河搵人",
         "Keep her call|保存通话|錄低通話",
-        "One very wet welder is climbing out on a chain.|一名浑身湿透的焊工正沿铁链往上爬。|有個濕到透嘅燒焊工人攀住條鏈上緊嚟。",
+        "Found him. Welder, blue jacket. He's holding a chain. Get a ladder down to him.|找到了。穿蓝衣的焊工，抓着链条。给他放梯子。|搵到喇。着藍衫嗰個燒焊師傅，捉住條鏈。放條梯落去。",
         "The voice belongs to the woman who certified all twelve cities.|说话的人给十二座城市签发过安全证书。|十二個城市張安全證書，都係呢把聲嘅主人簽嘅。",
         "The water settles. One helmet floats past us.|水面平静下来。一顶安全帽从身边漂过。|水面靜返。有頂安全帽漂過。",
         "All stations, this is the safety office. Clear this channel.|各单位注意，这里是安全办。请让出频道。|各位，呢度係安全部。借一借條頻道。"
@@ -276,9 +276,9 @@ const chapters = [
         3,
         "Keller came here for the recall. She's waiting in the switch room with the signed order.|凯勒为召回事宜来厂。她带着签过字的命令，在控制室等我们。|凱勒嚟跟回收嘅事。佢拎住份簽好嘅命令喺控制室等。",
         "Bring a worker|带上工人|帶個工人去",
-        "Bring the recorder|带上录音机|帶錄音機",
+        "Open a press line|接通报社录音|駁去報館錄音",
         "The welder wants to ask why his gate moved. Fair question.|焊工想问闸门为什么会动。问得好。|個燒焊師傅想知點解道閘會郁。問得好。",
-        "Batteries full. My editor is listening in.|电池满格。我的编辑也在线。|電夠晒，我編輯都聽緊。",
+        "We're recording at both ends. My editor will keep a copy outside the factory.|两头都在录音。主编会在厂外保留副本。|兩邊都錄緊音。總編會喺廠外留一份。",
         "The shift supervisor lets us into the switch room.|值班主管让我们进了控制室。|當值主管放我哋入控制室。",
         "I know that name. It's on every safety certificate I've read.|这名字我见过。我读过的每张安全证书都有。|呢個名我識。我睇過嘅安全證書張張都有。"
       ]
@@ -295,7 +295,7 @@ const chapters = [
         "The amber board used to pause the gate if a count was missing. I waived that in April.|以前这块琥珀色电路板在人数不明时会暂停关闸。四月是我取消了这项要求。|以前呢塊琥珀色電路板一數唔到人就停閘。四月係我取消咗呢條規定。",
         "Refit a spare|换回备用板|裝返後備板",
         "Photograph waiver|拍下豁免书|影低豁免書",
-        "Local control only. Good. Nobody can test this gate from Geneva.|只剩本地控制了。日内瓦再也不能遥控测试这道闸。|淨返本地控制。日內瓦嗰邊試唔到呢道閘喇。",
+        "The spare's in the test rack. On radio failure it waits for a human count.|旧板装进了测试架。无线电一断，它就等待人工报数。|舊板裝上咗試機架。斷咗訊號，佢會等人報數。",
         "A six-month waiver. Renewal is due in five weeks.|豁免期六个月。五周后就要续签。|豁免半年。再過五個星期就要續簽。",
         "The waiver runs out in five weeks.|这份豁免再过五周就到期了。|份豁免仲有五個星期到期。"
       ],
@@ -304,7 +304,7 @@ const chapters = [
         "Punch clock. Nobody was on duty when that midnight test was ordered.|打卡钟显示午夜下达测试指令时无人值班。|睇打卡鐘，午夜落測試指令嗰陣冇人當值。",
         "Demand night cover|要求增设夜班|要求加夜更",
         "Check clock drift|核对时钟误差|對鐘",
-        "A second operator signs on tonight.|今晚起加派一名操作员值夜班。|今晚加多個人睇住。",
+        "The foreman agrees to a night shift. Tonight's automatic tests are on hold.|主管同意恢复夜班。今晚的自动测试暂停。|工頭應承開返夜更。今晚自動測試停一次。",
         "Off by nine seconds. Hardly enough to explain six hours.|只差九秒。解释不了六小时的延迟。|差九秒，點都解釋唔到六個鐘。",
         "The factory clock ticks on. No one comes to sign in.|工厂的钟还在走。没人来签到。|工廠個鐘繼續行，冇人嚟打卡。",
         "Six hours late, you said. Who ordered the test at midnight?|你说晚了六小时。谁会在午夜下令测试？|你話遲咗六個鐘。咁邊個半夜叫人試機？"
@@ -314,7 +314,7 @@ const chapters = [
         "Every switch on this wall stores orders when a line drops. They all replay on reconnect.|墙上每个开关都会在断网时储存命令，重连后逐一执行。|成牆嘅掣一斷線就儲起指令，駁返就全部做一次。",
         "Clear old orders|清除旧指令|清走舊指令",
         "List pending orders|列出待执行指令|列出未做嘅指令",
-        "The yard supervisor checks each board by hand.|工场主管逐块电路板人工核对。|主管逐塊板親手查。",
+        "The six old orders vanish from this console. The remote boards are still offline.|控制台上的六条旧指令消失了。远端设备仍然离线。|呢部機六個舊指令清晒，出面啲板仲未連線。",
         "Six scheduled closures. One is a drill in the mountains.|六次定时关闸。其中一次是山区演习。|六次預定落閘。有一次係山區演習。",
         "There's a mountain drill on the schedule for today.|日程表上今天有场山区演习。|張時間表話今日山區有演習。",
         "Wait. Watch the little amber lamps when I reconnect this cable.|等等。我接回电线时，注意看那些黄灯。|等等。我駁返條線嗰陣，望住啲黃燈。"
@@ -324,7 +324,7 @@ const chapters = [
         "The printout shows why I signed. A dead phone line once kept a gate open until a ward flooded.|打印记录里有我签字的原因。曾有一条电话线断了，闸门一直开着，淹了病房。|張紙寫咗我點解簽。試過斷咗條電話線，道閘冇閂，浸咗間病房。",
         "Call hospital staff|联系医院|打畀醫院",
         "Check flood report|核查水灾报告|查水浸報告",
-        "The nurses now keep a radio at every exit.|护士们现在每个出口都备了电台。|護士而家每個出口都有部對講機。",
+        "A nurse remembers the water climbing her shoes. She wants a radio at every exit.|护士还记得水漫过鞋面的感觉。她要每个出口都配对讲机。|護士仲記得啲水浸過鞋面嗰吓。佢話個個出口都要有對講機。",
         "A radio check could have cleared the gate. They had no radio.|无线电确认本可让闸门关闭。那里没有电台。|有船台報數就閂到閘。嗰度偏偏冇。",
         "People got hurt while we waited. I couldn't forget that.|当时我们还在等，有人已经受伤了。我忘不了。|我哋仲等緊嗰陣有人受傷。我忘記唔到。",
         "Before you call me reckless, let me show you what happened in March.|先别急着说我冒失。让我给你看看三月份的事。|唔好咁快話我亂嚟。畀你睇吓三月出過咩事。"
@@ -335,7 +335,7 @@ const chapters = [
         "Send patrol first|先派巡逻队|叫巡邏隊先去",
         "Take a test board|带走测试板|帶塊板去試",
         "Rangers are climbing. We can get there faster by air.|巡护员已经上山。我们飞过去更快。|巡山隊上緊山，我哋飛過去快啲。",
-        "We'll see what a dead line does up there.|我们去看看断网时它会怎么做。|帶上山試吓斷線會點。",
+        "Board packed. If it goes to zero on a dead line, we'll catch it in the act.|板子装好了。如果断线就归零，我们能当场抓到。|塊板執好。斷線就變零嘅話，今次捉到正。",
         "A ranger has asked for a flyover. Let's go.|巡护员请求空中查看。走吧。|巡山員叫我哋飛去睇吓。行啦。",
         "The next test is a live one. I don't like where it is.|下一场是实地演习。我担心那个地点。|下一場要真係放水。我驚嗰個地方出事。"
       ]
@@ -361,7 +361,7 @@ const chapters = [
         "The village signals by bell. Listen. Two strikes.|村民靠敲铜钟报告水渠是否清空。听，两声。|條村靠敲銅鐘報平安。聽吓，兩響。",
         "Answer the bell|回应钟声|回應鐘聲",
         "Record its rhythm|记录钟声节奏|錄低鐘聲",
-        "A ranger calls back. Two means wait.|巡护员回应了。两声是“等等”。|巡山員覆咗，兩聲係叫人等。",
+        "A ranger answers. Two strokes. He'll hold the release.|护林员回敲了两下，暂缓放水。|護林員敲返兩吓，暫時唔放水。",
         "Two strokes, long pause. The signal repeats every ten seconds.|两响，长停顿。每十秒重复一次。|兩響，停一陣。每十秒一次。",
         "The bell rings twice again. Nobody moves.|钟又响了两声。没人动。|個鐘又響兩聲。冇人郁。",
         "We've got an open microphone up here. Turn the engine down and listen.|山上有个开着的麦克风。压低引擎声，听。|山上有支咪開住。收細啲偈聲，聽吓。"
@@ -371,7 +371,7 @@ const chapters = [
         "Two means hold. The bell keeper is pointing under the footbridge.|两声是暂停。敲钟人正指着人行桥下。|兩聲即係停。敲鐘嗰位指住條橋底。",
         "Look under bridge|查看桥底|望吓橋底",
         "Check gate status|查看闸门状态|查閘門狀態",
-        "Two anglers scramble onto the bank with one boot between them.|两个钓鱼人爬上岸，加起来只剩一只靴子。|兩個釣魚佬爬上岸，加埋得返一隻水靴。",
+        "Two anglers on the stones. One has to cut his line to climb out.|石头上还有两个钓鱼人。一个割断鱼线才爬上来。|石面仲有兩個人釣魚。有個要割斷條魚絲先爬得返上嚟。",
         "The gate is primed to release. No input for a bell.|闸门就要放水，系统没有输入钟声的选项。|道閘準備放水，個系統冇位畀人報鐘聲。",
         "The bell keeper waves two anglers ashore.|敲钟人挥手让两名钓鱼人上岸。|敲鐘嗰位揮手叫兩個釣魚佬上岸。",
         "The rangers are still climbing. Someone else has eyes on the water.|巡护员还在上山。现场另有人在看水位。|巡山員仲上緊山。有第二個人睇緊水。"
@@ -391,7 +391,7 @@ const chapters = [
         "I built a two-person release in Morocco. It could work here. My old lab still has it.|我在摩洛哥做过双人放水开关。旧实验室里还有一套，这里能用。|我喺摩洛哥整過要兩個人確認先開閘嘅掣。舊實驗室仲有一套，呢度啱用。",
         "Send rangers radios|送电台给巡护员|送對講機上山",
         "Get lab access|申请进入实验室|申請入實驗室",
-        "I'll pay for batteries. You get us to Morocco.|电池钱我出。你带我们去摩洛哥。|電池我畀錢。你帶我哋去摩洛哥。",
+        "Radios on the way. We have six days to get to Morocco and prove the fix works.|电台在路上了。六天内得赶到摩洛哥，证明这方案可行。|電台送緊過去。得六日去摩洛哥，證明個辦法行得通。",
         "Lab keys in a bakery. Mum never did trust the post.|钥匙存在面包店。妈妈从来不放心邮局。|鎖匙擺咗喺麵包舖。阿媽一向信唔過郵局。",
         "I'll ask the lab to get it ready for us.|我会让实验室提前备好。|我叫實驗室準備定。",
         "Two people doing different jobs. Why did we ever give both to one switch?|两个人分工把关。当初怎么会把两份工作交给一个开关？|兩個人做兩樣嘢。當初點解交晒畀一個掣？"
@@ -409,7 +409,7 @@ const chapters = [
         "A dust front's coming. The old lab is behind the last row of mirrors.|沙尘就要到了。旧实验室在最后一排镜子后面。|沙塵就到，舊實驗室喺最後一排鏡後面。",
         "Lead workers out|带工人撤离|帶工人走",
         "Locate test gates|定位试验闸|搵試驗閘",
-        "Six blue overalls climb aboard the service bus.|六名蓝制服工人登上通勤车。|六個着藍衫嘅工人上咗廠巴。",
+        "Last worker aboard. He's shading the driver's eyes. That glare.|最后一个工人上车了。他伸手替司机挡光，太刺眼了。|最後嗰個工人上咗車。佢伸手幫司機遮光，太刺眼喇。",
         "Two dry gates, one narrow lane. My student project survived.|两道旱闸，一条窄路。我的学生作品还在。|兩道旱閘，一條窄路。讀書嗰陣整嘅嘢仲喺度。",
         "Most of this place has been empty for years.|这里大部分地方空置好多年了。|呢度大部分地方吉咗好多年。"
       ],
@@ -428,7 +428,7 @@ const chapters = [
         "My design needs a local lookout and a gate operator to agree. They have separate keys.|我的设计要求现场观察员和闸门操作员同时同意。每人一把钥匙。|我個設計要現場睇水嗰個同閘房嗰個都同意。一人一條鎖匙。",
         "Recruit a lookout|招募观察员|搵人睇水",
         "Test one key|测试单把钥匙|試用一條匙",
-        "Our bus driver volunteers. She used to run this site.|巴士司机主动请缨。她以前负责这个场地。|廠巴司機話佢嚟。以前成個場佢管嘅。",
+        "The bus driver volunteers. She ran the gate here before they cut her post.|巴士司机愿意帮忙。岗位裁撤前，这道闸归她管。|巴士司機肯幫手。未裁佢個位之前，呢道閘係佢管㗎。",
         "One key alone gets you a red light. Good.|只转一把钥匙，亮红灯。很好。|一條匙扭落去，紅燈。啱喇。",
         "Both keys are here, still on the old brass hooks.|两把钥匙还在，就挂在旧铜钩上。|兩條匙都仲掛喺舊銅鈎度。",
         "See those two sheds? One for the person watching, one for the person opening.|看那两间小屋。一间给观察员，一间给开闸员。|見到兩間小屋嗎？一間睇水，一間開閘。"
@@ -438,7 +438,7 @@ const chapters = [
         "The lookout has a hand radio. Can two people beat the old ninety-second limit?|观察员有对讲机。两个人能在原定的九十秒内完成吗？|睇水嗰個有對講機。兩個人趕唔趕得切九十秒？",
         "Relay the all-clear|转达安全确认|轉達清場消息",
         "Time both turns|计时两次转动|計兩次扭匙時間",
-        "Both lamps green. The dry gate climbs.|两灯变绿。旱闸升起来了。|兩盞轉綠，旱閘升起。",
+        "Both lamps green. Gate rising. We've still got almost a minute in hand.|两灯全绿。闸门升起。还剩将近一分钟。|兩盞燈都綠。道閘升緊。仲有成分鐘剩。",
         "Thirty-four seconds in blowing sand. I want this on record.|风沙中只要三十四秒。我要把这个结果存档。|咁大風沙都係三十四秒。我想寫入紀錄。",
         "The gate lifts with a squeal. I'll oil that later.|闸门吱呀一声升起。我等会儿上油。|道閘吱一聲升起。陣間加返啲油先。",
         "The board said human checks were too slow. Let's time one.|理事会说人工检查太慢。我们来量一下到底多慢。|理事會話人手太慢。試吓究竟慢幾多。"
@@ -448,8 +448,8 @@ const chapters = [
         "The same design went to Recife before Dad died. The contract is in Marrakech.|爸爸去世前，累西腓也收到过这套设计。合同在马拉喀什。|爸爸未出事之前，累西腓都收過呢套設計。份合約喺馬拉喀什。",
         "Pack spare keys|带上备用钥匙|帶後備鎖匙",
         "Take test results|带上试验结果|帶埋測試結果",
-        "Two working sets for the next city. I'll carry one.|两套能用的钥匙带到下一城。我拿一套。|兩套都用得，我幫手拎一套。",
-        "I'll show the archivist what the old kit can do.|我要让档案员看看这套老设备的本事。|等我畀檔案員睇吓舊機有幾掂。",
+        "Two spare sets in my bag. Why didn't Recife have a pair the night Dad called?|两套备用钥匙在我包里。爸求救那晚，累西腓怎么会没钥匙？|兩套後備匙喺我袋。爸爸求救嗰晚，點解累西腓冇匙用？",
+        "I want the installation date. Dad's street was beside the first test gate.|我要查安装日期。爸爸那条街就在第一道试验闸旁边。|我要查幾時裝。爸爸條街就喺第一道試驗閘隔籬。",
         "The lab director makes us an appointment in Marrakech.|实验室主任在马拉喀什替我们约好了时间。|實驗室主任幫我哋約好去馬拉喀什。",
         "There's a name on the back of that key. I know the handwriting.|钥匙背面有个名字。我认得这笔迹。|鎖匙背面有個名。我認得啲字。"
       ]
@@ -467,7 +467,7 @@ const chapters = [
         "Find the lookouts|寻找观察员|搵兩個睇水員",
         "Trace the refund|查退款流向|追查退款",
         "One still runs a night watch for free. He wants radios.|一位至今还义务值夜班。他想要几部对讲机。|有個仲義務守夜。佢想要幾部對講機。",
-        "The money went to a firm the board chair owns.|钱转到了一家由理事长持有的公司。|筆錢去咗理事長自己間公司。",
+        "Safety fees paid in full. The chair's own firm cashed the cheque.|安全费一分没少付。兑现支票的是理事长自己的公司。|安全費畀足晒。兌支票嗰間公司係理事长自己嘅。",
         "The margin says the trial went ahead without lookouts.|页边写着试点未配观察员。|頁邊寫住試驗冇搵人睇水。"
       ],
       [
@@ -476,7 +476,7 @@ const chapters = [
         "Shield the typist|保护打字员|保護打字員",
         "Copy the receipt|复印收据|影印收據",
         "We'll cover her address before anyone sees this.|公开前先遮掉她的地址。|畀人睇之前遮住佢個地址。",
-        "The chair billed the change as translation.|理事长把这笔开销记作翻译费。|理事長將條數寫做翻譯費。",
+        "The chair billed us for translation. Both pages are in Portuguese.|理事长向我们收了翻译费。两页写的都是葡萄牙语。|理事長收咗我哋翻譯費。兩頁都係葡文。",
         "The ink's still legible. I know that signature.|墨迹还清楚。我认得那个签名。|啲墨仲睇得清。我認得個簽名。",
         "This machine belonged to the lab secretary. She kept every scrap of paper.|这是实验室秘书的机器。她连纸片都舍不得扔。|呢部機係實驗室秘書嘅。碎紙佢都留起。"
       ],
@@ -485,7 +485,7 @@ const chapters = [
         "Red cassette. Dad's trumpet, then his voice on the emergency line. He called before the flood.|红色磁带。先是爸爸的小号声，接着是他打来的求救电话。水还没到。|紅色錄音帶。先係爸爸支小號，跟住係佢打去求救把聲。嗰陣仲未浸。",
         "Stop for Bia|暂停陪伴比娅|停一停陪比婭",
         "Play through|继续播放|繼續播",
-        "Thanks. I forgot he always counted in too fast.|谢谢。我差点忘了，他起拍总是太快。|多謝你。我都唔記得咗佢次次起拍都快咗。",
+        "Thanks. Before his solos he always counted in too fast. He was shy.|谢谢。他每次独奏前起拍都太快。他害羞。|唔該。佢次次獨奏起拍都太快。佢怕醜㗎。",
         "The operator says the street is empty. Dad reads out names.|接线员说街上没人。爸爸一个个报出名字。|接線生話條街冇人。爸爸逐個名讀出嚟。",
         "I need a breath. Can you take the map?|让我缓一缓。你帮我拿地图好吗？|等我唞一唞。你幫我攞幅圖吖。",
         "Dad taped every rehearsal. I thought the river had taken them all.|爸爸每次排练都录音。我以为全被洪水冲走了。|爸爸次次排練都錄音。我以為沖走晒。"
@@ -495,7 +495,7 @@ const chapters = [
         "The old map marks Recife as a trial site. The replacement page erased seven deaths.|旧地图把累西腓标为试点。替换页抹去了七名死者。|舊地圖標住累西腓係試點。換咗嗰頁，七個死者冇晒。",
         "Inform the families|通知家属|通知屋企人",
         "Match both maps|比对两幅地图|對照兩張圖",
-        "They finally have the date and place of the hearing.|家属终于拿到了听证会的日期和地点。|屋企人終於知幾時去邊度出席聆訊。",
+        "I've given the families our hearing date. They want me to read the names aloud.|听证日期告诉家属了。他们要我当众念出死者姓名。|話咗畀屋企人知幾時開聽證會。佢哋想我當眾讀出死者個名。",
         "The trial used the very shortcut I signed this April.|试点用的就是今年四月我签字批准的简化流程。|試點用嗰招，正正係我四月簽名批准嗰招。",
         "Those seven never appeared in the renewal file.|续期文件中根本没有那七个人。|續期份文件根本冇寫嗰七個人。",
         "This is the file I should have read before I signed.|签字前，我本该看完这份档案。|簽名之前，我應該睇晒呢份檔案。"
@@ -506,7 +506,7 @@ const chapters = [
         "Arrange safe passage|安排安全通行|安排護送",
         "Verify his stamp|核验入境章|核對入境印",
         "His sister will meet him in Spain. We need to get to him first.|他妹妹会在西班牙接他。我们得先找到他。|佢阿妹會喺西班牙接佢。我哋要先搵到佢。",
-        "He landed in Recife the day before the flood. Let's go.|他在洪灾前一天抵达累西腓。走吧。|水浸前一日佢到咗累西腓。行啦。",
+        "The embossed seal matches. Geneva needs the paper itself. Get us to the ferry.|钢印吻合。日内瓦要看原件。我们得赶上渡轮。|鋼印啱。日內瓦要睇正本。要追得上班船先得。",
         "Nadir's his name. He's expecting us in Tangier.|他叫纳迪尔。他在丹吉尔等我们。|佢叫納迪爾。喺丹吉爾等緊我哋。",
         "Who's the inspector listed on both versions? Give me a second.|两个版本都署名的督察是谁？等我一下。|兩個版本都有名嗰個督察係邊個？等等我。"
       ]
@@ -542,7 +542,7 @@ const chapters = [
         "A stack of returned switches has split open. Dockhands are plugging one in.|一批退回的开关已经拆封。码头工人正给其中一台接电。|有批退貨開咗箱。碼頭工人駁緊電畀其中一個掣。",
         "Stop the fitting|叫停安装|叫停安裝",
         "Identify the buyer|查明买家|查買家",
-        "They put the old controls back in service.|他们换回旧控制器了。|佢哋用返舊嗰套掣。",
+        "The fitter pulls the plug. He's pointing down the row. There are dozens.|技工拔了插头。他带我们看整排设备。装了几十个。|師傅拔咗插蘇，指畀我哋睇，成行裝咗幾十個。",
         "These were sold twice, both times as new.|卖了两次，两次都按新品收费。|賣咗兩次，兩次都當新貨賣。",
         "I'll tell the supervisor when we land.|降落后我会通知主管。|落地之後我會同主管講。",
         "I thought we'd seen the last of those crates in Osaka.|我以为在大阪后就不会再见到那批箱子。|我以為大阪之後唔會再見到嗰批箱。"
@@ -553,7 +553,7 @@ const chapters = [
         "Offer anonymity|答应匿名|應承匿名",
         "Request signed copy|索取签名副本|問攞簽名副本",
         "No names in print. He's tied the page to a rescue line.|报道里不写名字。他把原页系到救生索上了。|唔登名。佢綁好咗張紙喺救生繩度。",
-        "He signs on a car bonnet. Every letter shakes.|他在车头盖上签字。每一笔都在发抖。|佢喺車頭冚簽名，隻手震到字都歪晒。",
+        "He signs on the bonnet. He wants his sister out of town before we print.|他趴在引擎盖上签字。他要我们等他妹妹离开再刊登。|佢趴喺車頭冚簽名。佢想等個妹走咗我哋先登報。",
         "He'll send the page up and decide about his name later.|他先把原页送上来，署名的事以后再谈。|佢話先送張紙上嚟。登唔登名遲啲再講。",
         "That's him. The man in the grey coat with his collar turned up.|就是他。灰外套，衣领竖着的那个人。|就係佢。灰色褸，豎起個領嗰個。"
       ],
@@ -580,7 +580,7 @@ const chapters = [
         "Without renewal, the flood crews would have lost their funding on Monday.|要是没能续证，防洪队那周一就会断了经费。|唔續證，防洪隊嗰個禮拜一就冇糧出。",
         "Check crew welfare|了解队员处境|問吓隊員情況",
         "Request payroll|索取工资记录|查糧單",
-        "One crew was sharing a single set of boots across shifts.|有支队伍要轮班共用一套雨靴。|有隊人連水靴都要交更輪住着。",
+        "They split their last pay packet with the trainees. That's what I was afraid of.|他们把最后一笔工资分给了学徒。我怕的就是这个。|佢哋連最後份糧都分咗畀啲學徒。我就係怕咁。",
         "The board still paid itself in full. I took my salary too.|理事会照领全薪。我也领了。|理事會照出足糧。我都有攞。",
         "I had until midnight to sign. I signed at eleven.|截止时间是午夜。我十一点就签了。|限期係半夜十二點。我十一點就簽咗。"
       ],
@@ -609,7 +609,7 @@ const chapters = [
         "They want the page. My editor can hold a copy, but the radio channel is open.|他们想要原页。编辑能保管副本，可这条频道谁都能听见。|佢哋想要張紙。我編輯可以留副本，但係呢條頻道邊個都聽到。",
         "Mask the witness|隐去证人信息|遮住證人資料",
         "Read the findings|宣读调查结果|讀出調查結果",
-        "We'll leave identifying details out of the transmission.|我们不在广播里透露证人身份。|開咪嗰陣唔講任何認得出佢嘅嘢。",
+        "I'll read the figures. Leave out the port, the inspector and his seal.|我念数字。港名、检查员和印章都略过。|我讀數字。港口名、檢查員同個印都唔讀。",
         "Seven drowned. The trial had no local lookout. Now it's on tape.|七人溺亡。试点没有观察员。现在录下来了。|七個人浸死。試點冇人睇水。錄低晒。",
         "I'll keep the page with me until Geneva.|到日内瓦之前，这一页由我保管。|去到日內瓦之前，呢張紙我保管。",
         "The patrol's asking us to surrender the contents of the pouch.|巡逻艇要求我们交出袋中物品。|巡邏艇要我哋交出袋入面啲嘢。"
@@ -620,7 +620,7 @@ const chapters = [
         "Train local teams|培训当地队伍|教各地救援隊",
         "Prepare exhibits|整理听证物证|整理證物",
         "Kit's calling each city for two volunteers and a radio.|阿洁向每座城市征集两名志愿者和一台电台。|阿潔叫每個城市搵兩個人、一部對講機。",
-        "I'll sign every page myself. See you at the lake.|我会亲自签每一页。湖边见。|每一頁我自己簽。湖邊見。",
+        "We'll run the failure live at the hearing. I'll bring the very board I approved.|听证会上现场重现故障。用我自己批的那块板。|聽證會即場試畀佢哋睇。用我親手批嗰塊板。",
         "I'll see you in Geneva with both keys.|带上两把钥匙，日内瓦见。|帶齊兩條匙，日內瓦見。",
         "Spanish coastguard on the horizon. I know their captain.|看见西班牙海警了。我认识他们的船长。|望到西班牙海警喇。我識佢哋個船長。"
       ]
@@ -637,7 +637,7 @@ const chapters = [
         "A glacier collapsed into a lake above the dam. An ice plug is holding back the surge.|冰川坍入水坝上游的湖里。一团冰堵暂时挡住了洪峰。|冰川跌咗落水壩上游個湖。啲冰暫時塞住咗洪水。",
         "Warn the lakeside|警告湖畔居民|通知湖邊住戶",
         "Map the surge|绘制洪峰路径|畫低洪峰路線",
-        "Cafe owners are moving chairs and people uphill.|咖啡馆老板们正带顾客和椅子上坡。|咖啡店老闆帶埋啲客同櫈上斜。",
+        "The café staff are going door to door. One's still holding a milk jug.|咖啡店员挨家拍门。还有人手里提着奶壶。|咖啡店啲伙計逐家拍門。有個仲揸住個奶壺。",
         "If the plug goes, the dam has twelve minutes.|冰堵一破，大坝只剩十二分钟。|嚿冰一穿，水壩得返十二分鐘。",
         "The ice plug is buying us time. I don't know how much.|冰堵替我们争取了一点时间。不知道有多久。|啲冰幫我哋頂住先。頂到幾耐就唔知。"
       ],
@@ -695,7 +695,7 @@ const chapters = [
         "Ask for a hold|请求延长暂停|要求延長停機",
         "Record confession|记录证词|錄低供詞",
         "One of the delegates seconds my motion. I can't vote now.|一名代表附议。我现在得回避表决。|有個代表和議。我而家要避席，冇得投票。",
-        "My office keys are on the table. I'll answer for this.|办公室钥匙放在桌上。我会为此负责。|辦公室鎖匙放咗喺枱面。我會負責。",
+        "I'm off the vote. Eleven left. Keep the camera on me until I've said it all.|我回避表决。剩十一人。等我说完再关镜头。|我唔投票。剩返十一個。影住我，等我講晒先。",
         "I'll step away from the vote. The other eleven can decide.|我回避表决。由另外十一人决定。|我避席。其餘十一個決定。"
       ],
       [
@@ -724,7 +724,7 @@ const chapters = [
         "Prepare the petition|准备紧急申请|準備緊急申請",
         "Index the case|整理证据目录|整理證據索引",
         "The clerk leaves a line for your name. You're the last witness.|书记员留了一行给你签名。你是最后一名证人。|書記留咗一行畀你簽名。你係最後一個證人。",
-        "The original statements are in my briefcase. One file, one choice.|原始证词都在公文包里。只有一份，得选好去处。|正本喺我公事包。得一份，要諗清楚交畀邊個。",
+        "Every witness needs protection. Once we broadcast, the judge can't seal the file.|证人都要保护。一旦播出，法官就无法封存证词。|個個證人都要保護。播咗出街，法官就封唔到份檔。",
         "The judge will wait for our call from the market.|法官会等我们从市场打来电话。|法官會等我哋去到街市打畀佢。",
         "The private channel is a legal fight. We have time for one petition.|要用私人水道得走法律程序。我们只来得及申请一次。|私人水道要經法庭。時間淨係夠申請一次。"
       ],
@@ -734,7 +734,7 @@ const chapters = [
         "Hand out keys|分发双钥匙|分派鎖匙",
         "Keep vote record|保存表决记录|保存表決紀錄",
         "Kit has the lookout key. Amal takes the gate key up the mountain.|阿洁保管观察员钥匙。阿玛尔带闸门钥匙上山。|阿潔拎睇水嗰條匙。阿瑪爾帶閘匙上山。",
-        "The chair voted against us. He couldn't stop the handover.|理事长投了反对票。没能阻止交接。|理事長投反對票，阻唔到我哋接手。",
+        "We control the market gate. The chair still has a chain across the bypass.|市场闸归我们。理事长还用铁链锁着分洪道。|街市道閘歸我哋。理事長仲用鐵鏈鎖住分洪道。",
         "Kit takes one key. Amal carries the other to the dam.|阿洁拿走一把钥匙。阿玛尔带另一把去大坝。|阿潔拎一條匙。阿瑪爾帶另一條去水壩。",
         "The vote is on manual control of the market gate. Hands up, please.|现在表决市场闸门是否改为手动控制。请举手。|而家表決街市道閘轉手動。請舉手。"
       ]
@@ -771,7 +771,7 @@ const chapters = [
         "Warn the station|警告缆车站|提纜車站走人",
         "Photograph outflow|拍摄出水口|影低出水位",
         "The station master takes the service stairs two at a time.|站长正沿维修梯两级两级地往上跑。|站長兩級兩級噉跑上維修梯。",
-        "Someone mounted the sensor above the high-water mark.|有人把传感器装在了最高水位线以上。|有人將探測器裝得高過最高水位線。",
+        "The flood line is painted on the wall. They've bolted the sensor above it.|墙上画着洪水线。传感器却装在那条线之上。|牆上面畫住條水浸線。個感應器就裝咗喺條線上面。",
         "The outflow doubles as we watch.|就在我们眼前，出水量翻了一倍。|眼白白睇住啲水多咗一倍。",
         "Hear the low note under the engine? That's water moving through ice.|引擎声下那阵低响听见了吗？水正穿过冰层。|偈聲底下有陣低音，聽唔聽到？啲水穿緊過冰層。"
       ],
@@ -790,8 +790,8 @@ const chapters = [
         "There it goes. Twelve minutes to the dam. The gate key's here in my pocket.|冰堵破了。十二分钟后到坝前。闸门钥匙就在我口袋里。|啲冰穿喇。十二分鐘就到水壩。閘匙喺我袋度。",
         "Dive for the dam|俯冲前往大坝|直衝水壩",
         "Clock the breach|记录溃口时间|記低決口時間",
-        "Keep the nose down. I'll tell you when to pull up.|机头再低点。我会提醒你什么时候拉起。|再低頭啲。我會叫你幾時拉高。",
-        "The court now has an exact start time. Down we go.|法院收到准确时间了。现在俯冲。|法庭收到準確時間。衝落去喇。",
+        "We need five minutes to drain it. Get us there in seven.|排水得留五分钟。七分钟内赶到。|放水要留五分鐘。七分鐘內要到。",
+        "Clock running. Allow five minutes for the release. We've got seven to get there.|开始计时。放水留五分钟。七分钟内得赶到。|開始計。放水留五分鐘。要喺七分鐘內趕到。",
         "Next stop, the gatehouse. Let me out on the dam.|下一站，闸房。让我在坝上下机。|下一站閘房。等我喺水壩落機。",
         "That deep crack runs the full width of the ridge. Get ready to dive.|那道深裂缝横贯冰脊。准备俯冲。|條深裂縫去到冰脊兩邊。準備俯衝。"
       ]
@@ -827,7 +827,7 @@ const chapters = [
         "I'm at the market with the other key. A delivery lorry is jammed in the north exit.|我带着另一把钥匙到了市场。一辆货车卡住了北出口。|我帶住另一條匙到咗街市。架貨車攝住北出口。",
         "Send a tow crew|派出拖车队|叫拖車嚟",
         "Read gate permit|核对出口许可|查出口許可",
-        "A fruit seller has a tractor. That'll do.|水果摊主有台拖拉机。能用。|生果檔有架拖拉機。得喇。",
+        "A fruit seller's hitched his tractor to the lorry. That's my kind of tow crew.|水果商用拖拉机套住了货车。这救援队我喜欢。|生果佬用架拖拉機勾住架貨車。呢隊救兵啱我。",
         "That exit should be twice as wide. They rented out half.|出口本应有现在两倍宽。一半被租出去了。|個出口本來闊一倍。佢哋租咗一半出去。",
         "We're sending everyone to the south exit for now.|我们暂时引导所有人走南出口。|暫時叫晒啲人行南面出口。",
         "I'm on the ground now. I can smell oranges crushed underfoot.|我已经到地面了。脚下都是橙子被踩碎的香味。|我落到地喇。成地橙畀人踩爛，聞到陣橙味。"
@@ -875,7 +875,7 @@ const chapters = [
         "Clear the ramps|清空车道|清走斜路啲人",
         "Take last statements|收集最后证词|錄低最後口供",
         "The guards are out. The judge can act without risking them.|保安已撤离。法官不必担心他们的安危。|保安走晒。法官唔使擔心佢哋。",
-        "Two more witnesses sign on the bonnet of a taxi.|又有两名证人在出租车引擎盖上签了名。|多兩個證人喺的士車頭冚簽名。",
+        "Two more witnesses sign on a taxi bonnet. Get the file to the judge.|又有两名证人在出租车头签了字。把卷宗送给法官。|多兩個證人喺的士車頭冚簽咗名。交份檔畀法官。",
         "The clerk keeps the line open.|书记员一直没挂电话。|書記仲未收線。",
         "I can hear the judge asking for our file. This is our last chance.|法官正在索取我们的证词。只剩这次机会。|我聽到法官問攞份證供。最後機會喇。"
       ],
@@ -885,7 +885,7 @@ const chapters = [
         "Send down a crew|派人下地窖|派人落地庫",
         "Call him on record|录下店主口供|錄低老闆口供",
         "He hands up the books. Then, finally, a hand.|他先递出账本。然后，终于，伸出了手。|佢遞咗本簿出嚟。等咗陣，終於伸埋隻手。",
-        "He paid rent to the chair. He still has every receipt.|他把租金交给理事长。每张收据都在。|佢交租畀理事長。張張收據都留低晒。",
+        "He has every rent receipt. Without those, the board says he was never here.|租金收据全在。没收据，理事会就说他从没在这里摆过摊。|租單齊晒。冇租單，理事會就話佢從來冇喺度擺過檔。",
         "The light is moving towards the stairs.|灯光正在靠近楼梯。|盞燈向住樓梯移過去。",
         "I see someone behind the shutters. Low down, by the pavement.|我看到卷帘门后有人。很低，就在人行道旁。|拉閘後面有人。好低，貼住行人路。"
       ],
@@ -906,7 +906,7 @@ const chapters = [
         "Broadcast the case|公开案情|公開案情",
         "Petition sent. Kit turns her key. The market gate lifts.|请愿书已送达。阿洁转动钥匙，市场闸门升起。|申請交咗。阿潔扭匙，街市道閘升起。",
         "We're live. Kit turns her key as I read the seven names.|直播开始。我念出七名死者的名字，阿洁转动钥匙。|直播開始。我讀出七個死者嘅名，阿潔就扭匙。",
-        "We keep the file. Kit turns her key. The gate rises.|证词暂不交出。阿洁转动钥匙，闸门升起。|份證供我哋留低。阿潔一扭匙，道閘升起。",
+        "The line closes. I put Dad's tape away. Kit turns her key.|电话挂断了。我收起爸爸的磁带。阿洁转动钥匙。|收咗線。我收起爸爸盒帶。阿潔扭咗條匙。",
         "The judge and my editor are both on the line. I can give the file to one.|法官和编辑都在等。证词只能交给一方。|法官同我編輯都等緊。份證供只可以畀一邊。"
       ]
     ]

@@ -192,7 +192,13 @@ const radio=(()=>{
       speak(buffer,i,marks[beat],marks[beat+1]-marks[beat]-.05)
     }).catch(error)
   }
-  function enter(i,t=0,language=0,ending=0){
+  function answer(){
+    lastLine=-2
+    if(!ctx)return
+    retire(voice,.13);voice=null
+    ramp(duck.gain,1,.17)
+  }
+  function enter(i,t=0,language=0,ending=0,rush=false){
     i=clamp(Math.floor(i),16)
     const token=++version
     chapter=i
@@ -221,7 +227,7 @@ const radio=(()=>{
     ramp(rain.gain,weather.includes(i)?(indoor?.008:.021):0,.3)
     ramp(room.gain,indoor?.105:i===16?.06:.022,.24)
     ramp(room.f,[238,344,187,278][i%4],.4)
-    needVoice=i<16&&checkpoint<2
+    needVoice=!rush&&i<16&&checkpoint<2
     if(needVoice){
       sample(line).then(buffer=>{
         if(token!==version)return
@@ -231,7 +237,7 @@ const radio=(()=>{
         speak(buffer,i)
       }).catch(e=>{if(token===version){needVoice=false;error(e)}})
     }
-    reel=sample(lines).catch(e=>{if(token===version)error(e);return null})
+    reel=rush?null:sample(lines).catch(e=>{if(token===version)error(e);return null})
     retire(environment,.83)
     environment=null
     nextStorm=now()+12
@@ -323,7 +329,7 @@ const radio=(()=>{
     else src.start(t,Math.random()*2)
     src.stop(t+duration+.01)
   }
-  function fx(kind){
+  function fx(kind,step=0){
     if(!ctx||paused||levels[2]===0)return
     const t=now()
     if(t-(fxTimes[kind]??-1)<.06)return
@@ -331,6 +337,24 @@ const radio=(()=>{
     const ping=(lo,hi,len,g,dt=0,a=.005,type='sine')=>strike(t+dt,type,lo,hi,len,g,a)
     const hit=(lo,hi,len,g,a=.004,dt=0,q=1,p=0)=>strike(t+dt,'bandpass',lo,hi,len,g,a,q,p)
     switch(kind){
+      case 'lock':{
+        let p=710+step*190
+        ping(p,p*1.72,.16,.105);hit(2100,800,.13,.17,.005,0,2,.3);break
+      }
+      case 'gold':hit(5200,3700,.16,.19);ping(1800,2210,.084,.032);break
+      case 'chain':hit(330,9500,.71,.28,.07,0,.52,-.54);ping(104,53,.54,.135);hit(7300,1300,.46,.32,.045,.14,1,.73);break
+      case 'pass':hit(1670,110,1.15,.63,.14,0,.42,-.93);hit(4600,180,.64,.43,.073,.19,.67,.85);ping(170,54,.93,.119,0,.08,'triangle');break
+      case 'flyby':hit(370,2210,1.55,.53,.12,0,.4,.91);hit(4400,96,1.8,.58,.18,.25,.6,-.8);ping(515,49,1.88,.096,.11,.12,'triangle');break
+      case 'horn':hit(320,198,2.3,.2,.38);[129,133,258,389].forEach((f,k)=>ping(f,f*.987,2.6,.089/(k+1),0,.26,'triangle'));break
+      case 'rainfall':hit(3700,2280,3.9,.2,.7,0,.38,.41);hit(770,138,2.55,.32,.43,.39,.86,-.31);break
+      case 'tape':hit(610,7570,1.4,.26,.33,0,.74);hit(2200,190,.24,.25,.006,1.02);break
+      case 'bell':[418,536,886,1289,1791,2710].forEach((f,k)=>ping(f,f*.996,2.3-k*.22,.083/(1+k*.33),0,.003));hit(2410,90,.2,.25);break
+      case 'crane':hit(420,113,1.35,.47,.04,0,.55,.7);for(let j=0;j<7;j++)hit(1950-j*72,230,.15,.24,.005,.103*j,3.4);ping(475,357,.82,.047,.08,.03,'triangle');break
+      case 'crash':hit(630,75,1.6,.8,.04,0,.39);ping(127,33,1.2,.168,.02);hit(1210,148,1.18,.51,.06,.21,.57,.25);break
+      case 'break':hit(2650,180,2.8,.71,.06,0,.49);ping(91,37,2.46,.196,.1);for(let j=0;j<9;j++)hit(1100+340*j,154,.68,.34,.018,.19*j,1.35,Math.sin(j));break
+      case 'sand':hit(382,3250,3.5,.4,.51,0,.36,-.51);hit(2700,237,2.5,.4,.24,1,.25,.61);break
+      case 'burst':hit(260,5120,2.3,.57,.093,0,.34,.38);hit(4170,330,1.8,.56,.12,.27,.92,-.52);ping(106,37,1.8,.145);break
+      case 'medal':hit(1520,81,.46,.61);ping(127,48,.74,.14);hit(1550,7688,.54,.33,.015,.16,.92);break
       case 'tap':hit(4200,1100,.075,.32);ping(400,221,.075,.09);break
       case 'miss':hit(480,100,.36,.49);ping(169,67,.34,.17);break
       case 'pick':hit(2200,520,.15,.27);ping(390,782,.17,.13);break
@@ -362,5 +386,5 @@ const radio=(()=>{
       ambience:environment?.index??-1,airStarted,waiting,needVoice,pending:tasks.size,transitions,startedMusic,spokenLines,lastLine,loadedVoices,completedVoices,lastFX,fxCount,lastError,errors}
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)resume()})
-  return {unlock,enter,line,pause,volume,fly,fx,status}
+  return {unlock,enter,line,answer,pause,volume,fly,fx,status}
 })()

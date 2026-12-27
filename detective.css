@@ -1,0 +1,41 @@
+#desk{--lamp:#7cefe8;--foil:#0c3043;position:absolute;bottom:calc(var(--bottom,16px) + 1vh);left:50%;transform:translateX(-50%);width:min(470px,94vw);z-index:2;color:#fff;padding:12px 14px 14px;border:1px solid #ddf5ff4d;border-radius:10px;background:linear-gradient(120deg,var(--foil),#06111cf7 78%);box-shadow:0 4px 18px #0005;overflow:hidden;animation:desk-in .18s ease-out}
+#desk.station5{--lamp:#bdffae;--foil:#18332d}
+#desk.station8{--lamp:#ffce80;--foil:#362116}
+#desk.station12{--lamp:#f6dda1;--foil:#2e2732}
+#desk .desk-tag{display:flex;align-items:center;justify-content:space-between;gap:7px;color:var(--lamp);font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.08em;line-height:1.2}
+#desk .desk-tag span{margin-left:auto;color:#c7dbe6;font-size:10px;text-align:right;letter-spacing:.04em}
+#desk .desk-tag b{font:700 12px monospace;letter-spacing:0}
+#desk .desk-instruction{font-size:16px;font-weight:650;line-height:1.22;margin:6px 0 9px}
+#desk .desk-tools{display:flex;gap:8px}
+#desk button{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;position:relative;background:#051320b8;border-radius:6px;min-height:54px;min-width:0;padding:3px 5px;border:1px solid #bacccf70;color:white;font:700 15px system-ui;user-select:none;touch-action:manipulation;transition:background-color .18s,border-color .18s}
+#desk svg{display:block;height:48px;width:100%;overflow:visible}
+#desk #deskTrace{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:3px 9px}
+#desk #deskTrace span{display:block;position:relative;flex:1}
+#desk #deskTrace b{color:var(--lamp);font:bold 15px monospace;text-align:center;width:48px}
+#desk #deskTrace svg{height:auto;width:100%;max-height:54px;aspect-ratio:6/1}
+#desk #deskTrace u{position:absolute;width:3px;top:0;bottom:0;background:white;box-shadow:0 0 5px white}
+#desk button.chosen,#desk #deskTrace.armed,#desk button.keyed{background:#096b64;border-color:#baffdb;box-shadow:inset 0 0 0 1px #c0fac8}
+#desk #deskTrace.armed b{color:#fff}
+#desk button.chosen::after{content:attr(data-step);position:absolute;top:2px;right:2px;display:grid;place-items:center;width:20px;height:20px;background:#72f7d6;color:#052324;border-radius:50%;font:700 13px system-ui}
+#desk button.keyed{animation:desk-guide .98s ease-in-out infinite alternate}
+#desk button.reject{background:#823d2c;border-color:#ff8867}
+#desk .desk-run{position:absolute;bottom:0;left:0;right:0;height:3px;background:#dfeded21}
+#desk .desk-run div{height:100%;background:var(--lamp);transform-origin:left}
+#desk.recheck{border-color:#ff8666}
+#desk.recheck .desk-tag span{color:#ffb58c}
+#desk .desk-note{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;line-height:1.25;animation:desk-in .24s ease-out}
+#desk .desk-note strong{display:grid;place-items:center;border-radius:50%;width:27px;height:27px;flex:none;background:#85f6d3;font-size:18px;color:#082f20}
+#desk.won{border-color:#94ffcf}
+@keyframes desk-in{from{opacity:0;translate:0 4px}}
+@keyframes desk-guide{from{background:#183839;border-color:#87d5c5}to{background:#14554d;border-color:white}}
+@media(max-width:365px){#desk{padding:9px 10px 10px}#desk .desk-instruction{font-size:15px}#desk .desk-tools{gap:6px}#desk button{font-size:14px}}
+@media(max-height:480px){#desk{width:min(406px,84vw);bottom:max(7px,env(safe-area-inset-bottom,0px));padding:7px 10px 10px}#desk .desk-tag{font-size:10px}#desk .desk-instruction{font-size:14px;margin:3px 0 5px}#desk button{min-height:46px;padding:1px 3px;font-size:14px}#desk svg{height:42px}#desk #deskTrace svg{height:38px}#desk .desk-note{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#desk,#desk *{animation:none!important;transition:none!important}}
+#desk .desk-note .desk-next{display:block;flex:0 0 auto;min-height:44px;color:var(--lamp);padding-inline:9px}
+#desk .desk-instruction{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#desk .desk-help{min-height:42px;flex:0 0 auto;padding-inline:8px;color:var(--lamp);font:700 12px system-ui}
+#desk .desk-help:disabled{opacity:.8}
+#desk .engraving{display:block;position:relative;width:min(100%,96px);aspect-ratio:2/1}
+#desk .engraving svg{width:100%;height:100%;display:block}
+#desk .engraving em{position:absolute;display:block;white-space:nowrap;transform:translate(-50%,-50%);font:750 14px/1 Arial,sans-serif;letter-spacing:0;pointer-events:none}
+#desk #deskTrace .engraving{aspect-ratio:6/1;width:100%}

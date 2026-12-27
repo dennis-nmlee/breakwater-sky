@@ -167,6 +167,20 @@ function makeRoom(i, scene, camera) {
           if(j===10){g.fillRect(15,142+j*16,348,14);g.fillStyle='#233339'}
           for(let k=0;k<3;k++)g.fillRect(19+k*119,145+j*16,51+rand()*58,4);
         }
+        const details={
+          'TIMESHEET':['00:00    —    05:59    /    EMPTY','06:00     06:28     08:14'],
+          'MANIFEST':['038    •    039    •    040','CREW     01     02     03'],
+          'FAULT TRACE':['03:11   ×      03:12   HOLD','03:15    /    SOS'],
+          'ENTRY LOG':['N. M.      /      04','PORT   DE   TANGER'],
+          'REVISION':['APR   /   06   MONTHS','HOLD     •     BYPASS'],
+          'DRAFT':['COPY     03     /     03','RECIFE    •    07'],
+          'AUTHORITY':['WITNESS','__________________']
+        }[title];
+        if(details){
+          g.fillStyle='#f8efdc';g.fillRect(17,172,350,91);
+          print(g,details[0],29,205,22,'#152e3c',700,320);
+          print(g,details[1],29,244,23,'#25467d',700,320);
+        }
         if(title==='INQUÉRITO'||title==='MINUTES'||title==='MOTION'||title==='CALL LOG'){
           g.fillStyle='#dfa653';g.fillRect(24,176,332,43);
           print(g,({'INQUÉRITO':'2  ×  LOOKOUT','MINUTES':'06    YES      /      05    NO','MOTION':'EMERGENCY HOLD','CALL LOG':'MACAU     /     VHF  16'})[title],35,205,21,'#402e20');
@@ -184,6 +198,11 @@ function makeRoom(i, scene, camera) {
       box(0xb3a98e,0,-.007,0,w,.013,d);decal(sheet,0,.001,0,w,d,flat,true);
       wire(steel,[-w*.42,.004,-d*.525],[-w*.42,.004,-d*.39],.003);
       wire(steel,[-w*.395,.004,-d*.525],[-w*.395,.004,-d*.39],.002);
+    });
+    const index=spots.length;
+    anim.push((t,h,k,age)=>{
+      const lift=k===index&&age<1.6?Math.sin(P*age/1.6)**2:0;
+      stack.position.y=y+.038*lift;stack.rotation.x=.08*lift;stack.rotation.y=a*(1-lift);
     });
     stack.rotation.y=a;shadow(x+.02,z,w*1.66,d*1.53);
   }
@@ -280,7 +299,11 @@ function makeRoom(i, scene, camera) {
     }
     const display=decal(handset(true),-3.09,1.345,.001,.233,.471,null,false);
     const failure=decal(handset(false),-3.09,1.345,.001,.233,.471,null,false);
-    anim.push(t=>{failure.visible=t>9.4;display.visible=!failure.visible});
+    anim.push((t,h,k,age,answers)=>{
+      const replay=t>=10.1&&t<17.3&&answers['10.0']!==1;
+      failure.visible=replay?Math.abs(((t-10.1)/3.4)%1-.72)<.113:t>9.4;
+      display.visible=!failure.visible;
+    });
     haze(ice,-3.09,1.28,.01,.52,.91);
     tap(-3.09,1.33,.012,'Ferry phone|渡轮手机|渡輪手機');
     file('DECK PLAN','HONG KONG   /   FERRY',-2.54,.113,-.12,1.015,true);pen(-2.32,.005);
@@ -293,6 +316,7 @@ function makeRoom(i, scene, camera) {
     }
     torus(paper,-1.645,1.427,-.063,.404,.009);
     label('FERRY   26',-1.645,1.725,.022,.208,.047,'#b83c19','#ffeecc',null,true);
+    label('MEI',-1.645,1.126,.023,.136,.047,'#ffeeca','#202c32',null,true);
     tap(-1.64,1.425,-.031,'Life ring|救生圈|救生圈');
     recorder(-1.04,.185,false);tap(-1.04,1.15,.19,'Deck recording|甲板录音|甲板錄音');
     file('MANIFEST','40 PASSENGERS   /   3 CREW',-.22,.022,.134,1.015,false,.48,.596);
@@ -307,6 +331,7 @@ function makeRoom(i, scene, camera) {
     curve(ink,[[1.36,1.14,.112],[1.4,1.026,.261],[1.692,1.025,.35],[1.756,1.049,.204]],.014);
     tap(1.158,1.35,.13,'Gate control|闸门控制器|水閘控制器');
     box(ink,1.75,1.064,.127,.266,.109,.266);light(ice,1.75,1.12,.113,.209,.004,.05);shadow(1.75,.127,.53,.48);
+    label('OSAKA',1.75,1.123,.113,.189,.046,'#e2e1c7','#562416',flat,true);
     tap(1.75,1.139,.124,'Data module|数据模块|數據模組');
     radio(2.504,-.077);tap(2.505,1.338,.125,'VHF radio|船用电台|船用無線電');
     file('CALL LOG','MARINE   /   CHANNEL 16',3.177,.074,-.1);tap(3.177,1.021,.1,'Call log|通话记录|通話紀錄');
@@ -334,7 +359,10 @@ function makeRoom(i, scene, camera) {
       for(let k=0;k<3;k++){
         let x=-.466+j*.117,y=1.215+k*.143;
         knob(x,y,.114,k===1?red:steel,.023);
-        wire(paper,[x,y,.154],[x,y+(j%3===0?-.041:.041),.208],.012);
+        if(j%3===0){
+          const toggle=group(x,y,.154,()=>wire(paper,[0,0,0],[0,-.041,.054],.012));
+          anim.push((t,h,id,age,answers)=>toggle.rotation.x=answers['27.0']===1?-1.29*(id===4?ease(age/.24):1):0);
+        }else wire(paper,[x,y,.154],[x,y+.041,.208],.012);
         light(j%3===0?orange:lime,x,y+.061,.119,.038,.01,.009);
       }
     }
@@ -351,7 +379,7 @@ function makeRoom(i, scene, camera) {
     const stop=group(2.537,1.329,.049,()=>{
       drum(red,0,0,0,.119,.108);drum(orange,0,.06,0,.151,.047);
     });
-    anim.push((t,hit)=>stop.position.y=1.329-((t>=176&&t<193&&hit<.83)?.053*S(P*hit/.83):0));
+    anim.push((t,hit,k,age)=>stop.position.y=1.329-(k===8&&age<1.4?.053*S(P*age/1.4):0)-((t>=176&&t<193&&hit<.83)?.053*S(P*hit/.83):0));
     label('STOP',2.537,1.156,.239,.252,.091,'#b12f26','#fff');
     tap(2.537,1.407,.059,'Emergency stop|紧急停止|緊急停機');
     stand(3.116,-.079,.371);panel('RELAY',3.116,1.39,-.057,.493,.324,'ISOLATION',2);
@@ -405,12 +433,19 @@ function makeRoom(i, scene, camera) {
     compass(1.746,.165);tap(1.746,1.131,.161,'Compass|指南针|指南針');mug(1.88,-.272);
     book(2.568,.062,1.014,.353,.49,0x113f3e);
     label('PASSPORT COPY',2.568,1.14,.153,.267,.084,'#113f3e','#e8bc6f',flat,true);torus(gold,2.568,1.14,.006,.066,.005,2*P,flat);
+    label('N.M.',2.57,1.143,.08,.107,.037,'#9d371e','#ebefd2',flat,true);
     drum(gold,2.568,1.14,.006,.041,.006);tap(2.568,1.15,.08,'Passport|护照|護照');
     file('ENTRY LOG','TANGIER   /   04',3.132,.081,-.11);tap(3.132,1.038,.09,'Entry log|出入记录|出入紀錄');
   }
   function mic(x,y,z){
     box(ink,x,y+.037,z,.258,.074,.192);box(steel,x,y+.077,z,.246,.013,.183);
-    light(orange,x,y+.085,z+.052,.067,.005,.024);
+    if(x<-3){
+      box(red,x,y+.085,z+.052,.067,.005,.024);
+      const lamp=group(x,y+.088,z+.052,()=>light(0xff6031,0,0,0,.072,.007,.028));
+      anim.push((t,h,k,age,answers)=>{
+        lamp.visible=t<10.1?t>5.5:t>17.3||answers['60.0']===1||Math.abs(((t-10.1)/3.4)%1-.39)<.113
+      });
+    }else light(orange,x,y+.085,z+.052,.067,.005,.024);
     curve(ink,[[x,y+.061,z-.042],[x,y+.278,z-.047],[x+.036,y+.469,z+.094],[x+.048,y+.49,z+.204]],.012);
     wire(red,[x+.046,y+.49,z+.198],[x+.048,y+.495,z+.229],.023,unlit);
     wire(ink,[x+.048,y+.495,z+.219],[x+.053,y+.503,z+.318],.037);
@@ -460,7 +495,7 @@ function makeRoom(i, scene, camera) {
     shadow(2.515,0,.851,.748);drum(ink,2.515,1.056,0,.221,.089);drum(brass,2.515,1.109,0,.187,.041);
     oval(gold,2.515,1.13,0,.175,.158,.175);drum(brass,2.515,1.303,0,.018,.091);
     const cap=group(2.515,1.354,0,()=>drum(gold,0,0,0,.063,.022));
-    anim.push((t,hit)=>cap.position.y=1.354-((t>=175&&t<193&&hit<.4)?Math.max(0,.059*S(P*hit/.4)):0));
+    anim.push((t,hit,k,age)=>cap.position.y=1.354-(k===8&&age<.52?.058*S(P*age/.52):0)-((t>=175&&t<193&&hit<.4)?Math.max(0,.059*S(P*hit/.4)):0));
     tap(2.515,1.239,.121,'Brass bell|铜铃|銅鐘');
     file('MINUTES','COUNCIL   /   RECORD',3.122,.047,-.098);pen(3.36,.036);tap(3.122,1.03,.121,'Minutes|会议记录|會議紀錄');
   }
@@ -856,6 +891,16 @@ function makeRoom(i, scene, camera) {
   }
   clerk(choice(2.733,-2.216,-1.08,-1.877),choice(-3.373,-3.421,-4.553,-1.901),choice(-1.11,.861,.938,1.01));
   if(!archive)clerk(choice(-4.706,3.881,0,3.274),choice(-3.101,-2.653,0,-.842),-1.491,.961);
+  // An optical reader scans in the object's plane, then closes its frame on a match.
+  const finder=group(0,0,0,()=>{
+    for(const u of [-1,1])for(const v of [-1,1]){
+      light(accent,.181*u,.195*v,0,.054,.004,.003);
+      light(accent,.206*u,.172*v,0,.004,.05,.003);
+    }
+  });
+  const scan=group(0,0,0,()=>{for(let j=-9;j<=9;j++)light(accent,j*.019,0,0,.014,.0025,.001)});
+  finder.add(scan);
+  const eye=V(0,0,0);
   const motes=new T.BufferGeometry(), flecks=[];
   for(let k=0;k<144;k++)flecks.push(rand()*12-6,rand()*4.62,rand()*-6-.284);
   motes.setAttribute('position',new T.Float32BufferAttribute(flecks,3));
@@ -877,12 +922,12 @@ function makeRoom(i, scene, camera) {
   camera.near=.035;camera.far=120;camera.fov=50;camera.updateProjectionMatrix();
   const a=V(0,0,0),b=V(0,0,0),screen=V(0,0,0);
   const ease=v=>(v=Math.min(1,Math.max(0,v)),v*v*(3-2*v));
-  let pan=0,previous=-1;
-  return function roomFrame(t,beat,side=0,hit=99){
+  let pan=0,previous=-1,solved='',wonAt=-100;
+  return function roomFrame(t,beat,side=0,hit=99,answers={}){
     const n=Math.max(0,Math.min(4,beat|0)),local=t-n*43.2,second=local>=24,
       item=spots[2*n+(second?1:0)],p=item.p,x=(n-2)*1.42,
-      nearA=ease((local-.1)/6.8)*(1-ease((local-12.1)/7.3)),
-      nearB=ease((local-27.6)/5.8)*(1-ease((local-38.4)/4.8)),near=nearA+nearB,
+      nearA=ease((local-.1)/5.6)*(1-ease((local-12.1)/7.3)),
+      nearB=ease((local-24.5)/4.9)*(1-ease((local-38.4)/4.8)),near=nearA+nearB,
       slide=.71*(ease(local/43.2)*2-1),
       portrait=Math.max(0,Math.min(1,(1.15-camera.aspect)*1.5)),move=S(t*.25),bob=S(t*.381),
       y=p.y<1.175?.918:.426,d=(.883+portrait*.516)*(1+.062*move),
@@ -902,12 +947,25 @@ function makeRoom(i, scene, camera) {
     const frame=S(n*2.19+i*.61+(second?2.71:0)+.078*t);
     b.x+=near*d*Math.min(1.4,camera.aspect)*(.125*frame+.026*S(.26*t));
     b.y+=near*(.034*bob+.038*C(i+.153*t)-.021);
+    const read=ease((local-(second?32.9:8.5))/1.6)*(1-ease((local-(second?40.4:14.9))/2.4));
+    b.y-=read*(camera.aspect>1.2?.143:.088);
+    const index=2*n+Number(second),id=(i*5+n)+'.'+Number(second);
+    if(answers[id]===1&&id!==solved){solved=id;wonAt=t}
+    if(answers[id]!==1||t<wonAt){solved='';wonAt=-100}
+    const age=t-wonAt,glint=age<1.6?Math.sin(P*age/1.6)**2:0;
     camera.position.copy(a);camera.lookAt(b);camera.rotateZ(.009*S(.309*t));camera.updateMatrixWorld();
+    finder.visible=age<1.3||!solved&&read>.5;
+    if(finder.visible){
+      eye.set(0,0,.142).applyQuaternion(camera.quaternion);
+      finder.position.copy(p).add(eye);finder.quaternion.copy(camera.quaternion);
+      finder.scale.setScalar(solved?1-.76*ease(age/1.3):1);
+      scan.position.y=.159*S(t*3.6);scan.visible=!solved;
+    }
     // A short recording light catches the rim of the object immediately after a tap.
-    torch.position.set(b.x+.313,2.42,.48);torch.intensity=1.208+tapBump*17;
+    torch.position.set(b.x+.313,2.42,.48);torch.intensity=1.208+tapBump*17+glint*1.78;
     pulse.intensity=choice(16+14*C(2.36*t),14+7*S(t*1.89),16+S(t*9),13);
     pulse.position.x=4*S(t*choice(.41,.107,.063,.047));
-    for(const f of anim)f(t,hit);
+    for(const f of anim)f(t,hit,index,age,answers);
     screen.copy(p).project(camera);
     return {x:(screen.x+1)*.5,y:(1-screen.y)*.5,label:item.label};
   };
