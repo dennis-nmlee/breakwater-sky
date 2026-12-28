@@ -1,0 +1,199 @@
+/* Flight deck • Keep the live approach visible around the titles. */
+#menu:not(.panel){
+  padding:max(22px,env(safe-area-inset-top)) max(6.3vw,var(--pad)) max(22px,env(safe-area-inset-bottom));
+  background:linear-gradient(90deg,#050e1dfc -7%,#051026d4 18%,#061126ac 31%,#07112726 54%,transparent 72%),
+    linear-gradient(0deg,#0209189a,transparent 29%);
+}
+#menuinner.home{
+  --rail:clamp(310px,31vw,405px);
+  --flare:#ff713e;
+  width:100%;margin:auto 0;
+  color:#f5f9ff;
+}
+.home .kicker{
+  color:#dcecf9;font:700 clamp(10px,.92vw,13px)/1.2 ui-monospace,monospace;
+  letter-spacing:.21em;gap:13px;text-shadow:0 1px 6px #051025;
+}
+.home .kicker i{
+  flex:none;margin:0;width:51px;height:23px;transform:none;
+  background:var(--flare);
+  clip-path:polygon(0 12%,33% 12%,33% 30%,23% 30%,27% 43%,34% 43%,34% 60%,30% 60%,50% 100%,70% 60%,66% 60%,66% 43%,73% 43%,77% 30%,67% 30%,67% 12%,100% 12%,78% 67%,50% 100%,22% 67%);
+}
+.home .kicker{position:relative}
+.home .kicker:before{
+  content:'';position:absolute;left:17px;top:calc(50% - 10px);width:17px;height:17px;
+  background:var(--flare);clip-path:polygon(31% 0,69% 0,69% 31%,100% 31%,100% 69%,69% 69%,69% 100%,31% 100%,31% 69%,0 69%,0 31%,31% 31%);
+}
+#menu .home h1{
+  width:max-content;max-width:100%;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
+  font-size:min(6.6vw,11.5vh,108px);line-height:.93;letter-spacing:-.008em;
+  margin:clamp(14px,2.9vh,34px) 0 clamp(14px,2.5vh,26px) -.045em;
+  font-weight:1000;transform:skew(-10deg) scaleX(.91);transform-origin:0 27%;
+  -webkit-text-stroke:.022em currentColor;
+  text-shadow:0 3px 0 #a6bbd633,0 7px 28px #0005;
+}
+#menu .home h1 br{display:block}
+#menu .home h1 em{
+  display:block;margin:0;color:var(--flare);position:relative;font-size:1.58em;letter-spacing:-.018em;
+  line-height:.87;text-shadow:0 3px 0 #c3421759,0 4px 27px #ff490c26;
+}
+#menu .home h1:not(.cn) em:after{
+  content:'';position:absolute;right:1%;width:47%;height:.2em;top:50%;transform:translateY(-40%);
+  background:linear-gradient(90deg,#ff793f,#ff5728ab 65%,#ff522000);
+  clip-path:polygon(2% 0,97% 3%,22% 16%,100% 22%,8% 32%,7% 42%,85% 50%,6% 59%,5% 73%,68% 79%,0 100%);
+}
+#menu .home h1.cn{font-size:min(10vw,16vh,151px);line-height:1.15;letter-spacing:.02em;-webkit-text-stroke:.035em currentColor}
+#menu .home h1.cn em{display:inline;font-size:1em;letter-spacing:inherit}
+#menu .home .pitch{
+  font-size:clamp(15px,1.36vw,20px);line-height:1.45;letter-spacing:.005em;
+  margin:0 0 clamp(18px,4.1vh,42px);max-width:min(43vw,510px);
+  text-shadow:0 1px 5px #030a16,0 2px 15px #030915;color:#edf3fa;
+}
+#menu .home button,#menu.panel button{
+  border-radius:4px;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s,filter .15s;
+}
+#menu .home button:focus-visible,#menu.panel button:focus-visible{
+  outline:2px solid #fff;outline-offset:2px;
+}
+#menu .home .primary,#menu.panel .primary{
+  border:1px solid #ff995e;color:#100e12;background:linear-gradient(110deg,#ff8851,#ff602f);
+  box-shadow:0 7px 30px #ff4b0b29,inset 0 1px 0 #fff2;
+}
+#menu .home .primary{
+  display:flex;width:var(--rail);min-height:clamp(54px,8.1vh,68px);
+  font-size:clamp(17px,1.5vw,21px);font-weight:850;letter-spacing:.033em;text-transform:uppercase;
+  padding:10px 18px;
+  align-items:center;justify-content:flex-start;gap:.75em;
+}
+#menu .home .primary:before{
+  content:'';display:block;width:.88em;height:.98em;flex:none;
+  background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);
+}
+#menu .home .primary:after{
+  content:'';display:block;width:1.9em;height:1.1em;flex:none;margin-left:auto;
+  transform:skew(-24deg);background:linear-gradient(90deg,currentColor 19%,transparent 19% 39%,currentColor 39% 58%,transparent 58% 78%,currentColor 78%);opacity:.8;
+}
+#menu .home .primary span{display:none}
+#menu .home .row{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;width:var(--rail);
+  max-width:none;margin-top:4px;
+}
+#menu .home .row button{
+  display:flex;align-items:center;justify-content:center;gap:.55em;
+  font-size:clamp(14px,1.16vw,17px);font-weight:600;
+  min-height:44px;padding:9px 3px;background:transparent;border-color:transparent;
+  color:#d6e4f4;text-shadow:0 2px 6px #000;
+}
+#menu .home .launches{margin-top:11px}
+#menu .home .launches button{
+  background:linear-gradient(130deg,#23364ed6,#0d192ae3);border-color:#a0c9e564;
+  color:#f3f8ff;min-height:clamp(48px,6.8vh,56px);font-weight:680;
+}
+#menu .home .row button:before{
+  display:block;content:'';height:1.25em;width:1.25em;flex-shrink:0;
+  background:var(--icon) center/contain no-repeat;
+}
+.home [data-action=start]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9f2ff' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15'/%3E%3C/svg%3E")}
+.home [data-action=trials]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9f2ff' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13.5' r='8.5'/%3E%3Cpath d='M12 5V2M9 2h6M18 7l2-2M12 14l3-4'/%3E%3C/svg%3E")}
+.home [data-action=how]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c0d3ec' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9 9a3 3 0 1 1 4 2.9q-1 .4-1 1.6M12 17v.1'/%3E%3C/svg%3E")}
+.home [data-action=log]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c0d3ec' stroke-width='1.7'%3E%3Crect x='5' y='3' width='14' height='18' rx='1'/%3E%3Cpath d='M8 8h8m-8 4h8m-8 4h5'/%3E%3C/svg%3E")}
+.home [data-action=settings]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c0d3ec' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M3 7h4m5 0h9M3 17h9m5 0h4'/%3E%3Ccircle cx='9.5' cy='7' r='2.5'/%3E%3Ccircle cx='14.5' cy='17' r='2.5'/%3E%3C/svg%3E")}
+#menu .home .lang{
+  width:var(--rail);gap:0;justify-content:space-around;align-items:center;margin-top:clamp(6px,2vh,24px);
+  border-top:1px solid #99badd42;
+}
+#menu .home .lang button{
+  min-height:44px;padding:0 6px;font-size:13px;font-weight:550;
+  color:#b6c9dd;text-shadow:0 1px 4px #000;border:none;
+}
+#menu .home .lang .on{color:#8bfff0;font-weight:700}
+#menu .home .lang .on:before{content:'';display:inline-block;margin-right:7px;width:6px;height:6px;border-radius:50%;vertical-align:.13em;background:currentColor;box-shadow:0 0 10px #2bffeb82}
+#menu.panel{-webkit-backdrop-filter:blur(8px)}
+#menu.panel #menuinner{
+  border-radius:6px;border:1px solid #a9dbfc42;
+  background:linear-gradient(132deg,#14263afc,#071124fa);
+  box-shadow:0 26px 75px #0007,inset 0 2px 0 #ff743d;
+}
+#menu.panel h2{font-weight:800;letter-spacing:-.028em}
+#menu.panel .primary{font-weight:780}
+@media(hover:hover){
+  #menu .home .primary:hover,#menu.panel .primary:hover{filter:brightness(1.1);box-shadow:0 5px 32px #ff582749}
+  #menu .home .row button:hover,#menu.panel button:not(.primary):not(.on):hover{border-color:#a3eaffb0;color:white;background:#284359cb}
+  #menu .home .lang button:hover{color:#fff}
+}
+/* Portrait. Reserve the horizon for the ambulance. */
+@media (max-width:980px) and (orientation:portrait),(max-width:510px){
+  #menu:not(.panel){
+    padding:max(5vh,env(safe-area-inset-top)) 6vw max(1.3vh,env(safe-area-inset-bottom));
+    background:linear-gradient(#051023e3,#08172b8a 31%,transparent 48%,#040c1e48 57%,#040c1ff2 85%,#040c1f);
+  }
+  #menuinner.home{
+    display:flex;flex-direction:column;--rail:100%;margin:0 auto;
+    width:min(100%,480px);align-self:stretch;
+  }
+  #menu .home h1{font-size:min(13vw,8.4vh,74px);margin:2.1vh 0 1.6vh 0}
+  #menu .home h1.cn{font-size:min(19vw,12vh,110px)}
+  #menu .home .pitch{
+    font-size:clamp(14px,3.98vw,18px);max-width:100%;
+    margin-bottom:3vh;line-height:1.4;
+  }
+  #menu .home .primary{margin-top:auto}
+  #menu .home .lang{margin-top:4px}
+}
+@media (max-height:600px) and (orientation:portrait),(max-height:480px) and (max-width:510px){
+  #menu:not(.panel){padding-block:max(11px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+  #menu .home h1{font-size:min(13vw,7.5vh);margin:10px 0}
+  #menu .home .pitch{font-size:13px}
+  #menu .home .primary{min-height:48px}
+  #menu .home .launches button{min-height:44px}
+  #menu .home .launches{margin-top:8px}
+}
+/* Wide, low displays. Place launch controls within thumb reach. */
+@media (max-height:580px) and (min-width:511px),(max-width:900px) and (orientation:landscape) and (min-width:511px){
+  #menu:not(.panel){
+    padding:max(8px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+    background:linear-gradient(90deg,#051027f0,#06112a9c 30%,#06112a14 50%,#06112a83 72%,#061129de 100%);
+  }
+  #menuinner.home{
+    display:grid;--rail:100%;grid-template-columns:46% min(44%,350px);
+    grid-template-rows:auto auto auto auto;justify-content:space-between;
+    align-content:center;align-items:center;
+  }
+  #menu .home .kicker{grid-area:1/1;letter-spacing:.12em}
+  #menu .home h1{grid-area:2/1;font-size:min(6.2vw,14vh);margin:3vh 0 2vh}
+  #menu .home h1.cn{font-size:min(9.5vw,18vh)}
+  #menu .home .pitch{grid-area:3/1;max-width:100%;font-size:clamp(13px,1.9vw,17px);margin-bottom:2vh;line-height:1.36}
+  #menu .home .lang{grid-area:4/1;margin-top:0}
+  #menu .home .primary{grid-area:2/2;align-self:end;padding:10px 13px;min-height:clamp(48px,11vh,58px);font-size:clamp(15px,2.3vw,19px)}
+  #menu .home .row{grid-area:4/2;gap:6px;align-self:start;margin-top:0}
+  #menu .home .row.launches{grid-area:3/2;margin:9px 0 3px}
+  #menu .home .row button{font-size:clamp(13px,1.96vw,16px);min-height:44px}
+}
+@media (max-width:660px) and (min-width:511px) and (orientation:landscape){
+  #menu .home .row button:before{display:none}
+  #menu .home .primary:after{width:1.2em}
+  #menu .home .lang button{font-size:12px;padding:0 3px}
+}
+#menu.panel .volume{grid-template-columns:clamp(70px,24vw,118px) 1fr}
+#menu.panel .volume>div{display:grid;gap:3px;grid-template-columns:repeat(4,1fr)}
+#menu.panel .volume button{min-width:0;padding-inline:0}
+@media (prefers-reduced-motion:no-preference){
+  #menu .home h1{animation:titleFlight .4s ease-out}
+  #menu .home .launches,#menu .home .primary{animation:titleLights .5s ease-out}
+  @keyframes titleFlight{from{opacity:.24;translate:2.2% 0}}
+  @keyframes titleLights{from{opacity:.48}}
+}
+@media(max-height:480px) and (min-width:500px){
+  #menu.panel #menuinner:has(.volume) .lang{top:2px}
+  #menu.panel #menuinner:has(.volume) .lang button{min-height:36px}
+}
+/* A saved flight adds a number to the label. Keep it on a single line. */
+#menu .home:has([data-action=log]) .primary{letter-spacing:0;gap:.5em}
+@media(max-width:355px),(min-width:511px) and (max-width:690px) and (orientation:landscape){
+  #menu .home:has([data-action=log]) .primary{justify-content:center;font-size:15px;padding-inline:8px}
+  #menu .home:has([data-action=log]) .primary:after{display:none}
+}
+@media(max-width:565px) and (min-width:511px) and (orientation:landscape){
+  #menu .home .kicker{gap:6px;letter-spacing:0}
+  #menu .home:has([data-action=log]) .primary{font-size:14px}
+}
