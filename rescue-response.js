@@ -33,7 +33,7 @@ const firstVerdict=g=>{
  return lives>=5&&files>=4?3:4
 }
 const firstHints={
- run:'Tap a drone to shoot • Protect the ambulance|点无人机开火，掩护救护车|撳無人機開火，掩護救護車',
+ run:'Tap drones to save the ambulance radio log|击落敌机，保住救护车通话记录|射低敵機，保住救護車通話紀錄',
  tank:'Shoot the fuel pod to ignite the formation|射击油罐，引爆整个机群|射油缸，炸埋成隊機',
  wire:'Cut the tow cables with a shot|开火打断拖缆|開火打斷拖纜',
  flare:'Fire a flare out to the side • Draw fire away|朝侧面打照明弹，引开导弹|向側邊射照明彈，引走導彈',
@@ -41,7 +41,9 @@ const firstHints={
  pendulum:'Drop the swinging mine • Allow for its momentum|引爆摆动的雷，预留前冲距离|射低個雷，預佢向前衝',
  engine:'Shoot out the two turbines|击毁左右涡轮|打爆兩邊渦輪',
  core:'Reactor exposed • Finish it|反应堆已暴露，开火|反應堆露咗出嚟，開火',
- trap:'Shoot ahead of the erasers to lay a trap|射击清除机前方，布下电网|射向清除機前面，放低電網',
+ trap:'Fire a pulse into the static to reveal the eraser|朝干扰波开火，让清除机现形|向干擾波開火，等清除機現形',
+ reveal:'Located • Shoot before it vanishes|现形了，消失前击中它|見到喇，快啲射',
+ clamp:'Break the shared tow shackle|击毁共用的牵引锁|射爆共用嘅拖纜扣',
  scanner:'Shoot through the moving gap in the shield|瞄准护盾上移动的缺口|瞄準護盾上面移動嘅缺口',
  echo:'Only the real eraser casts a shadow|只有真的清除机才有影子|真嘅清除機先有影',
  lead:'Fire ahead of the jet • Allow for travel time|炮弹需要时间，瞄准敌机前方|炮彈要時間，瞄準架機前面',
@@ -64,6 +66,7 @@ const firstHints={
  bank:'Bounce off the reflector at enemy height|瞄准反射器，与敌机等高|向反射器射，對準敵機嘅高度',
  broadside:'Hit the guns as they open to fire|趁炮口打开时击毁火炮|趁炮口打開射爆支炮',
  crown:'Jam the spinning red blade|射击旋转的红色桨叶|射中轉緊嘅紅色槳葉',
+ incoming:'Watch the beam • Incoming fire|注意光束，炮击来袭|留意條光，炮彈嚟緊',
  parry:'Cut the beam • Hit the fireball before it reaches the boats|截断光束，别让火球击中船队|射熄粒火球，唔好畀佢打中啲船',
  last:'Rupture the open fuel line|打爆漏油的管口|射爆漏油嘅喉口'
 }
@@ -99,7 +102,7 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
   const p={x,y,r:max(26,r),code,a}
   points.push(p)
   // Teach a spatial move once. Its reprise relies on motion and scenery.
-  const guided=name==='run'||z.miss>1||z.until-t<2.3||name==='dive'&&z.miss===1
+  const guided=name==='run'||name==='dive'&&z.miss>0||!repeat&&z.until-t<1.1
   if(style!==false&&guided)marker(x,y,min(19,r*.6),style||warm,code!=='fire')
   return p
  }
@@ -165,7 +168,9 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
    z.side=p?.x<W/2?-1:1
    const value=300+100*min(5,z.chain)+(z.miss?0:150)+100*max(0,actors.length-1)+(p?.boss?850:0)
    z.points+=value;score(true,value,actors.length>1,!!p?.boss)
-   text(p?.x||X,max(A,(p?.y||Y)-M*.09),'+'+value,ice)
+   if(['pendulum','kick','flare','wire','return','crown'].includes(name)){
+    z.reward={time:t+.421,x:(p?.x||X)/W,y:max(A,(p?.y||Y)-M*.09)/H,value}
+   }else text(p?.x||X,max(A,(p?.y||Y)-M*.09),'+'+value,ice)
    if(p)explode(p)
    chain(p)
    if(p?.boss){z.bossKill=true;slow(.70)}
@@ -221,6 +226,21 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
      vulnerable(a,'fire',warm)
     }break
    case 'wire':
+    if(i===9){
+     hint='clamp'
+     const pos=view?.launch
+     const base=pos?.visible?{x:pos.x*W,y:pos.y*H}:{x:X,y:B}
+     const shackle={x:X+w*.56*sin(phase*1.84),y:min(B-16,Y+h*.48*cos(phase*2.7))}
+     for(let m of [-1,1]){
+      const drone=actor(m===-1?0:1,'g',X+m*w*.92,Y-h*.83,.109,m*.45)
+      rope(drone,shackle,red)
+     }
+     rope(shackle,base,ice)
+     circle(shackle.x,shackle.y,M*.037,warm,5,'#45332f')
+     circle(shackle.x,shackle.y,M*.013,ice,2,'#fffaee')
+     zone(shackle.x,shackle.y,M*.089,'unlatch',null,false)
+     break
+    }
     for(let j=0;j<2;j++){
      let side=j?1:-1
      a=actor(j,'g',X+side*w*(.88+.15*sin(phase*2+j)),Y-h*.75,.114,side*.36)
@@ -249,7 +269,8 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
     for(let j=0;j<2;j++){
      let s=j?1:-1
      a=actor(j,'m',X+s*w*(.62+.37*cos(v*1.73))+d*.04*sin(phase),Y+h*.35*sin(phase+s),.091,s*v)
-     circle(a.x,a.y,min(M*.219,d*.163),ice+'ae',1.5,'#041e4218')
+     circle(a.x,a.y,min(M*.219,d*.163),'#071623d0',4.2)
+     circle(a.x,a.y,min(M*.219,d*.163),ice,1.8,'#041e4218')
      if(!j)b=a
     }
     l=hypot(b.x-a.x,b.y-a.y)<2*min(M*.219,d*.163)
@@ -284,8 +305,8 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
       if(!n)zone(cx+dx,cy+dy,size*.34,'rotor',a,false)
      }
     }else if(z.step===1){
-     hint='parry'
      const elapsed=t-z.phaseAt,cycle=2.41,p=cl((elapsed%cycle-.43)/1.98)
+     hint=elapsed%cycle<.43?'incoming':'parry'
      const boat=side>0?view?.launch:view?.other
      const endX=boat?.visible?W*boat.x:X-turn*w*(.49+.41*sin(v*1.6)),endY=boat?.visible?H*boat.y:B+M*.083
      const C=cl(elapsed/.39)
@@ -295,12 +316,15 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
       const u=cx+(endX-cx)*p,y=cy+(endY-cy)*p,r=M*(.035+.042*p)
       circle(u,y,r,'#ff4112',4,'#ffbd4d')
       circle(u,y,r*.6,'#ffc679',2,'#fffdea')
+      circle(u,y,r*1.31,ice,2.5)
       zone(u,y,r*1.34,'parry',a,false)
      }
      if(elapsed>cycle*(1+(z.burns||0))){
       z.burns=(z.burns||0)+1;z.miss++;score(false,-1)
       burst({x:endX,y:endY,r:M*.097,a:{}},'water')
       tone('damage',endX)
+      text(X,Y,z.burns===1?tr('Hull damaged • One hit left|船体受损，再中一炮就会失守|船身受損，再中一炮就失守'):tr('Boats cut off|船队被困|船隊被困'),red)
+      if(z.burns>=2)finish(false)
      }
     }else{
      hint='last'
@@ -329,19 +353,25 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
      })
     }else{hint='core';vulnerable(a,'fire',warm,a.r*.42)}
     break
-   case 'trap':
-    a=actor(0,'r',X+f*w*(1.03-2*u+.20*sin(phase*2.1)),Y+h*.55*sin(phase*1.32),.093,f*.62)
-    locked(a)
-    for(let j=1;j<=6;j++){
-     const U=cl(u+j*.25/limit),x=X+f*w*(1.03-2*U+.20*sin((phase+(U-u)*limit*(repeat?1.2:1))*2.1)),y=Y+h*.55*sin((phase+(U-u)*limit*(repeat?1.2:1))*1.32)
-     circle(x,y,3.5,ice,1,ice+'a0')
+   case 'trap':{
+    const x=X+w*.84*sin(phase*1.24),y=Y+h*.8*cos(phase*1.41)
+    if(z.reveal>t){
+     hint='reveal'
+     a=actor(0,'r',x,y,.114+.025*sin(v*3)**2,f*.56)
+     vulnerable(a,'fire',false)
+     c.beginPath();c.arc(x,y,a.r*1.16,-1.57,-1.57+2*PI*(z.reveal-t)/1.95)
+     c.strokeStyle=ice;c.lineWidth=3;c.stroke()
+     if(z.reveal-t>1.38)circle(z.ping[0]*W,z.ping[1]*H,8+M*(1.95-z.reveal+t)*.85,ice,2)
+    }else{
+     if(z.reveal){z.miss++;z.reveal=0;tone('danger',X)}
+     for(let j=-14;j<=14;j++){
+      const width=M*.172*(1-j*j/236),dx=.027*M*sin(j*78+t*28),u=y+j*M*.0094
+      line(x+dx-width,u,x+dx+width,u,j%3?'#92e5fed8':'#ffc798ed',j%2?1.1:2.3)
+     }
+     zone(x,y,M*.195,'ping',null,false)
     }
-    if(z.fields.length&&t-z.fields[0].t>1.56){z.fields=[];z.miss++;text(X,Y,tr('Trap faded|电网消散|電網散咗'),ice)}
-    for(const field of z.fields){
-     const x=field.x*W,y=field.y*H,rad=M*.132
-     circle(x,y,rad,ice,2,'#00ffe82b')
-     if(!z.resolved&&t-field.t>.10&&hypot(x-a.x,y-a.y)<rad){beam(x,y,a.x,a.y,ice);finish(true,a)}
-    }break
+    break
+   }
    case 'scanner':
     a=actor(0,'e',x0,Y,.19)
     g=.4+v*2.02*f
@@ -397,7 +427,7 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
     b=actor(1,'g',X+f*w,Y+sin(phase)*h*.68,.124);locked(b)
     l=hypot(a.x-b.x,a.y-b.y)
     g={x:a.x+(a.x-b.x)*.26*M/l,y:a.y+(a.y-b.y)*.26*M/l}
-    rope(g,a,ice);line(a.x,a.y,b.x,b.y,'#f8f6fc91')
+    if(!repeat||z.miss)rope(g,a,ice);line(a.x,a.y,b.x,b.y,'#f8f6fc91')
     zone(g.x,g.y,.121*M,'kick',a,ice);break
    case 'return':
     a=actor(0,'n',x0,Y-h*.18,.162)
@@ -539,6 +569,12 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
    case 'ghost':case 'wrong':case 'early':return false
    case 'escort':
     explode(a);z.miss++;text(x,y,tr('Chain lost|连爆中断|斷咗連爆'),warm);return true
+   case 'ping':
+    z.ping=[x/W,y/H];z.reveal=t+1.95;z.lock=t+.15
+    tone('electric',x);slow(.23);break
+   case 'unlatch':
+    for(let q of actors)send(q,X+(q.id?1:-1)*M*.11,A+.065*M,q.id*.1,.32,.066,'fuel')
+    burst({x,y,r:M*.065,a:{}},'electric');finish(true,null);slow(.32);break
    case 'wire':
     send(a,a.x+(a.x<X?-1:1)*M*.23,max(A-23,a.y-M*.12),0,.29,-.046,'fuel')
     if(!actors.some(q=>!q.dead&&z.gone[q.id]==null))finish(true,a)
@@ -611,10 +647,10 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
   return true
  }
  function fire(x,y){
-  if(!z.birth||z.done||z.resolved||z.aim||!actors.length||z.lock>t)return
+  if(!z.birth||z.done||z.resolved||z.aim||(!actors.length&&!points.length)||z.lock>t)return
   const candidate=points.slice().sort((a,b)=>hypot(x-a.x,y-a.y)/a.r-hypot(x-b.x,y-b.y)/b.r)[0]
   let p=candidate&&hypot(x-candidate.x,y-candidate.y)<candidate.r*1.09?candidate:null
-  if(name==='wire'&&!p){
+  if(name==='wire'&&i!==9&&!p){
    let best=Infinity
    for(const v of points){
     const dx=v.x-v.a.x,dy=v.y-v.a.y,lambda=((x-v.a.x)*dx+(y-v.a.y)*dy)/(dx*dx+dy*dy)
@@ -632,12 +668,6 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
   z.fired++;z.lock=t+.085
   shot(x,y,indoor?'data':['kick','rain','depth'].includes(name)?'flak':['flare','return','crown','lead'].includes(name)?'swarm':['pierce','bank','wire','sweep'].includes(name)?'rail':['prism','sun','mirror'].includes(name)?'sun':'fire')
   tone('shot',x)
-  if(name==='trap'&&actors.every(a=>hypot(x-a.x,y-a.y)>a.r*1.12)){
-   if(z.fields.length){z.miss++;z.lock=t+.43}
-   if(z.miss>=5){finish(false);return}
-   z.fields=[{x:x/W,y:y/H,t}]
-   z.hits++;tone('electric',x);return
-  }
   if(p&&resolve(p)){z.hits++;return}
   if(z.cover){
    z.cover=false;z.lock=t+.125
@@ -650,8 +680,10 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
   burst({x,y,r:13,vx:0,vy:0,a:{}},hard?'electric':'miss')
   if(!z.feedback||t-z.feedback>.44){text(x,y,tr(message),warm);z.feedback=t}
   z.lock=t+(z.miss>=3?.57:.31)
-  if(z.miss%3===0)z.until=max(t+.43,z.until-1.55)
-  if(z.miss>=7)finish(false)
+  if(z.miss%3===0){
+   z.until=max(t+.43,z.until-1.55)
+   text(X,A+28,tr('Gun hot • −1.5 s|过热 • −1.5 秒|過熱 • −1.5 秒'),red)
+  }
  }
  function frame(env){
   ;({W,H,M,c,t,view}=env)
@@ -694,6 +726,7 @@ function firstStrike({z,o,i,tr,shot,burst,paint,text,beam,score,tone,slow}){
     else if(!z.resolved&&t>z.until-1.45&&!z.deadline){tone('danger',X);z.deadline=true}
    }
    animate()
+   if(z.reward&&z.reward.time<=t){text(z.reward.x*W,z.reward.y*H,'+'+z.reward.value,ice);z.reward=null}
    for(let e of z.blasts)if(!e.sent&&e.t<=t){showBlast(e);e.sent=true}
   }
   return actors

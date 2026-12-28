@@ -235,7 +235,7 @@ $('sights').addEventListener('pointerdown',e=>{
  if(!exercise){
   if(fastRun){
    const o=steps.find(v=>s.t<v.until)
-   if(o&&o.slot===s.lastSlot&&s.t-s.cutTime>.32&&!(s.i===15&&o.scene===1)&&!(o.scene===2&&[0,3,15].includes(s.i))){
+   if(o&&o.slot===s.lastSlot&&s.t-s.cutTime>.14&&!(s.i===15&&o.scene===1)){
     const boundary=o.until-.26
     if(s.t<boundary){s.t=boundary;radio.fx('whoosh')}
    }
@@ -656,7 +656,7 @@ function countResponse(run=s){
   const [a,b,c]=[0,1,2].map(j=>run.marks['R'+i+'.'+j])
   const [r,e]=roomIndex(i)||i===0?[b,a]:[a,b]
   if(r||c===2&&i!==0&&i!==9)run.lives++
-  if(e||(r||i===0||i===9)&&c===2)run.files++
+  if(e||i!==0&&i!==9&&r&&c===2)run.files++
  }
  run.escape=!!run.marks['R15.2']
 }
@@ -720,27 +720,28 @@ function firstFlight(dt){
  else if(hearing)talk(c.speaker,s.seal?'The judge has the file. Get the boats out.|法官收到档案了。掩护船队撤离。|法官收到檔案喇。掩護啲船走。':s.files<10?'The judge needed ten records. We’ll put what we have on air.|法官需要十份记录。我们会公开现有证据。|法官要十份紀錄。我哋會公開手頭嘅證據。':'We’re live. Get those boats through.|正在直播。护送救生艇通过。|直播緊。掩護啲船走。')
  else if(j===1&&i===15)talk(c.speaker,d[4])
  else if(j===0&&p<4.2)talk(c.speaker,c.intro)
- else if(j===1&&i===0&&win&&p>=4.7)talk(0,'They cut us loose. Straight to the pier!|拖缆断了。直奔码头！|拖纜斷咗。直去碼頭！')
+ else if(j===1&&i===0&&win&&p>=3.9)talk(0,'They cut us loose. Straight to the pier!|拖缆断了。直奔码头！|拖纜斷咗。直去碼頭！')
  else if(j===1&&p<7.8)talk(call[0],call[1])
  else if(j===0&&p<12.6||resultShown){
   const ok=s.marks[o.slot]&&(i===0?b:i===9?a:!room||a||s.marks[o.slot]===2)
   talk(c.speaker,d[j===0?1:ok?2:3]);txt('who',tr('Dispatch|调度|調度'))
  }else talk(0,'')
  const goal=battery.status()||tr(d[4])
- const q=s.marks[o.slot]??(exercise?.info.done?battery.rating:null),intel=room||i===0,r=intel?b:a,e=intel?a:b,award=j!==2?tr((j===0)!==intel?rescue:proof):q===2&&(!r||!e)?tr(!r?rescue:proof):''
+ const q=s.marks[o.slot]??(exercise?.info.done&&!exercise.info.reward?battery.rating:null),intel=room||i===0,r=intel?b:a,e=intel?a:b,award=j!==2?tr((j===0)!==intel?rescue:proof):q===2&&(!r||!e)?tr(!r?rescue:proof):''
  const link=i===15?tr('Escape lane clear|撤离通道已打通|撤離通道通咗'):tr('Air cover ready|空中掩护就绪|空中掩護就緒')
  let feedback=q?(q===2?'★  ':'✓  ')+(award?award+' +1':link):tr(j===2?'Patrol broke through|巡逻机突破防线|巡邏機突破防線':'Defence breached|防线失守|防線失守')
  if(j<2&&q)feedback=tr(payoffs[i][j])+'  ·  '+feedback
  if(i===0&&j===2&&q&&b)feedback=film<174.4?tr('Ambulance approaching the pier|救护车即将到达码头|救護車就到碼頭'):film<181.7?tr('Medics at pier|医护已到码头|醫護到咗碼頭'):tr('Eyes on Ferry 26|发现26号渡轮|見到26號渡輪')
  if(j===2&&q===2&&award){
-  if(i===0||i===9)feedback=e?link:tr('Radio log restored|通话记录已找回|搵返通話紀錄')+' · '+tr(proof)+' +1'
+  if(i===9)feedback=link
+  else if(i===0){if(!b)feedback=tr('Missiles diverted|导弹已引开|引開咗導彈')}
   else feedback=tr(payoffs[i][!r?(intel?1:0):(intel?0:1)])+' · '+award+' +1'
  }
- if(i===0&&j===2&&q===2&&!a&&film<181.7&&film>=174.4)feedback=tr('Flare cleared the radio channel|照明弹解除了通信干扰|照明彈引開咗干擾源')
+ if(i===0&&j===2&&q&&!b)feedback=tr('Missiles diverted • Ambulance delayed|导弹引开，救护车仍受阻|引開咗導彈，救護車仲受阻')
  if(j<2&&q===0)feedback=tr((j===0)!==intel?'Rescue missed|未能救援|救援失敗':'Record lost|记录遗失|失去紀錄')
  if(hearing&&q!=null)feedback=s.seal?tr('Testimony sealed|证词已封存|證詞已封存'):s.files<10?tr('Insufficient evidence to seal|证据不足，无法封存|證據唔夠封存'):tr('Broadcast unless sealed|默认公开证词|預設公開證詞')
  txt('goal',q==null?goal:feedback)
- txt('attack',exercise?.info.resolved?'':exercise?(exercise.info.cover?'⬡  ':'')+Math.max(1,Math.ceil((exercise.info.until||o.end)-t))+'s':q>0?'+'+(s.shots?.[o.slot]||0):'')
+ txt('attack',exercise?.info.resolved?'':exercise?(exercise.info.cover?'⬡  ':'')+Math.max(1,Math.ceil((exercise.info.until||o.end)-t))+'s':q!=null&&t-s.cutTime>.38&&!filing&&!(i===15&&j===1)?tr('Tap to fly on ›|轻点继续 ›|撳一下繼續 ›'):q>0?'+'+(s.shots?.[o.slot]||0):'')
  $('progress').style.transform='scaleX('+(t/steps[2].until)+')'
 }
 
@@ -881,8 +882,11 @@ function tick(now){
    const o=steps.find(v=>s.t<v.until)
    if(o&&s.lastSlot===o.slot&&s.t-s.cutTime>.37){
     const end=s.i===15&&o.scene===1?o.end:o.until
+    // Montage on the next cut after the shot, preserving the choice window.
     const f=o.scene===0?4.7:o.scene===1?4.15:1.19
-    if(!data.reduced&&s.t<end)rate+=Math.min(1,(s.t-s.cutTime-.37)*2.85,(end-s.t)*1.8)*(s.t-o.at<f?1.18:o.scene===0?2.52:o.scene===1?3.9:3.85)
+    if(o.scene!==2&&s.t-o.at>(o.scene===0?8.4:6.2)&&s.t-s.cutTime>2.5&&s.t<end-.27)s.t=end-.27
+    if(o.scene===2&&![0,3,15].includes(s.i)&&s.t-s.cutTime>5.3&&s.t<end-.27)s.t=end-.27
+    if(!data.reduced&&s.t<end-.29)rate+=Math.min(1,(s.t-s.cutTime-.37)*2.85,(end-s.t)*1.8)*(s.t-o.at<f?1.49:o.scene===0?2.55:o.scene===1?3.9:4.25)
     if(data.reduced&&s.t-o.at>f+1.8&&s.t-s.cutTime>2.72&&s.t<end-.31&&o.scene!==2)s.t=end-.31
    }
    if(exercise?.info.cover&&exercise.info.until-s.t<2.26&&!data.reduced)rate=Math.min(.57,rate)

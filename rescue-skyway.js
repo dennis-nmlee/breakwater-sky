@@ -195,6 +195,24 @@ function flight(id,scene,cam,renderer,finale=-1){
  const bright=night?.85:storm?.7:1
  function tower(B,X,Z,w,d,h,n,k){
   let {box,quad,beam}=B,mt=night?1+n%2:3+(k==='town'?0:n%2),trim=pick([cyan,red,0xff7bd1,amber,0xacf7ff],n)
+  if(id===9&&!last){
+   h=Math.min(47,9+h*.35+(n%4)*2)
+   const paint=pick([0xf5bd92,0xf4ebe0,0xffdea4,0xd3dbc4,0xffc399],n)
+   box(X,h/2-1,Z,w,h+2,d,paint,mt,.82+rand()*.18)
+   box(X,h,Z,w+.7,1.34,d+.5,0xffedc1)
+   const door=0x245a79
+   if(n%4===0){
+    box(X,h+6,Z,4,12,4,0xf5dab8)
+    box(X,h+11,Z,4.6,1,4.6,door)
+    box(X,h+13,Z,2.5,3,2.5,0xe1ad77)
+    box(X,h+16,Z,.28,4,.28,amber)
+   }
+   for(let j of [-1,1]){
+    box(X+j*w*.47,h*.48,Z+d*.5,.67,h,.73,paint)
+    box(X,h*.73,Z+j*d*.52,w*1.02,.78,1.5,door)
+   }
+   return
+  }
   box(X,h/2-1,Z,w,h+2,d,0xffffff,mt,bright*(.73+rand()*.28))
   if(h>28){
    box(X,h+1.5,Z,w*.6,3,d*.5,steel)
